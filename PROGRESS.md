@@ -1,6 +1,6 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 28 Nov 2026 (reschedule per tanggal, Sesuaikan Pertemuan)_
+_Terakhir diperbarui: 29 Nov 2026 (filter Semua/Aktif/Nonaktif di Semua Murid)_
 
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
@@ -8,6 +8,12 @@ _Terakhir diperbarui: 28 Nov 2026 (reschedule per tanggal, Sesuaikan Pertemuan)_
 2. Uji bayar **sandbox** pakai akun Google lain (jendela Samaran): Jadi Pro → Pro Basic → bayar lewat simulator.sandbox.midtrans.com → badge jadi PRO BASIC, murid ke-11 bergembok.
 3. Pindah Midtrans ke **production**: Client Key (boleh dikirim ke Claude), Server Key (rahasia, pemilik tempel di Cloud Shell `.env`), Notification URL, cek metode pembayaran aktif.
 4. Rilis Play Store: ikuti **🚀 Rencana rilis Play Store** di bawah (Tahap 0 bisa mulai sekarang).
+
+## 👥 V1: filter Semua / Aktif / Nonaktif di Semua Murid (29 Nov 2026, branch `ccr-dee5c0ff-jbvunr`)
+Permintaan pemilik: di Lainnya › Semua Murid bisa melihat semua siswa dan siswa yang aktif saja.
+- `showAllStudents()` (`index.html`): segmen **Semua (n) · Aktif (n) · Nonaktif (n)** (gaya `.period-bar`), pilihan diingat di `llk_all_students_filter` (localStorage, hanya tampilan). Subjudul: "X murid terdaftar · Y aktif · Z nonaktif".
+- Murid nonaktif diberi label **NONAKTIF** + "nonaktif sejak …". Menu Lainnya: "Y aktif · lihat & edit daftar lengkap".
+- Hanya tampilan — data murid tidak diubah. Dicek Playwright (Pixel 7): ketiga filter benar, tanpa error.
 
 ## ⬅️ V1: tombol Back HP tidak lagi keluar aplikasi (28 Nov 2026, branch `ccr-61489cd9-0c4sao`)
 Laporan pemilik: banyak tombol Back langsung keluar aplikasi (mis. Edit Jadwal, Reschedule yang sedang diisi). Penyebab: (1) beberapa jendela tidak menambah riwayat (Reschedule, Absen/Catatan, dll) → Back melompatinya; (2) handler `popstate` menambah riwayat lagi setelah menutup jendela — tanpa sentuhan pengguna, sehingga Chrome Android menandai riwayat itu "boleh dilewati" dan Back berikutnya keluar aplikasi.
