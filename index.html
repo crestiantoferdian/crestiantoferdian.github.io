@@ -8521,7 +8521,7 @@ function renderLainnya(){
         </div>
         <div class="menu-item" onclick="llkPageEnter();showAllStudents()">
           <div class="menu-icon blue">${llkI('users')}</div>
-          <div class="menu-text"><div class="menu-label">Semua Murid (${students.length})</div><div class="menu-desc">Lihat & edit daftar lengkap</div></div>
+          <div class="menu-text"><div class="menu-label">Semua Murid (${students.length})</div><div class="menu-desc">${students.filter(s=>!s.inactive).length} aktif · lihat & edit daftar lengkap</div></div>
           <span class="menu-arrow">${llkI('chevron-right')}</span>
         </div>
       </div>
@@ -8568,20 +8568,34 @@ function renderLainnya(){
   if(typeof renderAccountSection==='function') renderAccountSection();
 }
 
+// Filter daftar Semua Murid: 'semua' | 'aktif' | 'nonaktif' (hanya tampilan, data tidak diubah)
+let allStudentsFilter=(()=>{try{return localStorage.getItem('llk_all_students_filter')||'semua'}catch(e){return 'semua'}})();
+function setAllStudentsFilter(f){
+  allStudentsFilter=f;
+  try{localStorage.setItem('llk_all_students_filter',f)}catch(e){}
+  showAllStudents();
+}
 function showAllStudents(){
-  const sorted=[...students].sort((a,b)=>a.name.localeCompare(b.name));
-  const html=sorted.length?sorted.map(s=>{
+  const nAktif=students.filter(s=>!s.inactive).length, nNon=students.length-nAktif;
+  if(!['semua','aktif','nonaktif'].includes(allStudentsFilter)) allStudentsFilter='semua';
+  const shown=students.filter(s=>allStudentsFilter==='aktif'?!s.inactive:allStudentsFilter==='nonaktif'?!!s.inactive:true);
+  const sorted=[...shown].sort((a,b)=>a.name.localeCompare(b.name));
+  const filterBar=`<div class="period-bar" style="margin-bottom:12px">
+      ${[['semua','Semua',students.length],['aktif','Aktif',nAktif],['nonaktif','Nonaktif',nNon]].map(([k,l,n])=>`<button class="period-btn ${allStudentsFilter===k?'active':''}" onclick="setAllStudentsFilter('${k}')">${l} (${n})</button>`).join('')}
+    </div>`;
+  const emptyFilt=students.length&&!sorted.length?`<div class="empty">${llkIll('students')}<div class="empty-t">${allStudentsFilter==='aktif'?'Tidak ada murid aktif':'Tidak ada murid nonaktif'}</div><div class="empty-d">${allStudentsFilter==='aktif'?'Semua murid sedang nonaktif.':'Semua murid masih aktif.'}</div></div>`:'';
+  const html=emptyFilt||(sorted.length?sorted.map(s=>{
     const icon=getInstrumentIcon(s.instrument);
     const idx=students.indexOf(s);
     const total=countSessions(s.name);
     return `<div class="menu-item" onclick="openEdit(${idx})">
       <div class="s-avatar ${(s.instrument||'').toLowerCase().includes('vok')?'vocal':''}" style="width:40px;height:40px;border-radius:12px">${llkSubjectIcon(s.instrument)}</div>
       <div class="menu-text">
-        <div class="menu-label">${escapeHtml(s.name)}</div>
-        <div class="menu-desc">${s.day} ${s.time}${s.time2?'–'+s.time2:''} · ${escapeHtml(s.instrument||'')} · ${total}x pertemuan</div>
+        <div class="menu-label">${escapeHtml(s.name)}${s.inactive?' <span style="font-size:0.66rem;font-weight:700;background:var(--paper-2);color:var(--muted);border-radius:var(--r-pill);padding:2px 8px;letter-spacing:0.03em;vertical-align:middle">NONAKTIF</span>':''}</div>
+        <div class="menu-desc">${s.day} ${s.time}${s.time2?'–'+s.time2:''} · ${escapeHtml(s.instrument||'')} · ${total}x pertemuan${s.inactive&&s.inactiveSince?' · nonaktif sejak '+fmtInvDate(s.inactiveSince):''}</div>
       </div><span class="menu-arrow">${llkI('chevron-right')}</span>
     </div>`;
-  }).join(''):`<div class="empty">${llkIll('students')}<div class="empty-t">Belum ada murid</div><div class="empty-d">Tambahkan murid pertamamu untuk mulai mengabsen.</div></div>`;
+  }).join(''):`<div class="empty">${llkIll('students')}<div class="empty-t">Belum ada murid</div><div class="empty-d">Tambahkan murid pertamamu untuk mulai mengabsen.</div></div>`);
 
   document.getElementById('mainContent').innerHTML=
     `<div class="page-title-area">
@@ -8589,9 +8603,9 @@ function showAllStudents(){
         <div class="hist-back" onclick="llkPageEnter();renderLainnya()"><span>${llkI('chevron-left')}</span><div class="hist-back-label">Lainnya</div></div>
         <button class="add-btn" onclick="openAdd()">${llkI('plus')}Tambah</button>
       </div>
-      <div class="page-title">Semua Murid</div><div class="page-sub">${students.length} murid terdaftar</div>
+      <div class="page-title">Semua Murid</div><div class="page-sub">${students.length} murid terdaftar · ${nAktif} aktif${nNon?' · '+nNon+' nonaktif':''}</div>
     </div>
-    <div class="lainnya-wrap"><div class="menu-card">${html}</div></div>`;
+    <div class="lainnya-wrap">${students.length?filterBar:''}<div class="menu-card">${html}</div></div>`;
 }
 
 // Kumpulkan semua status "sudah dikirim ke sheet" dari localStorage,
