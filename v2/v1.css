@@ -738,6 +738,16 @@ button:disabled{opacity:.55;cursor:default}
 .llk-wiz-slot{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px 2px;margin-bottom:10px}
 .llk-wiz-slot-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.86rem;font-weight:700;color:var(--blue);margin-bottom:6px;min-height:34px}
 .llk-wiz-slot-h span{display:inline-flex;align-items:center;gap:6px}
+.llk-wiz-slot-h{cursor:pointer;user-select:none}
+.llk-wiz-slot-h>span:first-child{flex:1;min-width:0;flex-wrap:wrap}
+.llk-wiz-slot-sum{display:none;width:100%;font-size:0.8rem;font-weight:600;color:var(--text);margin-left:24px}
+.llk-wiz-slot.collapsed .llk-wiz-slot-sum{display:block}
+.llk-wiz-slot-arrow{display:inline-flex;color:var(--muted);transition:transform var(--d2) var(--ease-out)}
+.llk-wiz-slot-arrow .ico{width:18px;height:18px}
+.llk-wiz-slot.collapsed{padding-bottom:10px}
+.llk-wiz-slot.collapsed .llk-wiz-slot-h{margin-bottom:0}
+.llk-wiz-slot.collapsed .llk-wiz-slot-arrow{transform:rotate(-90deg)}
+.llk-wiz-slot.collapsed .llk-wiz-slot-b{display:none}
 .llk-wiz-summary{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:4px 14px;margin-bottom:14px}
 .llk-wiz-sum-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--border);font-size:0.88rem}
 .llk-wiz-sum-row:last-child{border-bottom:none}

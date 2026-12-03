@@ -928,6 +928,16 @@ button:disabled{opacity:.55;cursor:default}
 .llk-wiz-slot{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px 2px;margin-bottom:10px}
 .llk-wiz-slot-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.86rem;font-weight:700;color:var(--blue);margin-bottom:6px;min-height:34px}
 .llk-wiz-slot-h span{display:inline-flex;align-items:center;gap:6px}
+.llk-wiz-slot-h{cursor:pointer;user-select:none}
+.llk-wiz-slot-h>span:first-child{flex:1;min-width:0;flex-wrap:wrap}
+.llk-wiz-slot-sum{display:none;width:100%;font-size:0.8rem;font-weight:600;color:var(--text);margin-left:24px}
+.llk-wiz-slot.collapsed .llk-wiz-slot-sum{display:block}
+.llk-wiz-slot-arrow{display:inline-flex;color:var(--muted);transition:transform var(--d2) var(--ease-out)}
+.llk-wiz-slot-arrow .ico{width:18px;height:18px}
+.llk-wiz-slot.collapsed{padding-bottom:10px}
+.llk-wiz-slot.collapsed .llk-wiz-slot-h{margin-bottom:0}
+.llk-wiz-slot.collapsed .llk-wiz-slot-arrow{transform:rotate(-90deg)}
+.llk-wiz-slot.collapsed .llk-wiz-slot-b{display:none}
 .llk-wiz-summary{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:4px 14px;margin-bottom:14px}
 .llk-wiz-sum-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--border);font-size:0.88rem}
 .llk-wiz-sum-row:last-child{border-bottom:none}
@@ -1551,8 +1561,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
     </div>
     <div id="tut-step-jadwal" class="llk-wiz-jadwal">
       <div class="llk-wiz-slot" id="jadwal-slot-1">
-        <div class="llk-wiz-slot-h"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 1</span></div>
-        <div id="jadwal-body-1">
+        <div class="llk-wiz-slot-h" onclick="llkWizToggleSlot(1,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkWizToggleSlot(1,event)}" role="button" tabindex="0" aria-expanded="true" aria-controls="jadwal-body-1"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 1<small class="llk-wiz-slot-sum" id="jadwal-sum-1"></small></span><span class="llk-wiz-slot-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron-down"/></svg></span></div>
+        <div id="jadwal-body-1" class="llk-wiz-slot-b">
           <div class="mrow">
             <div class="mfield"><label>Hari</label>
               <select id="f_day" onchange="llkWizSyncSlots()">
@@ -1570,8 +1580,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
         </div>
       </div>
       <div class="llk-wiz-slot" id="jadwal-slot-2" style="display:none">
-        <div class="llk-wiz-slot-h"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 2</span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(2)" aria-label="Hapus jadwal 2"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button></div>
-        <div id="jadwal-body-2">
+        <div class="llk-wiz-slot-h" onclick="llkWizToggleSlot(2,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkWizToggleSlot(2,event)}" role="button" tabindex="0" aria-expanded="true" aria-controls="jadwal-body-2"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 2<small class="llk-wiz-slot-sum" id="jadwal-sum-2"></small></span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(2)" aria-label="Hapus jadwal 2"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button><span class="llk-wiz-slot-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron-down"/></svg></span></div>
+        <div id="jadwal-body-2" class="llk-wiz-slot-b">
           <div class="mrow">
             <div class="mfield"><label>Hari</label>
               <select id="f_day2" onchange="llkWizSyncSlots()"><option value="">Tidak ada</option><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select>
@@ -1585,8 +1595,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
         </div>
       </div>
       <div class="llk-wiz-slot" id="jadwal-slot-3" style="display:none">
-        <div class="llk-wiz-slot-h"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 3</span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(3)" aria-label="Hapus jadwal 3"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button></div>
-        <div id="jadwal-body-3">
+        <div class="llk-wiz-slot-h" onclick="llkWizToggleSlot(3,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkWizToggleSlot(3,event)}" role="button" tabindex="0" aria-expanded="true" aria-controls="jadwal-body-3"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 3<small class="llk-wiz-slot-sum" id="jadwal-sum-3"></small></span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(3)" aria-label="Hapus jadwal 3"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button><span class="llk-wiz-slot-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron-down"/></svg></span></div>
+        <div id="jadwal-body-3" class="llk-wiz-slot-b">
           <div class="mrow">
             <div class="mfield"><label>Hari</label>
               <select id="f_day3" onchange="llkWizSyncSlots()"><option value="">Tidak ada</option><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select>
@@ -1600,8 +1610,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
         </div>
       </div>
       <div class="llk-wiz-slot" id="jadwal-slot-4" style="display:none">
-        <div class="llk-wiz-slot-h"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 4</span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(4)" aria-label="Hapus jadwal 4"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button></div>
-        <div id="jadwal-body-4">
+        <div class="llk-wiz-slot-h" onclick="llkWizToggleSlot(4,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkWizToggleSlot(4,event)}" role="button" tabindex="0" aria-expanded="true" aria-controls="jadwal-body-4"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 4<small class="llk-wiz-slot-sum" id="jadwal-sum-4"></small></span><button type="button" class="llk-btn soft sm" onclick="llkWizRemoveSlot(4)" aria-label="Hapus jadwal 4"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Hapus</button><span class="llk-wiz-slot-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron-down"/></svg></span></div>
+        <div id="jadwal-body-4" class="llk-wiz-slot-b">
           <div class="mrow">
             <div class="mfield"><label>Hari</label>
               <select id="f_day4" onchange="llkWizSyncSlots()"><option value="">Tidak ada</option><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select>
@@ -9215,9 +9225,13 @@ function openAdd(){
    berubah. */
 let _llkWizPage=1, _llkWizMode='add';
 const _llkSlotOpen={};
+// Edit Murid: kotak Jadwal Rutin yang sudah terisi tampil tertutup (hanya ringkasan
+// "Senin · 15:45–16:30"); ketuk judulnya untuk membuka. Hanya tampilan.
+const _llkSlotCollapsed={};
 function llkWizInit(mode, page){
   _llkWizMode=mode;
   [2,3,4].forEach(n=>{ _llkSlotOpen[n]=false; });
+  [1,2,3,4].forEach(n=>{ _llkSlotCollapsed[n]=mode==='edit'&&!!document.getElementById(n===1?'f_day':'f_day'+n).value; });
   llkWizSyncSlots();
   const ex=document.getElementById('extra-body-form'), exA=document.getElementById('extra-arrow-form');
   if(ex){ ex.style.display='block'; if(exA) exA.innerHTML=llkI('chevron-down'); }
@@ -9364,11 +9378,30 @@ function llkWizSyncSlots(){
   });
   const btn=document.getElementById('llkWizAddSlotBtn');
   if(btn) btn.style.display=shown>=4?'none':'';
+  llkWizSlotUI();
 }
+function llkWizSlotIds(n){ return n===1?['f_day','f_time','f_time2']:['f_day'+n,'f_time'+n+'a','f_time'+n+'b']; }
+function llkWizSlotUI(){
+  [1,2,3,4].forEach(n=>{
+    const el=document.getElementById('jadwal-slot-'+n); if(!el) return;
+    const ids=llkWizSlotIds(n).map(id=>(document.getElementById(id)||{}).value||'');
+    const col=!!_llkSlotCollapsed[n];
+    el.classList.toggle('collapsed',col);
+    const h=el.querySelector('.llk-wiz-slot-h'); if(h) h.setAttribute('aria-expanded',col?'false':'true');
+    const sum=document.getElementById('jadwal-sum-'+n);
+    if(sum) sum.textContent=ids[0]?ids[0]+' · '+ids[1]+(ids[2]?'–'+ids[2]:''):'Belum diisi';
+  });
+}
+function llkWizToggleSlot(n,ev){
+  if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button')) return;
+  _llkSlotCollapsed[n]=!_llkSlotCollapsed[n];
+  llkWizSlotUI();
+}
+function llkWizExpandSlots(){ [1,2,3,4].forEach(n=>{ _llkSlotCollapsed[n]=false; }); llkWizSlotUI(); }
 function llkWizAddSlot(){
   const n=[2,3,4].find(k=>document.getElementById('jadwal-slot-'+k).style.display==='none');
   if(!n) return;
-  _llkSlotOpen[n]=true;
+  _llkSlotOpen[n]=true; _llkSlotCollapsed[n]=false;
   const t1=document.getElementById('f_time').value, t2=document.getElementById('f_time2').value;
   const a=document.getElementById('f_time'+n+'a'), b=document.getElementById('f_time'+n+'b');
   if(a&&!a.value&&t1) a.value=t1;
@@ -9380,7 +9413,7 @@ function llkWizAddSlot(){
 }
 function llkWizRemoveSlot(n){
   ['f_day'+n,'f_time'+n+'a','f_time'+n+'b'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
-  _llkSlotOpen[n]=false;
+  _llkSlotOpen[n]=false; _llkSlotCollapsed[n]=false;
   llkWizSyncSlots();
 }
 // Kompatibel dengan pemanggil lama (accordion Jadwal Rutin 2/3/4)
@@ -9809,7 +9842,7 @@ function doSave(){
       llkShifted=true;
     }
   }
-  if(!s.day&&!s.extraDates.length){toast('❌ Isi jadwal rutin, atau tambahkan minimal 1 tanggal di "Tambahan Kelas"');if(typeof llkWizGo==='function')llkWizGo(2,{force:true});return}
+  if(!s.day&&!s.extraDates.length){toast('❌ Isi jadwal rutin, atau tambahkan minimal 1 tanggal di "Tambahan Kelas"');if(typeof llkWizGo==='function'){llkWizGo(2,{force:true});llkWizExpandSlots();}return}
   if(editIdx===null && typeof isStudentLimitReached==='function' && isStudentLimitReached()){ closeModal(); showUpgradeOffer(true); return; }
   // Pesan pengaman: hitungan pertemuan diubah → minta konfirmasi dulu sebelum disimpan
   if(editIdx!==null&&!llkPayAdjConfirmed(s)) return;
