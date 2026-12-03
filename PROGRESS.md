@@ -1,6 +1,6 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 29 Nov 2026 (filter Semua/Aktif/Nonaktif di Semua Murid)_
+_Terakhir diperbarui: 3 Des 2026 (Jadwal Rutin bisa disembunyikan di Edit Murid)_
 
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
@@ -8,6 +8,12 @@ _Terakhir diperbarui: 29 Nov 2026 (filter Semua/Aktif/Nonaktif di Semua Murid)_
 2. Uji bayar **sandbox** pakai akun Google lain (jendela Samaran): Jadi Pro → Pro Basic → bayar lewat simulator.sandbox.midtrans.com → badge jadi PRO BASIC, murid ke-11 bergembok.
 3. Pindah Midtrans ke **production**: Client Key (boleh dikirim ke Claude), Server Key (rahasia, pemilik tempel di Cloud Shell `.env`), Notification URL, cek metode pembayaran aktif.
 4. Rilis Play Store: ikuti **🚀 Rencana rilis Play Store** di bawah (Tahap 0 bisa mulai sekarang).
+
+## 🗂️ V1: kotak Jadwal Rutin bisa disembunyikan (3 Des 2026, branch `ccr-ea676c07-xexfrs`)
+Permintaan pemilik: di Edit Murid › Jadwal, tiap Jadwal Rutin bisa disembunyikan dan defaultnya tersembunyi.
+- Edit Murid: Jadwal Rutin 1–4 yang sudah terisi tampil **tertutup**, hanya judul + ringkasan "Senin · 15:45–16:30" + panah. Ketuk judul untuk buka/tutup (`llkWizToggleSlot`, status di `_llkSlotCollapsed`, class `.collapsed`). Tombol Hapus tetap bisa diketuk tanpa membuka.
+- Tambah Murid & jadwal baru dari "Tambah Jadwal Hari Lain" tetap **terbuka** (perlu diisi). Kalau Simpan gagal karena jadwal kosong, semua kotak dibuka (`llkWizExpandSlots`).
+- Hanya tampilan; nilai kolom & `doSave` tidak berubah. `v2/v1.css` disinkron. Dicek Playwright (Pixel 7), tanpa error.
 
 ## 👥 V1: filter Semua / Aktif / Nonaktif di Semua Murid (29 Nov 2026, branch `ccr-dee5c0ff-jbvunr`)
 Permintaan pemilik: di Lainnya › Semua Murid bisa melihat semua siswa dan siswa yang aktif saja.
