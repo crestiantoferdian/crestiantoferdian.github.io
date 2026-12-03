@@ -938,6 +938,20 @@ button:disabled{opacity:.55;cursor:default}
 .llk-wiz-slot.collapsed .llk-wiz-slot-h{margin-bottom:0}
 .llk-wiz-slot.collapsed .llk-wiz-slot-arrow{transform:rotate(-90deg)}
 .llk-wiz-slot.collapsed .llk-wiz-slot-b{display:none}
+.llk-sched-card{border-radius:var(--r-lg,16px);padding:12px;margin-bottom:12px;border:1.5px solid var(--border)}
+.llk-sched-card.rutin{background:var(--blue-bg);border-color:var(--blue)}
+.llk-sched-card.extra{background:var(--amber-bg);border-color:var(--amber);border-style:dashed}
+.llk-sched-card-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.llk-sched-card-h.toggle{cursor:pointer;user-select:none;margin-bottom:0;min-height:44px}
+.llk-sched-card.extra.is-open .llk-sched-card-h{margin-bottom:6px}
+.llk-sched-ic{flex:none;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);color:var(--blue)}
+.llk-sched-card.extra .llk-sched-ic{color:var(--amber)}
+.llk-sched-ic .ico{width:18px;height:18px}
+.llk-sched-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.llk-sched-t b{font-size:0.95rem;color:var(--text)}
+.llk-sched-t small{font-size:0.76rem;color:var(--muted);font-weight:500}
+.llk-sched-card.rutin .llk-wiz-slot{background:var(--card)}
+.llk-sched-card.extra #extraDatesWrap>div{background:var(--card)!important}
 .llk-wiz-summary{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:4px 14px;margin-bottom:14px}
 .llk-wiz-sum-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--border);font-size:0.88rem}
 .llk-wiz-sum-row:last-child{border-bottom:none}
@@ -1559,6 +1573,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
       <label><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Masuk Pertama kali pada tanggal</label>
       <input type="date" id="f_startDate"/>
     </div>
+    <div class="llk-sched-card rutin">
+      <div class="llk-sched-card-h"><span class="llk-sched-ic"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span><span class="llk-sched-t"><b>Jadwal Rutin</b><small>Tiap minggu · hari &amp; jam tetap</small></span></div>
     <div id="tut-step-jadwal" class="llk-wiz-jadwal">
       <div class="llk-wiz-slot" id="jadwal-slot-1">
         <div class="llk-wiz-slot-h" onclick="llkWizToggleSlot(1,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkWizToggleSlot(1,event)}" role="button" tabindex="0" aria-expanded="true" aria-controls="jadwal-body-1"><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Jadwal Rutin 1<small class="llk-wiz-slot-sum" id="jadwal-sum-1"></small></span><span class="llk-wiz-slot-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron-down"/></svg></span></div>
@@ -1627,10 +1643,12 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
       <button type="button" id="llkWizAddSlotBtn" class="llk-btn info block" onclick="llkWizAddSlot()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Tambah Jadwal Hari Lain</button>
       <div class="llk-hint" style="margin-top:6px">Les lebih dari 1x seminggu? Tambah jadwal hari/jam lain di sini (maks. 4).</div>
     </div>
+    </div>
     <!-- TAMBAHAN KELAS -->
-    <div style="border-top:1px dashed var(--border);margin-top:16px;padding-top:14px" id="tut-step-extra">
-      <div id="extra-header-form" onclick="toggleFormSection('extra-body-form','extra-arrow-form')" class="llk-acc">
-        <span id="extra-header-label" class="llk-acc-label"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Tambahan Kelas <small>(opsional)</small></span>
+    <div class="llk-sched-card extra" id="tut-step-extra">
+      <div id="extra-header-form" class="llk-sched-card-h toggle" onclick="llkExtraToggle()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();llkExtraToggle()}" role="button" tabindex="0" aria-expanded="false" aria-controls="extra-body-form">
+        <span class="llk-sched-ic"><svg class="ico" aria-hidden="true"><use href="#i-calendar-day"/></svg></span>
+        <span class="llk-sched-t"><b id="extra-header-label">Jadwal Tambahan</b><small id="extra-header-sum">Tanggal tertentu · opsional</small></span>
         <span id="extra-arrow-form" class="llk-acc-arrow"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
       </div>
       <div id="extra-body-form" style="display:none;margin-top:10px">
@@ -9234,7 +9252,7 @@ function llkWizInit(mode, page){
   [1,2,3,4].forEach(n=>{ _llkSlotCollapsed[n]=mode==='edit'&&!!document.getElementById(n===1?'f_day':'f_day'+n).value; });
   llkWizSyncSlots();
   const ex=document.getElementById('extra-body-form'), exA=document.getElementById('extra-arrow-form');
-  if(ex){ ex.style.display='block'; if(exA) exA.innerHTML=llkI('chevron-down'); }
+  if(ex){ llkExtraToggle(false); }
   llkPayAdjInit();
   llkWizGo(page||1,{force:true});
 }
@@ -9330,7 +9348,7 @@ function llkWizValid(n){
   if(n===2){
     const anyDay=['f_day','f_day2','f_day3','f_day4'].some(id=>document.getElementById(id).value);
     const anyExtra=(extraDates||[]).some(ed=>ed.date);
-    if(!anyDay&&!anyExtra){ toast('❌ Pilih hari les di Jadwal Rutin 1, atau tambahkan tanggal di "Tambahan Kelas"',4500); return false; }
+    if(!anyDay&&!anyExtra){ toast('❌ Pilih hari les di Jadwal Rutin 1, atau tambahkan tanggal di "Jadwal Tambahan"',4500); llkWizExpandSlots(); return false; }
   }
   return true;
 }
@@ -9397,7 +9415,24 @@ function llkWizToggleSlot(n,ev){
   _llkSlotCollapsed[n]=!_llkSlotCollapsed[n];
   llkWizSlotUI();
 }
-function llkWizExpandSlots(){ [1,2,3,4].forEach(n=>{ _llkSlotCollapsed[n]=false; }); llkWizSlotUI(); }
+function llkWizExpandSlots(){ [1,2,3,4].forEach(n=>{ _llkSlotCollapsed[n]=false; }); llkWizSlotUI(); llkExtraToggle(true); }
+// Kartu Jadwal Tambahan (Tambahan Kelas): tertutup saat form dibuka; ringkasan jumlah tanggal di judul.
+function llkExtraToggle(open){
+  const body=document.getElementById('extra-body-form'); if(!body) return;
+  if(open===undefined) open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  const a=document.getElementById('extra-arrow-form'); if(a) a.innerHTML=llkI(open?'chevron-down':'chevron-right');
+  const card=document.getElementById('tut-step-extra'); if(card) card.classList.toggle('is-open',!!open);
+  const h=document.getElementById('extra-header-form'); if(h) h.setAttribute('aria-expanded',open?'true':'false');
+  llkExtraSum();
+}
+function llkExtraSum(){
+  const el=document.getElementById('extra-header-sum'); if(!el) return;
+  const today=todayStr();
+  const list=(typeof extraDates!=='undefined'&&extraDates||[]).filter(ed=>ed&&ed.date);
+  const up=list.filter(ed=>ed.date>=today).length;
+  el.textContent=!list.length?'Tanggal tertentu · opsional':(up?up+' tanggal akan datang':'Tidak ada tanggal yang akan datang')+(document.getElementById('extra-body-form')&&document.getElementById('extra-body-form').style.display!=='none'?'':' · ketuk untuk lihat');
+}
 function llkWizAddSlot(){
   const n=[2,3,4].find(k=>document.getElementById('jadwal-slot-'+k).style.display==='none');
   if(!n) return;
@@ -9455,7 +9490,7 @@ const TUTORIAL_ADD_STUDENT_STEPS=[
   {id:'tut-step-curriculum', title:'2. Kurikulum (opsional)', desc:'Kalau kamu sudah bikin kurikulum/silabus di tab Materi, pilih di sini supaya materi & PR otomatis tersambung ke murid ini. Kalau belum ada, biarkan "Otomatis" saja.'},
   {id:'tut-step-phone', title:'3. No. HP/WA & Catatan', desc:'Nomor ini dipakai buat kirim pengingat pembayaran & laporan progres langsung ke WhatsApp orang tua/murid. Catatan bisa diisi hal-hal tambahan, misal alamat atau kondisi khusus.'},
   {id:'tut-step-jadwal', title:'4. Jadwal Rutin Mingguan', desc:'Ini jadwal les tetapnya — pilih hari & jam mulai/selesai. Jadwal ini yang bikin muridnya muncul otomatis di tab Absensi tiap hari itu. Kalau les-nya lebih dari 1x seminggu, tekan "Tambah Jadwal Hari Lain" untuk menambah hari/jam lain.'},
-  {id:'tut-step-extra', title:'5. Tambahan Kelas (opsional)', desc:'Buat jadwal TIDAK rutin, misal les tambahan sebelum ujian/lomba di tanggal-tanggal tertentu — beda dari jadwal mingguan biasa di atas.'},
+  {id:'tut-step-extra', title:'5. Jadwal Tambahan (opsional)', desc:'Buat jadwal TIDAK rutin, misal les tambahan sebelum ujian/lomba di tanggal-tanggal tertentu — beda dari jadwal mingguan biasa di atas.'},
   {id:'tut-step-tarif', title:'6. Tarif & Siklus Bayar', desc:'Tarif per sesi buat itungan pendapatan kamu di tab Track. Siklus Bayar menentukan setelah berapa kali pertemuan, tombol pengingat pembayaran akan muncul (misal tiap 4x pertemuan).'},
   {id:'tut-step-initial', title:'7. Pertemuan Awal (opsional)', desc:'Kalau muridnya sudah les sama kamu SEBELUM pakai aplikasi ini, isi jumlah sesi yang sudah berjalan di sini — supaya hitungan siklus pembayarannya nyambung, tidak mulai dari nol lagi.'},
   {id:'tut-step-sheet', title:'8. Link Google Sheet (opsional)', desc:'Kalau kamu punya catatan progress terpisah di Google Sheet, tempel linknya di sini. Nanti bisa dibuka cepat lewat tombol 📨 di kartu absensi murid ini.'},
@@ -9644,6 +9679,7 @@ function removeExtraDate(i){
 }
 
 function renderExtraDates(){
+  llkExtraSum();
   const wrap=document.getElementById('extraDatesWrap');
   if(!wrap) return;
   if(!extraDates.length){
@@ -9842,7 +9878,7 @@ function doSave(){
       llkShifted=true;
     }
   }
-  if(!s.day&&!s.extraDates.length){toast('❌ Isi jadwal rutin, atau tambahkan minimal 1 tanggal di "Tambahan Kelas"');if(typeof llkWizGo==='function'){llkWizGo(2,{force:true});llkWizExpandSlots();}return}
+  if(!s.day&&!s.extraDates.length){toast('❌ Isi jadwal rutin, atau tambahkan minimal 1 tanggal di "Jadwal Tambahan"');if(typeof llkWizGo==='function'){llkWizGo(2,{force:true});llkWizExpandSlots();}return}
   if(editIdx===null && typeof isStudentLimitReached==='function' && isStudentLimitReached()){ closeModal(); showUpgradeOffer(true); return; }
   // Pesan pengaman: hitungan pertemuan diubah → minta konfirmasi dulu sebelum disimpan
   if(editIdx!==null&&!llkPayAdjConfirmed(s)) return;

@@ -1,6 +1,6 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 3 Des 2026 (Jadwal Rutin bisa disembunyikan di Edit Murid)_
+_Terakhir diperbarui: 3 Des 2026 (kartu Jadwal Rutin & Jadwal Tambahan dibedakan)_
 
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
@@ -14,6 +14,7 @@ Permintaan pemilik: di Edit Murid › Jadwal, tiap Jadwal Rutin bisa disembunyik
 - Edit Murid: Jadwal Rutin 1–4 yang sudah terisi tampil **tertutup**, hanya judul + ringkasan "Senin · 15:45–16:30" + panah. Ketuk judul untuk buka/tutup (`llkWizToggleSlot`, status di `_llkSlotCollapsed`, class `.collapsed`). Tombol Hapus tetap bisa diketuk tanpa membuka.
 - Tambah Murid & jadwal baru dari "Tambah Jadwal Hari Lain" tetap **terbuka** (perlu diisi). Kalau Simpan gagal karena jadwal kosong, semua kotak dibuka (`llkWizExpandSlots`).
 - Hanya tampilan; nilai kolom & `doSave` tidak berubah. `v2/v1.css` disinkron. Dicek Playwright (Pixel 7), tanpa error.
+- **Lanjutan (PR berikutnya):** halaman Jadwal dibagi 2 kartu berbeda: **Jadwal Rutin** (biru, garis tegas, "Tiap minggu · hari & jam tetap") dan **Jadwal Tambahan** (kuning/amber, garis putus-putus, dulu "Tambahan Kelas"). Kartu Jadwal Tambahan **tertutup saat form dibuka** (Tambah & Edit) karena pengguna sering mengetuk judulnya lalu rinciannya malah hilang; judulnya menampilkan ringkasan "2 tanggal akan datang · ketuk untuk lihat" (`llkExtraToggle`, `llkExtraSum`). Kalau jadwal kosong saat Lanjut/Simpan, kartu dibuka otomatis.
 
 ## 👥 V1: filter Semua / Aktif / Nonaktif di Semua Murid (29 Nov 2026, branch `ccr-dee5c0ff-jbvunr`)
 Permintaan pemilik: di Lainnya › Semua Murid bisa melihat semua siswa dan siswa yang aktif saja.
