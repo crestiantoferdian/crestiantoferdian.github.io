@@ -3552,7 +3552,7 @@ function renderAbsensi(){
             ${rsBtn}
             <button class="att-btn a-off ${status==='off'?'on':''}" onclick="openNoteModal('${jsAttr(attKey)}','off','${jsAttr(s.name)}','${attDateKey}','${s.time||''}','${s.time2||''}')" aria-label="Off (guru izin)" title="Off — guru izin / berhalangan">Off</button>`
             }
-            ${(!!(s.phone&&s.phone.replace(/\D/g,''))||!!(s.sheetLink&&s.sheetLink.trim()))&&status!=='izin'&&status!=='off'?`<button class="att-btn sheet-btn-${sidx} ${localStorage.getItem('sheet_sent_'+attDateKey+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_'))?'is-sent':'is-send'}" onclick="openSheetLinkByName('${jsAttr(s.name)}','${attDateKey}','${jsAttr(attKey)}')" aria-label="Kirim progres" title="Kirim progres">
+            ${(!!(s.phone&&s.phone.replace(/\D/g,''))||!!(s.sheetLink&&s.sheetLink.trim()))&&status!=='izin'&&status!=='off'&&!samedayRs&&!hasActiveReschedule?`<button class="att-btn sheet-btn-${sidx} ${localStorage.getItem('sheet_sent_'+attDateKey+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_'))?'is-sent':'is-send'}" onclick="openSheetLinkByName('${jsAttr(s.name)}','${attDateKey}','${jsAttr(attKey)}')" aria-label="Kirim progres" title="Kirim progres">
               ${localStorage.getItem('sheet_sent_'+attDateKey+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_'))?llkI('mail-check'):llkI('mail')}
             </button>`:''}
         </div>
