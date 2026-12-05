@@ -1,6 +1,6 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 3 Des 2026 (kartu Jadwal Rutin & Jadwal Tambahan dibedakan)_
+_Terakhir diperbarui: 5 Des 2026 (tombol Kirim progres disembunyikan di kartu yang di-reschedule)_
 
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
@@ -8,6 +8,11 @@ _Terakhir diperbarui: 3 Des 2026 (kartu Jadwal Rutin & Jadwal Tambahan dibedakan
 2. Uji bayar **sandbox** pakai akun Google lain (jendela Samaran): Jadi Pro → Pro Basic → bayar lewat simulator.sandbox.midtrans.com → badge jadi PRO BASIC, murid ke-11 bergembok.
 3. Pindah Midtrans ke **production**: Client Key (boleh dikirim ke Claude), Server Key (rahasia, pemilik tempel di Cloud Shell `.env`), Notification URL, cek metode pembayaran aktif.
 4. Rilis Play Store: ikuti **🚀 Rencana rilis Play Store** di bawah (Tahap 0 bisa mulai sekarang).
+
+## ✉️ V1: tombol Kirim progres hilang di kartu yang di-reschedule (5 Des 2026, branch `fix/sembunyikan-kirim-progres-reschedule`)
+Laporan pemilik: kartu asal "Pindah ke …" (dan kartu "Diganti ke jam …") di Absensi masih menampilkan tombol amplop Kirim progres ke ortu.
+- `renderAbsensi`: tombol Kirim progres tidak dibuat kalau `samedayRs` atau `hasActiveReschedule`. Kartu tujuan reschedule tetap punya tombolnya. Hanya tampilan, data tidak diubah.
+- Dicek Playwright (Pixel 7): kartu asal & kartu jam-diganti tanpa tombol, kartu tujuan & murid biasa tetap ada; `tests/v1-reschedule.sim.cjs` jalan tanpa error.
 
 ## 🗂️ V1: kotak Jadwal Rutin bisa disembunyikan (3 Des 2026, branch `ccr-ea676c07-xexfrs`)
 Permintaan pemilik: di Edit Murid › Jadwal, tiap Jadwal Rutin bisa disembunyikan dan defaultnya tersembunyi.
