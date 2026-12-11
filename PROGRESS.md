@@ -1,6 +1,6 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 5 Des 2026 (tombol Kirim progres disembunyikan di kartu yang di-reschedule)_
+_Terakhir diperbarui: 11 Des 2026 (onUserCreate tahan kejadian ganda: trial tidak lagi tertimpa "ditolak")_
 
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
@@ -8,6 +8,16 @@ _Terakhir diperbarui: 5 Des 2026 (tombol Kirim progres disembunyikan di kartu ya
 2. Uji bayar **sandbox** pakai akun Google lain (jendela Samaran): Jadi Pro → Pro Basic → bayar lewat simulator.sandbox.midtrans.com → badge jadi PRO BASIC, murid ke-11 bergembok.
 3. Pindah Midtrans ke **production**: Client Key (boleh dikirim ke Claude), Server Key (rahasia, pemilik tempel di Cloud Shell `.env`), Notification URL, cek metode pembayaran aktif.
 4. Rilis Play Store: ikuti **🚀 Rencana rilis Play Store** di bawah (Tahap 0 bisa mulai sekarang).
+
+## 🛡️ Server: pendaftar baru tidak lagi "ditolak trial" karena kejadian ganda (11 Des 2026, branch `fix/onusercreate-dobel`)
+Laporan pemilik: pendaftar baru menerima dua Telegram di menit yang sama (19.38 WIB), "Uji coba gratis dimulai" lalu "Uji coba: ditolak (email sudah pernah trial)".
+- Penyebab: Firebase mengirim kejadian "akun baru" untuk akun yang sama dua kali (dijamin minimal sekali). Putaran kedua melihat `trialUsage` buatan putaran pertama, menganggap email sudah pernah trial, lalu **menimpa** `subscriptions/{uid}` menjadi `expired` + `trialDenied`, dan mengirim email/Telegram kedua.
+- Perbaikan `onUserCreate` (`functions/index.js`): cek & tulis `subscriptions/{uid}` dan `trialUsage` dalam **satu transaksi**. Kalau `subscriptions/{uid}` sudah ada → kejadian ulangan, dilewati tanpa menulis dan tanpa email/Telegram. `trialUsage` dengan `firstUid` = uid yang sama tidak dianggap "sudah pernah trial". Celah hapus-akun-lalu-daftar-lagi tetap tertutup.
+- 4 tes baru (kejadian ganda berurutan & bersamaan, trialUsage milik sendiri, notifikasi hanya sekali); keempatnya gagal di kode lama. Tes functions 85 lulus.
+- Berlaku untuk website (PWA) dan aplikasi Android (Capacitor) karena keduanya memakai Cloud Functions yang sama.
+- **Perlu deploy functions** (Cloud Shell `~/llk`: ambil kode terbaru, `cd functions && npm ci && npm test`, lalu `npx -y firebase-tools@13 deploy --only functions:onUserCreate --project llk-67a30`).
+- Akun yang sudah terkena (kairos plus, 11 Des 2026) perlu dipulihkan manual di Firestore `subscriptions/{uid}`.
+- Belum diselesaikan: "Daftar lewat: tidak diketahui" untuk akun itu (aplikasi tidak melapor dalam 45 dtk); penyebabnya belum dipastikan.
 
 ## ✉️ V1: tombol Kirim progres hilang di kartu yang di-reschedule (5 Des 2026, branch `fix/sembunyikan-kirim-progres-reschedule`)
 Laporan pemilik: kartu asal "Pindah ke …" (dan kartu "Diganti ke jam …") di Absensi masih menampilkan tombol amplop Kirim progres ke ortu.

@@ -127,6 +127,31 @@ test('email berbeda tetap mendapat trial', async () => {
   assert.strictEqual(store.get('subscriptions/b').status, 'trial');
 });
 
+test('kejadian akun baru terkirim dua kali (akun sama): trial tetap, tidak ditolak', async () => {
+  store.clear();
+  await fns.onUserCreate({ uid: 'dobel', email: 'dobel@gmail.com' });
+  await fns.onUserCreate({ uid: 'dobel', email: 'dobel@gmail.com' });
+  const sub = store.get('subscriptions/dobel');
+  assert.strictEqual(sub.status, 'trial');
+  assert.strictEqual(sub.trialDenied, undefined);
+});
+
+test('kejadian akun baru bersamaan (akun sama): trial tetap', async () => {
+  store.clear();
+  await Promise.all([
+    fns.onUserCreate({ uid: 'kembar', email: 'kembar@gmail.com' }),
+    fns.onUserCreate({ uid: 'kembar', email: 'kembar@gmail.com' }),
+  ]);
+  assert.strictEqual(store.get('subscriptions/kembar').status, 'trial');
+});
+
+test('trialUsage milik akun yang sama tidak dianggap "sudah pernah trial"', async () => {
+  store.clear();
+  store.set('trialUsage/' + trialKey('sendiri@gmail.com'), { firstUid: 'sendiri', firstTrialAt: ts(fakeNow) });
+  await fns.onUserCreate({ uid: 'sendiri', email: 'sendiri@gmail.com' });
+  assert.strictEqual(store.get('subscriptions/sendiri').status, 'trial');
+});
+
 // ── Transaksi Midtrans ─────────────────────────────────────────────
 test('createMidtransTransaction memakai harga paket baru', async () => {
   store.clear();
@@ -565,6 +590,18 @@ test('riwayat pembelian: periode tiap order, perpanjangan menyambung, naik paket
   assert.strictEqual(h3.sinceMs, t0 + 50 * DAY);
   assert.strictEqual(P.purchaseHistory([{ id: 'a', plan: 'basic_monthly', paidAtMs: t0 }], t0 + 31 * DAY).sinceMs, null);
 });
+
+test('notifikasi: kejadian akun baru ganda → email & Telegram hanya sekali, tanpa "ditolak"', withNotifyEnv(async () => {
+  store.clear();
+  const sent = captureFetch(async () => ({ ok: true, json: async () => ({}) }));
+  const u = { uid: 'kairos', email: 'kairos@gmail.com', displayName: 'Kairos' };
+  await Promise.all([fns.onUserCreate(u), fns.onUserCreate(u)]);
+  await fns.onUserCreate(u);
+  assert.strictEqual(sent.email.length, 1);
+  assert.strictEqual(sent.tg.length, 1);
+  assert.match(sent.tg[0].text, /Uji coba gratis dimulai/);
+  assert.doesNotMatch(sent.tg[0].text, /ditolak/);
+}));
 
 // ── Asal pendaftaran pengguna baru V1 (Website / Play Store) di Telegram ──
 test('notifikasi: Telegram pengguna baru memuat asal pendaftaran', withNotifyEnv(async () => {

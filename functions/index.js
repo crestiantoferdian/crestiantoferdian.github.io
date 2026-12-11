@@ -88,47 +88,65 @@ async function catatDiFercash({ orderId, plan, label, grossAmount, v2, env }) {
  *    Trial hanya diberikan SEKALI per email: pemakaiannya dicatat di
  *    trialUsage/{hash email}, yang tidak ikut terhapus saat akun dihapus.
  *    Tanpa ini, "Hapus Akun" lalu login lagi = uid baru = trial baru.
+ *
+ *    Firebase bisa mengirim kejadian "akun baru" yang SAMA lebih dari sekali
+ *    (dijamin minimal sekali, bukan tepat sekali). Karena itu semuanya dicek dan
+ *    ditulis dalam SATU transaksi: kalau subscriptions/{uid} sudah ada, kejadian
+ *    ini ulangan → tidak menulis apa pun dan tidak mengirim email/Telegram lagi.
+ *    Catatan trialUsage milik akun yang sama (firstUid = uid ini) juga tidak
+ *    dianggap "sudah pernah trial". (Kasus 11 Des 2026: kejadian ganda membuat
+ *    pendaftar baru mendapat Telegram "ditolak" dan trial-nya tertimpa "expired".)
  */
 exports.onUserCreate = functions.runWith({ timeoutSeconds: 120 }).auth.user().onCreate(async (user) => {
   const now = admin.firestore.Timestamp.now();
+  const trialEnds = admin.firestore.Timestamp.fromMillis(
+    now.toMillis() + TRIAL_DAYS * 24 * 60 * 60 * 1000
+  );
   const key = trialKey(user.email);
-  let trialAllowed = true;
-  if (key) {
-    const usageRef = db.collection('trialUsage').doc(key);
-    trialAllowed = await db.runTransaction(async (tx) => {
-      const usage = await tx.get(usageRef);
-      if (usage.exists) return false;
+  const subRef = db.collection('subscriptions').doc(user.uid);
+  const usageRef = key ? db.collection('trialUsage').doc(key) : null;
+  const result = await db.runTransaction(async (tx) => {
+    // Semua baca dulu, baru tulis (aturan transaksi Firestore)
+    const sub = await tx.get(subRef);
+    const usage = usageRef ? await tx.get(usageRef) : null;
+    if (sub.exists) return 'duplicate';
+    const usedByOther = !!(usage && usage.exists && (usage.data() || {}).firstUid !== user.uid);
+    if (usedByOther) {
+      tx.set(subRef, {
+        status: 'expired',
+        trialDenied: 'already_used',
+        trialStartedAt: null,
+        trialEndsAt: now,
+        subscriptionEndsAt: null,
+        plan: null,
+        tier: null,
+        createdAt: now,
+      });
+      return 'denied';
+    }
+    if (usageRef && !(usage && usage.exists)) {
       tx.set(usageRef, { firstUid: user.uid, firstTrialAt: now });
-      return true;
-    });
-  }
-  if (!trialAllowed) {
-    console.log('Trial ditolak, email sudah pernah memakai trial:', user.uid);
-    await db.collection('subscriptions').doc(user.uid).set({
-      status: 'expired',
-      trialDenied: 'already_used',
-      trialStartedAt: null,
-      trialEndsAt: now,
+    }
+    tx.set(subRef, {
+      status: 'trial',
+      trialStartedAt: now,
+      trialEndsAt: trialEnds,
       subscriptionEndsAt: null,
       plan: null,
       tier: null,
       createdAt: now,
     });
+    return 'trial';
+  });
+  if (result === 'duplicate') {
+    console.log('onUserCreate: kejadian ulangan untuk akun yang sama, dilewati:', user.uid);
+    return;
+  }
+  if (result === 'denied') {
+    console.log('Trial ditolak, email sudah pernah memakai trial:', user.uid);
     await welcomeNotify(user, { trialDenied: true });
     return;
   }
-  const trialEnds = admin.firestore.Timestamp.fromMillis(
-    now.toMillis() + TRIAL_DAYS * 24 * 60 * 60 * 1000
-  );
-  await db.collection('subscriptions').doc(user.uid).set({
-    status: 'trial',
-    trialStartedAt: now,
-    trialEndsAt: trialEnds,
-    subscriptionEndsAt: null,
-    plan: null,
-    tier: null,
-    createdAt: now,
-  });
   await welcomeNotify(user, { trialEndsMs: trialEnds.toMillis() });
 });
 
