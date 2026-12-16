@@ -2,6 +2,12 @@
 
 _Terakhir diperbarui: 11 Des 2026 (onUserCreate tahan kejadian ganda: trial tidak lagi tertimpa "ditolak")_
 
+## 🏖️ V1: Tandai Libur dari Kalender (16 Des 2026, branch `fitur-libur-kalender`)
+- Usulan pengguna. Tab Track → Kalender: **tekan lama** sebuah tanggal → jendela "Tandai Libur" + keterangan (mis. "Libur Natal").
+- Semua les di tanggal itu yang belum diabsen ditandai **Off** dengan keterangan tsb (tidak dihitung bayar). Les yang sudah Hadir/Izin/Alpa tidak diubah.
+- Tidak ada bentuk data baru: memakai status `off` + `attNotes.reason` yang sudah ada. Tanggal yang semua lesnya Off tampil "Libur" di kalender + spanduk di detail tanggal (bisa Ubah / Batalkan Libur).
+- Kode: blok "Tandai LIBUR" di akhir skrip `index.html` (membungkus `buildCalendar` & `buildDateDetail`) + CSS di akhir `<style>`. Belum diterapkan ke LLK Capacitor (menunggu pemilik cek di web).
+
 ## 📋 V1: salin jadwal ke WA tidak lagi ikut murid Izin / reschedule (16 Des 2026, branch `fix/salin-jadwal-izin`)
 - Bug: tombol Bagikan jadwal di Absensi menyalin semua murid hari itu, termasuk yang Izin / Off / Alpa dan les yang sudah dipindah ke tanggal lain.
 - Perbaikan di `shareJadwal` (`index.html`): lewati status izin/off/alpa dan kartu asal reschedule; les hasil reschedule tetap muncul di tanggal barunya. Hanya membaca data, tidak mengubah data.

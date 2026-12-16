@@ -1261,6 +1261,15 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
   *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
   .llk-pro-btn::after,.llk-skel::after{display:none}
 }
+
+/* Tandai Libur di Kalender (tekan lama tanggal) */
+.cal-day[data-dk]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cal-day.is-libur{background:var(--off-bg);color:var(--off);font-weight:700}
+.cal-day.is-libur:not(.selected)::before{content:'Libur';position:absolute;bottom:3px;left:0;right:0;font-size:0.55rem;font-weight:700;text-decoration:none;letter-spacing:.02em}
+.llk-libur-hint{font-size:0.74rem;color:var(--muted);text-align:center;margin-top:10px}
+.llk-libur-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:11px 13px;border-radius:var(--r-sm,10px);background:var(--off-bg);border:1px solid var(--off);color:var(--off);font-size:0.9rem;cursor:pointer}
+.llk-libur-sub{font-size:0.76rem;color:var(--text2);margin-top:2px}
+.llk-libur-edit{font-size:0.8rem;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -13273,6 +13282,174 @@ initFirebase();
   document.addEventListener('click',e=>{ const el=e.target.closest&&e.target.closest('input.llk-time'); if(el&&!el.disabled){ e.preventDefault(); open(el); } });
   document.addEventListener('keydown',e=>{ const el=e.target; if(el&&el.classList&&el.classList.contains('llk-time')&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){ e.preventDefault(); open(el); } });
 })();
+
+// ── Tandai LIBUR dari Kalender (tekan lama sebuah tanggal) ──────────────────────────────
+// Usulan pengguna (16 Des 2026). Tekan lama tanggal di Kalender (tab Track) → jendela
+// "Tandai Libur" + keterangan (mis. "Libur Natal"). Semua les di tanggal itu ditandai
+// Off (guru izin) dengan keterangan tsb → tidak dihitung bayar, sama seperti tombol Off.
+// TIDAK ada bentuk data baru: memakai status 'off' + attNotes.reason yang sudah ada.
+// Les yang sudah Hadir / Izin / Alpa tidak diubah.
+(function(){
+  if (window.__llkLibur) return;
+  window.__llkLibur = true;
+
+  function sessionsOn(dk){
+    var d = new Date(dk + 'T00:00:00');
+    var dayName = DAYS[DAYS_JS.indexOf(d.getDay())];
+    return getStudentsForDay(dayName, dk, dk < todayStr()).filter(function(s){
+      if (s._sameday_reschedule) return false;                        // kartu info "dipindah jam"
+      if (!s._isRescheduled && s._hasActiveReschedule) return false;  // les sudah dipindah ke tanggal lain
+      if (s.inactive && s.inactiveSince && dk >= s.inactiveSince) return false;
+      return true;
+    }).map(function(s){
+      var adk = s._extraDate || dk, key = s._attKey || s.name;
+      return { s: s, dk: adk, key: key, status: (attendance[adk] || {})[key] || 'belum' };
+    });
+  }
+  // Libur = ada les di tanggal itu dan SEMUANYA Off
+  function liburInfo(dk){
+    var list = sessionsOn(dk);
+    if (!list.length) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].status !== 'off') return null;
+    var n = attNotes[list[0].dk + '_' + list[0].key] || {};
+    return { list: list, reason: n.reason || '' };
+  }
+  window.llkLiburInfo = liburInfo;
+
+  function esc(t){ return (typeof escapeHtml === 'function') ? escapeHtml(t) : String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // ── Tampilan Kalender: tanggal libur diberi tanda, plus petunjuk tekan lama ──
+  var origCal = buildCalendar;
+  buildCalendar = function(){
+    var h = origCal.apply(this, arguments);
+    h = h.replace(/class="cal-day([^"]*)" onclick="selectCalDate\('(\d{4}-\d{2}-\d{2})'\)"/g, function(m, cls, dk){
+      var info = null; try { info = liburInfo(dk); } catch(e){}
+      return 'class="cal-day' + cls + (info ? ' is-libur' : '') + '" data-dk="' + dk + '"'
+        + (info ? ' title="Libur' + (info.reason ? ': ' + esc(info.reason) : '') + '"' : '')
+        + ' onclick="selectCalDate(\'' + dk + '\')"';
+    });
+    return h.replace('<button onclick="llkCopyMonthMateri', '<div class="llk-libur-hint">Tekan lama sebuah tanggal untuk menandai <b>Libur</b></div><button onclick="llkCopyMonthMateri');
+  };
+
+  // ── Detail tanggal: spanduk "Libur" di atas daftar ──
+  var origDetail = buildDateDetail;
+  buildDateDetail = function(dk){
+    var h = origDetail.apply(this, arguments);
+    var info = null; try { info = liburInfo(dk); } catch(e){}
+    if (!info) return h;
+    return '<div class="llk-libur-banner" onclick="llkOpenLibur(\'' + dk + '\')">'
+      + '<div><b>Libur</b>' + (info.reason ? ' · ' + esc(info.reason) : '') + '<div class="llk-libur-sub">' + info.list.length + ' les ditandai Off, tidak dihitung bayar</div></div>'
+      + '<span class="llk-libur-edit">Ubah</span></div>' + h;
+  };
+
+  // ── Jendela Tandai Libur ──
+  var curDk = null;
+  function overlay(){
+    var o = document.getElementById('liburOverlay');
+    if (o) return o;
+    o = document.createElement('div');
+    o.id = 'liburOverlay'; o.className = 'overlay'; o.style.zIndex = '10000';
+    o.innerHTML = '<div class="modal" style="max-width:380px">'
+      + '<div class="modal-title" id="liburTitle" style="margin-bottom:4px">Tandai Libur</div>'
+      + '<div id="liburDate" style="font-size:0.9rem;color:var(--text2);margin-bottom:12px"></div>'
+      + '<label for="liburReason" style="font-size:0.82rem;font-weight:700;color:var(--text2)">Keterangan</label>'
+      + '<input id="liburReason" type="text" maxlength="80" placeholder="Contoh: Libur Natal" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card);color:var(--text);font:inherit;font-size:16px">'
+      + '<div id="liburInfo" style="font-size:0.82rem;color:var(--text2);line-height:1.5;margin-bottom:16px"></div>'
+      + '<div style="display:flex;gap:10px"><button class="mbtn mbtn-cancel" onclick="llkCloseLibur()">Batal</button>'
+      + '<button id="liburSaveBtn" class="mbtn" style="background:var(--off-solid);color:#fff" onclick="llkSaveLibur()">Tandai Libur</button></div>'
+      + '<button id="liburUndoBtn" class="mbtn" style="display:none;width:100%;margin-top:10px;background:transparent;color:var(--alpa);border:1px solid var(--alpa)" onclick="llkUndoLibur()">Batalkan Libur</button>'
+      + '</div>';
+    o.addEventListener('click', function(e){ if (e.target === o) llkCloseLibur(); });
+    document.body.appendChild(o);
+    return o;
+  }
+
+  window.llkOpenLibur = function(dk){
+    var list = sessionsOn(dk), info = liburInfo(dk);
+    if (!list.length){ toast('Tidak ada jadwal les di ' + fmtPretty(dk)); return; }
+    curDk = dk;
+    var o = overlay();
+    var willOff = list.filter(function(x){ return x.status === 'belum' || x.status === 'off'; });
+    var kept = list.length - willOff.length;
+    document.getElementById('liburTitle').textContent = info ? 'Libur' : 'Tandai Libur';
+    document.getElementById('liburDate').textContent = fmtPretty(dk);
+    document.getElementById('liburReason').value = info ? info.reason : '';
+    document.getElementById('liburInfo').innerHTML = info
+      ? 'Semua <b>' + list.length + ' les</b> di tanggal ini sudah Off (libur). Ubah keterangan lalu simpan, atau batalkan libur.'
+      : '<b>' + willOff.length + ' les</b> akan ditandai <b>Off</b> (guru libur) dan tidak dihitung bayar.'
+        + (kept ? '<br>' + kept + ' les yang sudah Hadir / Izin / Alpa tidak diubah.' : '');
+    document.getElementById('liburSaveBtn').textContent = info ? 'Simpan' : 'Tandai Libur';
+    document.getElementById('liburSaveBtn').disabled = !willOff.length;
+    document.getElementById('liburUndoBtn').style.display = info ? 'block' : 'none';
+    o.classList.add('open');
+    setTimeout(function(){ try { document.getElementById('liburReason').focus(); } catch(e){} }, 300);
+  };
+  window.llkCloseLibur = function(){ var o = document.getElementById('liburOverlay'); if (o) o.classList.remove('open'); curDk = null; };
+
+  window.llkSaveLibur = function(){
+    if (!curDk) return;
+    var dk = curDk, reason = document.getElementById('liburReason').value.trim() || 'Libur';
+    var n = 0;
+    sessionsOn(dk).forEach(function(x){
+      if (x.status !== 'belum' && x.status !== 'off') return;
+      if (!attendance[x.dk]) attendance[x.dk] = {};
+      attendance[x.dk][x.key] = 'off';
+      var nk = x.dk + '_' + x.key;
+      var old = attNotes[nk] || {};
+      attNotes[nk] = { reason: reason, progress: old.progress || '', prSiswa: old.prSiswa || '', prGuru: old.prGuru || '' };
+      if (!attMeta[nk] && x.s.time) attMeta[nk] = { time: x.s.time, time2: x.s.time2 || '' };
+      try { localStorage.setItem('llk_ts_' + nk, Date.now().toString()); } catch(e){}
+      if (typeof cancelReminderPush === 'function') { try { cancelReminderPush(x.dk, x.key); } catch(e){} }
+      n++;
+    });
+    save(); llkCloseLibur(); renderTrack();
+    toast('⏸️ ' + fmtPretty(dk) + ' Libur — ' + n + ' les Off, tidak dihitung bayar', 4000);
+  };
+
+  window.llkUndoLibur = function(){
+    if (!curDk) return;
+    var dk = curDk;
+    showGenericConfirm('Batalkan libur?', 'Semua les Off di <b>' + esc(fmtPretty(dk)) + '</b> dikembalikan ke belum diabsen.', 'Batalkan Libur', function(){
+      var n = 0;
+      sessionsOn(dk).forEach(function(x){
+        if (x.status !== 'off') return;
+        var nk = x.dk + '_' + x.key;
+        if (attendance[x.dk]) { delete attendance[x.dk][x.key]; if (!Object.keys(attendance[x.dk]).length) delete attendance[x.dk]; }
+        var old = attNotes[nk];
+        if (old && (old.progress || old.prSiswa || old.prGuru)) old.reason = ''; else delete attNotes[nk];
+        try { localStorage.removeItem('llk_ts_' + nk); } catch(e){}
+        n++;
+      });
+      save(); llkCloseLibur(); renderTrack();
+      toast('Libur ' + fmtPretty(dk) + ' dibatalkan (' + n + ' les)', 3500);
+    }, true, 'x-circle');
+  };
+
+  // ── Tekan lama tanggal di Kalender ──
+  var timer = null, startX = 0, startY = 0, fired = false;
+  function clear(){ if (timer) { clearTimeout(timer); timer = null; } }
+  document.addEventListener('pointerdown', function(e){
+    var b = e.target && e.target.closest && e.target.closest('.cal-day[data-dk]');
+    if (!b) return;
+    fired = false; startX = e.clientX; startY = e.clientY; clear();
+    timer = setTimeout(function(){
+      timer = null; fired = true;
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch(err){}
+      llkOpenLibur(b.getAttribute('data-dk'));
+    }, 550);
+  }, true);
+  document.addEventListener('pointermove', function(e){ if (timer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) clear(); }, true);
+  document.addEventListener('pointerup', clear, true);
+  document.addEventListener('pointercancel', clear, true);
+  // Setelah tekan lama, ketukan yang menyusul tidak ikut memilih tanggal
+  document.addEventListener('click', function(e){
+    if (!fired) return;
+    if (e.target && e.target.closest && e.target.closest('.cal-day[data-dk]')) { e.stopPropagation(); e.preventDefault(); }
+    fired = false;
+  }, true);
+  document.addEventListener('contextmenu', function(e){ if (e.target && e.target.closest && e.target.closest('.cal-day[data-dk]')) e.preventDefault(); }, true);
+})();
+
 </script>
 
 </body>
