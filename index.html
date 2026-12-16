@@ -2222,11 +2222,19 @@ let paymentMode=localStorage.getItem('llk_payment_mode')||'session'; // 'session
 
 // ── SHARE JADWAL ──────────────────────────────────────
 function shareJadwal(dayName, dateKey){
+  // Hanya les yang benar-benar berlangsung: lewati kartu info "dipindah jam", les yang sudah
+  // dipindah ke tanggal lain, dan murid yang sudah Izin / Off / Alpa (15 Des 2026).
+  const BATAL={izin:1,off:1,alpa:1};
   const dayS=getStudentsForDay(dayName, dateKey)
-    .filter(s=>!s._sameday_reschedule)
-    .sort((a,b)=>a.time.localeCompare(b.time));
+    .filter(s=>{
+      if(s._sameday_reschedule) return false;
+      if(!s._isRescheduled&&s._hasActiveReschedule) return false;
+      const st=(attendance[s._extraDate||dateKey]||{})[s._attKey||s.name]||'belum';
+      return !BATAL[st];
+    })
+    .sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 
-  if(!dayS.length){ toast('Tidak ada jadwal untuk hari ini'); return; }
+  if(!dayS.length){ toast('Tidak ada jadwal les untuk hari ini'); return; }
 
   const d=new Date(dateKey+'T00:00:00');
   const dateLabel=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});

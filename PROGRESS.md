@@ -2,6 +2,11 @@
 
 _Terakhir diperbarui: 11 Des 2026 (onUserCreate tahan kejadian ganda: trial tidak lagi tertimpa "ditolak")_
 
+## 📋 V1: salin jadwal ke WA tidak lagi ikut murid Izin / reschedule (16 Des 2026, branch `fix/salin-jadwal-izin`)
+- Bug: tombol Bagikan jadwal di Absensi menyalin semua murid hari itu, termasuk yang Izin / Off / Alpa dan les yang sudah dipindah ke tanggal lain.
+- Perbaikan di `shareJadwal` (`index.html`): lewati status izin/off/alpa dan kartu asal reschedule; les hasil reschedule tetap muncul di tanggal barunya. Hanya membaca data, tidak mengubah data.
+- Diuji di Chrome (Playwright): Izin, Off, dan les yang dipindah tidak ikut; les pindahan muncul di tanggal tujuan; tanpa error. Perbaikan yang sama ada di LLK native (`gitarsaktipol/llk-app` PR #12, `src/fixes/llk-fixes.js`).
+
 ## 📌 Langkah berikutnya (per 29 Sep 2026)
 0. Setelah PR #21 di-merge: Ctrl+Shift+R, cek logo sidebar laptop, tombol paket, dan scroll setelah bayar.
 1. Pastikan PR #15 sudah di-merge → buka leslesanku.com (Ctrl+Shift+R): badge masih PRO, murid lengkap, Tambah Murid tidak bergembok.
