@@ -13523,7 +13523,7 @@ initFirebase();
 // (bukan Hadir/Izin/Alpa/Off), muncul jendela berisi daftar nama + tanggal, masing-masing
 // dengan tombol "Isi" yang membuka Kalender di tanggal itu. Hanya MEMBACA data.
 // Batas bawah per murid: tanggal absen pertamanya atau tanggal mulai les (murid tanpa
-// keduanya dilewati), supaya jadwal sebelum murid memakai LLK tidak ikut terhitung.
+// keduanya dilewati), dan paling awal 1 Des 2026 (permintaan pemilik).
 (function(){
   if (window.__llkMiss) return;
   window.__llkMiss = true;
@@ -13552,8 +13552,10 @@ initFirebase();
       if (!start || b < start) start = b;
     });
     if (!start) return [];
-    var minStart = llkDkAdd(today, -400); // batas aman kinerja (±13 bulan)
-    if (start < minStart) start = minStart;
+    // Permintaan pemilik (21 Des 2026): hanya les mulai 1 Desember 2026 (fitur ini mulai dipakai);
+    // jadwal lama sebelum itu tidak diungkit lagi.
+    var MIN_START = '2026-12-01';
+    if (start < MIN_START) start = MIN_START;
     var out = [];
     for (var dk = start; dk < today; dk = llkDkAdd(dk, 1)){
       var d = new Date(dk + 'T00:00:00');
