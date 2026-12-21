@@ -2,6 +2,8 @@
 
 _Terakhir diperbarui: 21 Des 2026 (5 perbaikan Daftar Bug)_
 
+- (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
 ## 🐞 V1: 5 perbaikan dari Daftar Bug (21 Des 2026, branch `fix/lima-bug-des21`)
 - **Bug 1:** Libur/Off yang tanggalnya belum lewat di Riwayat Pertemuan profil murid tampil sebagai kartu abu-abu khusus ("akan datang", **Libur** tebal abu-abu tua) dan tidak dihitung di angka Off.
 - **Bug 2:** jendela "Ada absensi yang terlewat" setiap LLK dibuka (setelah login): daftar les yang harinya sudah lewat tapi belum diabsen (batas bawah per murid = absen pertama / tanggal mulai les, maks ±400 hari), tiap nama punya tombol **Isi** → Kalender tanggal itu. Hanya membaca data.
