@@ -1,6 +1,14 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 11 Des 2026 (onUserCreate tahan kejadian ganda: trial tidak lagi tertimpa "ditolak")_
+_Terakhir diperbarui: 21 Des 2026 (5 perbaikan Daftar Bug)_
+
+## 🐞 V1: 5 perbaikan dari Daftar Bug (21 Des 2026, branch `fix/lima-bug-des21`)
+- **Bug 1:** Libur/Off yang tanggalnya belum lewat di Riwayat Pertemuan profil murid tampil sebagai kartu abu-abu khusus ("akan datang", **Libur** tebal abu-abu tua) dan tidak dihitung di angka Off.
+- **Bug 2:** jendela "Ada absensi yang terlewat" setiap LLK dibuka (setelah login): daftar les yang harinya sudah lewat tapi belum diabsen (batas bawah per murid = absen pertama / tanggal mulai les, maks ±400 hari), tiap nama punya tombol **Isi** → Kalender tanggal itu. Hanya membaca data.
+- **Bug 4:** kartu asal reschedule jam lain di hari yang sama ("Diganti ke jam …") selalu abu-abu (class `status-rsinfo`), tidak ikut warna/catatan absen jadwal barunya.
+- **Bug 5:** Tandai Libur kini punya pilihan alasan: Hari Libur, Guru Izin, Acara sekolah/lembaga, Tempat tutup, Lainnya. Disimpan sebagai field tambahan `attNotes[..].kind` (izin pemilik 21 Des; data lama tanpa `kind` tetap jalan: tanggal yang semua lesnya Off dianggap "Libur", Off biasa = "Guru izin"). Tulisan kartu: "Libur · Libur Natal" (bukan "Off · Guru izin"); invoice juga ikut.
+- Bug 3 (notifikasi) khusus LLK Capacitor (notifikasi lokal di HP); versi web tetap jalur lama.
+- Uji Playwright: semua skenario lolos, tanpa error; `tests/v1-reschedule.sim.cjs` hasilnya sama persis dengan sebelum perubahan.
 
 ## 🏖️ V1: Tandai Libur dari Kalender (16 Des 2026, branch `fitur-libur-kalender`)
 - Usulan pengguna. Tab Track → Kalender: **tekan lama** sebuah tanggal → jendela "Tandai Libur" + keterangan (mis. "Libur Natal").
