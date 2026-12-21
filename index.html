@@ -13370,7 +13370,7 @@ initFirebase();
 
   // ── Tampilan Kalender: tanggal libur diberi tanda, plus petunjuk tekan lama ──
   var origCal = buildCalendar;
-  buildCalendar = function(){
+  window.buildCalendar = function(){
     var h = origCal.apply(this, arguments);
     h = h.replace(/class="cal-day([^"]*)" onclick="selectCalDate\('(\d{4}-\d{2}-\d{2})'\)"/g, function(m, cls, dk){
       var info = null; try { info = liburInfo(dk); } catch(e){}
@@ -13383,7 +13383,7 @@ initFirebase();
 
   // ── Detail tanggal: spanduk "Libur" di atas daftar ──
   var origDetail = buildDateDetail;
-  buildDateDetail = function(dk){
+  window.buildDateDetail = function(dk){
     var h = origDetail.apply(this, arguments);
     var info = null; try { info = liburInfo(dk); } catch(e){}
     if (!info) return h;
