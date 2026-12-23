@@ -1282,6 +1282,77 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-miss-row b{display:block;font-size:0.95rem;color:var(--text)}
 .llk-miss-row span{font-size:0.8rem;color:var(--text2)}
 .llk-miss-go{flex-shrink:0;border:0;border-radius:999px;padding:8px 16px;background:var(--hadir-solid);color:#fff;font:inherit;font-weight:700;font-size:0.85rem;cursor:pointer}
+/* ── Menu Siswa baru (4 tombol, Izin, Progres) ── */
+:root{--pg-baru:#d9822f}
+.llk-sm-menu{display:grid;gap:12px;padding:12px 20px 24px;max-width:640px;margin:0 auto}
+.llk-sm-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:122px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);color:var(--text);font:inherit;text-align:center;cursor:pointer}
+.llk-sm-btn:active{background:var(--card2);transform:scale(0.99)}
+.llk-sm-btn .ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.llk-sm-btn .ic .ico{width:25px;height:25px}
+.llk-sm-btn.daftar .ic{background:var(--blue-bg);color:var(--blue)}
+.llk-sm-btn.izin .ic{background:var(--izin-bg);color:var(--izin)}
+.llk-sm-btn.bayar .ic{background:var(--hadir-bg);color:var(--hadir)}
+.llk-sm-btn.progres .ic{background:var(--plum-bg);color:var(--plum)}
+.llk-sm-btn .t{font-size:1.15rem;font-weight:700}
+.llk-sm-btn .d{font-size:0.86rem;color:var(--muted)}
+.llk-sm-btn .bdg{position:absolute;top:12px;right:12px;padding:5px 10px;border-radius:var(--r-pill);background:var(--alpa-solid);color:#fff;font-size:0.76rem;font-weight:700}
+.llk-sm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.llk-sm-row .n,.llk-pg-pick .n{display:block;font-weight:700;font-size:0.98rem}
+.llk-sm-row .i,.llk-pg-pick .i{display:block;font-size:0.8rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.llk-sm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px}
+.llk-sm-h{font-weight:700;font-size:1rem}
+.llk-sm-p{font-size:0.84rem;color:var(--muted);line-height:1.5;margin-top:3px}
+.llk-cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.llk-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;justify-items:center;align-items:center}
+.llk-cal-grid.hd{font-size:0.74rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.llk-cal-grid .dy{display:flex;align-items:center;justify-content:center;width:100%;height:44px;color:var(--muted);font-size:0.94rem}
+.llk-cal-grid .dy.now{font-weight:800;text-decoration:underline}
+.llk-cal-grid .les{width:42px;height:42px;padding:0;border-radius:13px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font:inherit;font-size:1rem;font-weight:800;cursor:pointer}
+.llk-cal-grid .les.isi{border-color:transparent;color:#fff}
+.llk-cal-grid .les.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
+.llk-cal-grid .les:disabled{opacity:0.35;cursor:default}
+.llk-cal-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:0.8rem;color:var(--text2)}
+.llk-cal-leg span{display:inline-flex;align-items:center;gap:6px}
+.llk-cal-leg i{width:13px;height:13px;border-radius:5px;border:2px solid var(--blue)}
+.llk-cal-act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.llk-cal-act .att-btn{width:100%;min-width:0;height:46px;padding:0;font-size:0.86rem;font-weight:700}
+.llk-pg-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:var(--r-md);background:var(--paper-2);margin-bottom:12px}
+.llk-pg-seg button{height:42px;border:0;border-radius:11px;background:transparent;color:var(--text2);font:inherit;font-size:0.9rem;font-weight:700;cursor:pointer}
+.llk-pg-seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow-sm)}
+.llk-pg-sort{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:0.86rem;font-weight:600;color:var(--text2)}
+.llk-pg-sort select{flex:1;min-width:0;max-width:none}
+.llk-pg-row{display:block;width:100%;padding:8px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.llk-pg-row .top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.9rem}
+.llk-pg-row .n{font-weight:700;font-size:0.96rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.llk-pg-row .i{display:block;font-size:0.8rem;color:var(--muted);margin-top:1px}
+.llk-pg-row .bar{display:block;height:12px;margin-top:6px;border-radius:6px;background:var(--paper-2);overflow:hidden}
+.llk-pg-row .bar span{display:block;height:100%;border-radius:6px}
+.llk-pg-lulus{flex-shrink:0;padding:2px 10px;border-radius:var(--r-pill);background:var(--hadir-solid);color:#fff;font-size:0.78rem;font-weight:700}
+.llk-pg-chart{display:flex;gap:8px;height:170px;margin-top:12px}
+.llk-pg-chart .ax{width:34px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:0.72rem;line-height:1;color:var(--muted)}
+.llk-pg-chart .pl{position:relative;flex:1;min-width:0;border-top:1px solid var(--border);border-bottom:1px solid var(--muted2)}
+.llk-pg-chart .mid{position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--border)}
+.llk-pg-chart .bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.llk-pg-chart .bars.rapat{gap:1px}
+.llk-pg-chart .bars span{flex:1 1 0;min-width:0;max-width:48px;margin:0 auto}
+.llk-pg-chart .cur{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--text)}
+.llk-pg-chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
+.llk-pg-chart input::-webkit-slider-runnable-track{height:100%;background:transparent}
+.llk-pg-chart input::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:170px;background:transparent;border:0;box-shadow:none}
+.llk-pg-chart input::-moz-range-thumb{width:1px;height:170px;border:0;background:transparent}
+.llk-pg-chart input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.llk-pg-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:var(--r-md);background:var(--paper-2);color:var(--text);font:inherit;font-size:0.92rem;text-align:left;cursor:pointer}
+.llk-pg-none{margin-top:10px;padding-top:12px;border-top:1px solid var(--border2)}
+.llk-pg-chk{display:flex!important;align-items:center;gap:10px;min-height:44px;font-size:0.94rem!important;color:var(--text)!important}
+.llk-pg-chk input{width:20px!important;height:20px!important;flex-shrink:0;margin:0}
+.llk-cp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.llk-cp-grid .llk-cp-row{flex-direction:column;justify-content:center;gap:2px;min-height:60px;margin:0;padding:4px;text-align:center}
+.llk-cp-grid .llk-cp-row .d{font-size:0.92rem}
+.llk-cp-grid .llk-cp-row .l{font-size:0.74rem;font-weight:600;margin:0}
+.llk-cp-grid .llk-cp-row.on:not([disabled]){background:var(--hadir-solid);border-color:var(--hadir-solid);color:#fff}
+.llk-cp-grid .llk-cp-row.on:not([disabled]) .l{color:#fff}
+.llk-cp-info{padding:10px 12px;margin-bottom:10px;border-radius:var(--r-md);background:var(--blue-bg);color:var(--blue);font-size:0.86rem;font-weight:600;line-height:1.45}
+@media (min-width:700px){.llk-sm-menu{grid-template-columns:1fr 1fr;max-width:820px}.llk-sm-btn{min-height:190px}}
 </style>
 </head>
 <body>
@@ -3275,6 +3346,7 @@ const LLK_BACK_LAYERS=[ // urutan: yang paling atas dulu
   ['customPayOverlay',el=>{ el.remove(); window._cp=null; }],
   ['invoiceOverlay',el=>{ el.remove(); _currentInvoice=null; _currentInvoiceCanvas=null; _currentInvoiceCopy=null; }],
   ['uangMasukOverlay',el=>el.remove()],
+  ['pgLinkOverlay',el=>el.remove()],
   ['rescheduleOverlay',()=>closeRescheduleModal()],
   ['noteOverlay',()=>closeNoteModal()],
   ['curriculumOverlay',()=>closeCurrModal()],
@@ -3294,7 +3366,7 @@ function llkPageLevelOpen(){
 // Dipanggil sesudah setiap ketukan: pastikan ada cukup riwayat untuk semua langkah Back
 function llkEnsureBackDepth(){
   if(window.llkPicking) return;
-  let need=1+llkOpenBackLayers().length+(llkPageLevelOpen()?1:0)+(currentTab!=='absensi'?1:0)+(document.getElementById('llkClockOv')?1:0);
+  let need=1+llkOpenBackLayers().length+Math.max(llkPageLevelOpen()?1:0, typeof llkSiswaDepth==='function'?llkSiswaDepth()+(window._profileName?1:0):0)+(currentTab!=='absensi'?1:0)+(document.getElementById('llkClockOv')?1:0);
   let d=(history.state&&history.state.d)||0;
   while(d<need){ history.pushState({tab:currentTab,view:'main',pad:1},''); d++; }
 }
@@ -3322,6 +3394,7 @@ window.addEventListener('popstate',function(e){
     llkSetTabNoHist(backTo);
     return;
   }
+  if(currentTab==='siswa'&&llkSiswaUp()) return;
   const mc=document.getElementById('mainContent');
   if(mc&&mc.querySelector('.hist-back')){ llkPageEnter&&llkPageEnter(); render(); return; }
 
@@ -3360,12 +3433,14 @@ function setTab(t){
   if(t!=='track') viewingStudent=null;
   if(t!=='links') viewingLinkFolder=null;
   if(t!=='links') materiSection=null;
+  if(t==='siswa'){ llkSiswaReset(); window._profileName=null; window._profileFrom=null; }
   history.pushState({tab:t, view:'main'},'');
   ['absensi','siswa','track','kirim','links','lainnya'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===t));
   llkPageEnter();
   render();
 }
 function render(){
+  if(typeof llkApplyInactivePlans==='function') llkApplyInactivePlans();
   if(currentTab==='absensi') renderAbsensi();
   else if(currentTab==='siswa') renderSiswa();
   else if(currentTab==='track') viewingStudent?renderHistoryDetail():renderTrack();
@@ -3814,6 +3889,7 @@ function getStudentsForDay(dayName, dateKey, includeInactive){
 
   students.forEach(s0=>{
     if(s0.inactive&&!includeInactive) return; // siswa nonaktif tidak muncul di jadwal Absensi baru, tapi tetap muncul di riwayat
+    if(s0.inactivePlan&&dateKey&&dateKey>=s0.inactivePlan) return; // nonaktif mulai tanggal ini (menu Siswa → Izin)
     const originalIdx=students.indexOf(s0);
     const s=llkScheduleAt(s0, dateKey); // jadwal rutin yang berlaku di tanggal ini
 
@@ -4996,6 +5072,8 @@ function llkCustomPayCandidates(s){
   const credit=Math.max(0,covered-list.length);
   const past=list.slice(Math.min(list.length,covered)).map(x=>Object.assign({},x,{past:true}));
   const up=upcomingSessionList(s, today, {maxDays:200, limit:credit+60});
+  // Bayar di depan tapi jadwalnya belum cukup 1 paket → sisanya tanpa tanggal (sama seperti di invoice)
+  if(timing==='depan') while(up.length<credit+(s.payCycle||4)) up.push({date:null,later:true,label:'Pertemuan berikutnya (tanggal menyusul)'});
   return {kind:'count', covered, prepaid:up.slice(0,credit), items:past.concat(up.slice(credit))};
 }
 function openCustomPay(name){
@@ -5003,24 +5081,26 @@ function openCustomPay(name){
   const s=students.find(x=>x.name===name);
   if(!s){ toast('❌ Data murid tidak ditemukan'); return; }
   const cand=llkCustomPayCandidates(s);
-  window._cp={name, cand, n:0, rate:s.rate||40000};
+  // Sedang ditagih → pertemuan yang ditagih langsung terpilih
+  const due=llkDueShown(s), bill=due.isDue?buildInvoiceDraft(s).items.length:0;
+  window._cp={name, cand, n:Math.min(bill,cand.items.length), bill:bill<=cand.items.length?bill:0, rate:s.rate||40000};
   let el=document.getElementById('customPayOverlay');
   if(el) el.remove();
   el=document.createElement('div');
   el.id='customPayOverlay';
   el.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(43,36,32,0.42);display:flex;align-items:flex-end;justify-content:center';
   el.addEventListener('click',e=>{ if(e.target===el) closeCustomPay(); });
-  const dateTxt=x=>x.date?fmtInvDate(x.date):'Sebelum pakai aplikasi';
-  const row=(x,i)=>'<button class="llk-cp-row" data-i="'+i+'" onclick="llkCpTap('+i+')"><span class="llk-check"></span><span style="min-width:0;flex:1"><span class="d" style="display:block">'+escapeHtml(dateTxt(x))+'</span><span class="l" style="display:block">'+escapeHtml(x.label)+'</span></span></button>';
+  const tile=(x,attr,cls)=>'<button type="button" class="llk-cp-row'+(cls||'')+'" '+attr+' aria-label="'+escapeHtml((x.date?llkDayLong(x.date):(x.later?'Tanggal menyusul':'Sebelum pakai aplikasi'))+' · '+x.label)+'"><span class="l">'+(x.date?DAYS[DAYS_JS.indexOf(new Date(x.date+'T00:00:00').getDay())]:(x.later?'Tanggal':'Sebelum'))+'</span><span class="d">'+(x.date?llkDayMini(x.date):(x.later?'menyusul':'pakai LLK'))+'</span></button>';
+  const row=(x,i)=>tile(x,'data-i="'+i+'" onclick="llkCpTap('+i+')"');
   const pastN=cand.items.filter(x=>x.past).length;
   let list='';
   if(cand.prepaid.length){
     list+='<div class="llk-section-label">'+llkI('check-circle')+'Sudah dibayar di muka</div>'
-      +cand.prepaid.map(x=>'<button class="llk-cp-row on" disabled><span class="llk-check on">'+llkI('check')+'</span><span style="min-width:0;flex:1"><span class="d" style="display:block">'+escapeHtml(dateTxt(x))+'</span><span class="l" style="display:block">'+escapeHtml(x.label)+'</span></span></button>').join('');
+      +'<div class="llk-cp-grid">'+cand.prepaid.map(x=>tile(x,'disabled',' on')).join('')+'</div>';
   }
-  if(pastN) list+='<div class="llk-section-label">'+llkI('alert')+'Belum dibayar · sudah berjalan</div>'+cand.items.slice(0,pastN).map((x,i)=>row(x,i)).join('');
-  if(cand.items.length>pastN) list+='<div class="llk-section-label">'+llkI('calendar')+'Jadwal berikutnya</div>'+cand.items.slice(pastN).map((x,i)=>row(x,i+pastN)).join('');
-  if(!cand.items.length) list+='<div class="empty">'+llkIll('calendar')+'<div class="empty-t">Belum ada pertemuan</div><div class="empty-d">Tidak ada pertemuan yang belum dibayar maupun jadwal berikutnya untuk murid ini.</div></div>';
+  if(pastN) list+='<div class="llk-section-label">'+llkI('alert')+'Sudah les, belum dibayar</div><div class="llk-cp-grid">'+cand.items.slice(0,pastN).map((x,i)=>row(x,i)).join('')+'</div>';
+  if(cand.items.length>pastN) list+='<div class="llk-section-label">'+llkI('calendar')+'Bayar di depan</div><div class="llk-cp-grid">'+cand.items.slice(pastN).map((x,i)=>row(x,i+pastN)).join('')+'</div>';
+  if(!cand.items.length) list+='<div class="empty">'+llkIll('calendar')+'<div class="empty-t">Belum ada pertemuan</div><div class="empty-d">Tidak ada pertemuan yang belum dibayar maupun jadwal berikutnya untuk murid ini.</div>'+(due.isDue?'<button type="button" class="llk-btn outline-success" style="margin-top:14px" onclick="llkCpPaidNoDate()">'+llkI('check')+' Tandai sudah bayar</button>':'')+'</div>';
   el.innerHTML=`
     <div style="background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:520px;max-height:94vh;display:flex;flex-direction:column;box-shadow:var(--shadow-float);animation:llkSheetUp var(--d3) var(--ease-out) both">
       <div style="padding:12px 18px 0">
@@ -5032,11 +5112,12 @@ function openCustomPay(name){
           </div>
           <button onclick="closeCustomPay()" class="llk-icon-btn sm" aria-label="Tutup" style="border-radius:50%">${llkI('x')}</button>
         </div>
-        <div style="font-size:0.82rem;color:var(--text2);line-height:1.5;margin:10px 0 10px">Centang pertemuan yang dibayar ortu. Pertemuan sebelumnya ikut tercentang supaya tidak ada yang terlewat.</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:1.5;margin:10px 0 10px">Pilih hari yang dibayar. Hari sebelumnya ikut terpilih supaya tidak ada yang terlewat.</div>
         <div id="cpChips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin:0 -18px;padding-left:18px;padding-right:18px"></div>
       </div>
       <div id="cpList" style="flex:1;overflow-y:auto;padding:0 18px 8px;border-top:1px solid var(--border2)">${list}</div>
       <div style="padding:12px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--card)">
+        <div id="cpInfo" class="llk-cp-info" aria-live="polite"></div>
         <div id="cpSum" style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px"></div>
         <button id="cpSave" onclick="saveCustomPay()" class="llk-btn success block">${llkI('check')} Simpan & Buat Kuitansi</button>
       </div>
@@ -5056,10 +5137,7 @@ function llkCpRender(){
   const items=cp.cand.items;
   document.querySelectorAll('#cpList .llk-cp-row[data-i]').forEach(b=>{
     const on=+b.dataset.i<cp.n;
-    if(b.classList.contains('on')===on) return;
-    b.classList.toggle('on',on);
-    const ck=b.querySelector('.llk-check');
-    ck.classList.toggle('on',on); ck.innerHTML=on?llkI('check'):'';
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   });
   // Pilihan cepat
   const pastN=items.filter(x=>x.past).length;
@@ -5077,6 +5155,8 @@ function llkCpRender(){
   document.getElementById('cpChips').innerHTML=chips.filter(c=>!seen[c[1]]&&(seen[c[1]]=1)).map(c=>'<button class="llk-cp-chip'+(cp.n===c[1]?' on':'')+'" onclick="llkCpSet('+c[1]+')">'+escapeHtml(c[0])+'</button>').join('')
     +(cp.n?'<button class="llk-cp-chip" onclick="llkCpSet(0)">Kosongkan</button>':'');
   const last=cp.n?items[cp.n-1]:null;
+  const fut=Math.max(0,cp.n-pastN), sisa=pastN-Math.min(cp.n,pastN);
+  document.getElementById('cpInfo').textContent=!cp.n?'Belum ada hari yang dipilih.':sisa?'Melunasi '+cp.n+'x. Masih ada '+sisa+'x yang belum dibayar.':!fut?'Semua les yang sudah berjalan lunas.':(pastN?'Melunasi '+pastN+'x yang sudah les, dan '+fut+'x dibayar di depan':fut+'x dibayar di depan')+(last&&last.date?' sampai '+llkDayMini(last.date):'')+'.';
   document.getElementById('cpSum').innerHTML='<div style="font-size:0.84rem;color:var(--muted)">'+(cp.n?'<b style="color:var(--text)">'+cp.n+' pertemuan</b>'+(last&&last.date?' · s/d '+escapeHtml(fmtInvDate(last.date)):''):'Belum ada yang dipilih')+'</div>'
     +'<div style="font-family:var(--font-display);font-size:1.35rem;font-weight:600;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+escapeHtml(formatRupiah(cp.n*cp.rate))+'</div>';
   const btn=document.getElementById('cpSave');
@@ -5092,10 +5172,20 @@ function llkRefreshAfterPay(name){
   if(window._profileName===name && document.querySelector('#mainContent .hist-back')) renderStudentProfile(name, window._profilePeriod||'all');
   else render();
 }
+// Siswa yang ditagih tapi tidak punya tanggal les sama sekali (mis. bulanan, jadwal kosong)
+function llkCpPaidNoDate(){
+  const cp=window._cp; if(!cp) return; const name=cp.name;
+  showGenericConfirm('Tandai sudah bayar?','Tagihan <b>'+escapeHtml(name)+'</b> dicatat LUNAS.','Ya, sudah bayar',function(){ closeCustomPay(); llkMarkPaidNow(name); });
+}
 function saveCustomPay(){
   const cp=window._cp; if(!cp||!cp.n) return;
   const s=students.find(x=>x.name===cp.name);
   if(!s){ toast('❌ Data murid tidak ditemukan'); return; }
+  // Persis sesuai tagihan → jalur "Sudah Bayar": invoice yang sudah dikirim ke ortu jadi LUNAS (nomor sama)
+  if(cp.bill&&cp.n===cp.bill){
+    const op=(s.invoices||[]).slice().reverse().find(x=>!x.paidAt&&!x.voidAt);
+    if(!op||op.total===cp.n*cp.rate){ closeCustomPay(); llkMarkPaidNow(s.name); return; }
+  }
   const sel=cp.cand.items.slice(0,cp.n);
   const prev=llkPaySnapshot(s);
   const timing=getPayTiming(s);
@@ -5875,25 +5965,8 @@ function openWaLink(waLinkOrBtn, studentNameArg){
   }
 }
 
-function confirmMarkPaid(btn, studentName){
-  if(btn.dataset.confirm !== 'yes'){
-    btn.dataset.confirm = 'yes';
-    btn.innerHTML = llkI('alert')+' Tap lagi untuk konfirmasi';
-    btn.style.background = 'var(--amber-bg)';
-    btn.style.borderColor = 'var(--izin)';
-    btn.style.color = 'var(--izin)';
-    setTimeout(()=>{
-      if(btn.dataset.confirm==='yes'){
-        btn.dataset.confirm = '';
-        btn.innerHTML = llkI('check')+' Sudah Bayar';
-        btn.style.background = 'var(--card)';
-        btn.style.borderColor = 'var(--hadir)';
-        btn.style.color = 'var(--hadir)';
-      }
-    }, 4000);
-    return;
-  }
-  // Confirmed — reset cycle
+// Catat tagihan yang sedang jatuh tempo sebagai LUNAS (dulu isi tombol "Sudah Bayar")
+function llkMarkPaidNow(studentName){
   const idx = students.findIndex(x => x.name === studentName);
   if(idx !== -1){
     const sp=students[idx];
@@ -5928,7 +6001,7 @@ function confirmMarkPaid(btn, studentName){
     const paidInv=markLatestInvoicePaid(sp, draftBeforePay);
     if(paidInv) paidInv.undo={prev:prevPay, created:!hadOpenInv, voided:[]};
     save();
-    render();
+    llkRefreshAfterPay(studentName);
     toast('✅ Pembayaran ' + studentName + ' dicatat LUNAS');
     if(paidInv){
       setTimeout(function(){
@@ -5962,42 +6035,44 @@ function siswaCardHtml(s,total,cycle,isDue){
       return ih;
     }
 
-    const paymentOff=paymentMode==='off';
     const isMonthly=paymentMode==='monthly';
 
     const pillBg=isDue?'var(--alpa-bg)':'var(--hadir-bg)';
     const pillColor=isDue?'var(--alpa-text)':'var(--hadir-text)';
-    const pillText=llkStripLeadEmoji(paymentStatusText(s));
+    const pillText=llkStripLeadEmoji(paymentStatusText(s, llkDueShown(s)));
 
-    let html='<div class="siswa-card" style="background:var(--card);border:1px solid var(--border);'+(isDue&&!paymentOff?'border-left:3px solid var(--alpa);':'')+'border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px">';
+    let html='<div class="siswa-card" style="background:var(--card);border:1px solid var(--border);'+(isDue?'border-left:3px solid var(--alpa);':'')+'border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px">';
     html+='<div style="display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openStudentReport(\''+safeName+'\')">';
     html+='<div class="track-avatar'+(isVokal?' vocal':'')+'">'+llkSubjectIcon(s.instrument)+'</div>';
     html+='<div style="flex:1;min-width:0">';
     html+='<div style="font-weight:700;font-size:0.98rem;letter-spacing:-0.01em">'+escapeHtml(s.name)+'</div>';
     html+='<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;line-height:1.4">'+s.day+' '+s.time+(s.time2?'–'+s.time2:'')+(s.day2?' & '+s.day2+' '+s.time2a+(s.time2b?'–'+s.time2b:''):'')+(s.day3?' & '+s.day3+' '+s.time3a+(s.time3b?'–'+s.time3b:''):'')+(s.day4?' & '+s.day4+' '+s.time4a+(s.time4b?'–'+s.time4b:''):'')+(s.instrument?' · '+escapeHtml(s.instrument):'')+(s.startDate&&s.startDate>todayStr()?' · <b>mulai '+escapeHtml(fmtInvDate(s.startDate))+'</b>':'')+'</div>';
-    if(!paymentOff){
+    {
       html+='<div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--r-pill);font-size:0.74rem;font-weight:700;background:'+pillBg+';color:'+pillColor+'">'+llkI(isDue?'card':'check','sm')+pillText+'</span></div>';
     }
     html+='</div>';
     html+='<span class="menu-arrow">'+llkI('chevron-right')+'</span>';
     html+='</div>';
-    if(isDue&&!paymentOff){
+    if(isDue){
       html+='<div style="display:flex;gap:8px;margin-top:12px">';
-      html+='<button onclick="sendPaymentWA(\''+safeName+'\')" class="llk-btn wa sm" style="flex:1">'+llkI('receipt')+' Tagih + Invoice</button>';
-      html+='<button onclick="confirmMarkPaid(this,\''+safeName+'\')" class="llk-btn outline-success sm" style="flex:1">'+llkI('check')+' Sudah Bayar</button>';
+      html+='<button onclick="sendPaymentWA(\''+safeName+'\')" class="llk-btn secondary sm" style="flex:1;padding:0 8px">'+llkI('receipt')+' Tagih + Invoice</button>';
+      html+='<button onclick="openCustomPay(\''+safeName+'\')" class="llk-btn success sm" style="flex:1.2;padding:0 8px;white-space:nowrap">Pembayaran Custom</button>';
       html+='</div>';
-    } else if(!paymentOff){
+    } else {
       // Tombol di kartu hanya selama kuitansi pembayaran terakhir BELUM dikirim
       // (dikirim/dibagikan/diunduh/dicetak → receiptSentAt terisi → tombol hilang).
       // Kirim ulang kuitansi lama tetap tersedia di profil murid.
       const rc=llkLastReceipt(s);
-      if(rc&&!rc.receiptSentAt) html+='<button onclick="openInvoice(\''+safeName+'\',\''+jsAttr(rc.no)+'\')" class="llk-btn soft sm" style="margin-top:10px;height:38px;font-size:0.8rem">'+llkI('receipt','sm')+' Kirim Kuitansi</button>';
+      html+='<div style="display:flex;gap:8px;margin-top:12px"><button onclick="openCustomPay(\''+safeName+'\')" class="llk-btn outline-success sm" style="flex:1.2;padding:0 8px;white-space:nowrap">Pembayaran Custom</button>';
+      if(rc&&!rc.receiptSentAt) html+='<button onclick="openInvoice(\''+safeName+'\',\''+jsAttr(rc.no)+'\')" class="llk-btn soft sm" style="flex:1;padding:0 8px">'+llkI('receipt','sm')+' Kirim Kuitansi</button>';
+      html+='</div>';
     }
     html+='</div>';
     return html;
   }
 
-function renderSiswa(){
+// Halaman Pembayaran (dulu isi tab Siswa). Pintu masuknya renderSiswa() di blok MENU SISWA BARU.
+function renderSiswaBayar(){
   const searchQ=(window.siswaSearch||'').toLowerCase();
   const filterInst=window.siswaFilter||'';
   const instruments=[...new Set(students.map(s=>s.instrument).filter(Boolean))].sort();
@@ -6013,13 +6088,13 @@ function renderSiswa(){
 
   const needPay=[], ok=[];
   activeFiltered.forEach(s=>{
-    const {total,cycle,isDue}=computeIsDue(s);
+    const {total,cycle,isDue}=llkDueShown(s);
     (isDue?needPay:ok).push({s,total,cycle,isDue});
   });
 
-  const totalNeedPay=paymentMode==='off'?0:students.filter(s=>{
+  const totalNeedPay=students.filter(s=>{
     if(s.inactive) return false;
-    return computeIsDue(s).isDue;
+    return llkDueShown(s).isDue;
   }).length;
 
   const instOptions=['<option value="">Semua Mapel</option>',
@@ -6028,15 +6103,12 @@ function renderSiswa(){
 
   function cardHtml(s,total,cycle,isDue){ return siswaCardHtml(s,total,cycle,isDue); }
 
-  let html='<div class="page-title-area" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">';
-  html+='<div style="min-width:0">';
-  html+='<div class="page-title">Siswa</div>';
-  html+='<div class="page-sub">'+activeFiltered.length+' siswa aktif'+(inactiveList.length?' · '+inactiveList.length+' nonaktif':'')+(paymentMode==='off'?'':' · '+totalNeedPay+' perlu bayar')+'</div>';
-  html+='</div>';
   // Uang Masuk: hanya di mode pembayaran Bulanan
-  if(paymentMode==='monthly') html+='<button onclick="openUangMasuk()" class="llk-btn outline-success sm" style="flex-shrink:0;margin-top:6px">'+llkI('wallet')+' Uang Masuk</button>';
-  html+='</div>';
+  let html=llkSiswaHead('Pembayaran', students.filter(s=>!s.inactive).length+' siswa aktif'+(inactiveList.length?' · '+inactiveList.length+' nonaktif':'')+' · '+totalNeedPay+' perlu bayar',
+    paymentMode==='monthly'?'<button onclick="openUangMasuk()" class="llk-btn outline-success sm" style="flex-shrink:0;margin-top:6px">'+llkI('wallet')+' Uang Masuk</button>':'');
   html+='<div style="padding:10px 20px 24px">';
+  if(paymentMode==='off') html+='<div class="llk-callout warn" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><span>Pengingat pembayaran sedang mati</span><button class="llk-btn secondary sm" style="flex-shrink:0" onclick="setTab(\'lainnya\');renderPaymentSettings()">Nyalakan</button></div>';
+  if(!totalNeedPay&&students.some(s=>!s.inactive)) html+='<div class="llk-callout ok" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;background:var(--hadir-bg);color:var(--hadir-text);font-weight:700">'+llkI('check-circle')+'Tidak ada tagihan untuk hari ini</div>';
   html+='<div class="track-controls" style="margin-bottom:16px">';
   html+='<div class="track-search">'+llkI('search')+'<input type="text" placeholder="Cari nama siswa…" value="'+escapeHtml(window.siswaSearch||'')+'" id="siswaSearchInput" oninput="window.siswaSearch=this.value;renderSiswaList()"/></div>';
   html+='<select class="sort-select" onchange="window.siswaFilter=this.value;renderSiswaList()" aria-label="Filter mata pelajaran">'+instOptions+'</select>';
@@ -6286,7 +6358,7 @@ function renderSiswaList(){
 
   const needPay=[], ok=[];
   activeFiltered.forEach(s=>{
-    const {total,cycle,isDue}=computeIsDue(s);
+    const {total,cycle,isDue}=llkDueShown(s);
     (isDue?needPay:ok).push({s,total,cycle,isDue});
   });
 
@@ -6592,7 +6664,7 @@ function renderStudentProfile(name, period){
   document.getElementById('mainContent').innerHTML =
     '<div class="page-title-area">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
-        +'<div class="hist-back" onclick="window._profileFrom===\'absensi\'?setTab(\'absensi\'):(window._profileFrom===\'track\'?setTab(\'track\'):renderSiswa())"><span>'+llkI('chevron-left')+'</span><div class="hist-back-label">Kembali</div></div>'
+        +'<div class="hist-back" onclick="window._profileFrom===\'absensi\'?setTab(\'absensi\'):(window._profileFrom===\'track\'?setTab(\'track\'):(window._profileName=null,renderSiswa()))"><span>'+llkI('chevron-left')+'</span><div class="hist-back-label">Kembali</div></div>'
         +(studentIdx>=0?'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button onclick="openEdit('+studentIdx+',2)" class="llk-btn info sm" title="Tambah jadwal/jam les atau sesi tambahan">'+llkI('clock')+' Jadwal & Jam</button><button onclick="openEdit('+studentIdx+')" class="llk-btn secondary sm">'+llkI('edit')+' Edit Murid</button></div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:14px;margin-top:14px">'
@@ -9984,6 +10056,7 @@ function doSave(){
     }
     if(!s.schedHistory.length) delete s.schedHistory;
     // Preserve status nonaktif agar tidak ke-reset saat form disimpan
+    if(old.inactivePlan&&!old.inactive) s.inactivePlan=old.inactivePlan;
     if(old.inactive){
       s.inactive=true;
       const manualDate=document.getElementById('f_inactiveSince')?document.getElementById('f_inactiveSince').value:'';
@@ -10116,11 +10189,12 @@ function toggleInactiveFromModal(){
     +'<div style="text-align:left;margin-top:12px;display:flex;flex-direction:column;gap:8px">'
     +'<div style="display:flex;gap:8px;align-items:flex-start">'+llkI('calendar','sm')+'<span>Jadwal siswa tidak lagi ditampilkan.</span></div>'
     +'<div style="display:flex;gap:8px;align-items:flex-start">'+llkI('shield','sm')+'<span>Riwayat absensi & pembayaran tetap tersimpan aman.</span></div>'
-    +'<div style="display:flex;gap:8px;align-items:flex-start">'+llkI('play','sm')+'<span>Untuk mengaktifkan lagi: buka menu <b>Siswa</b>, cari nama <b>'+escapeHtml(name)+'</b>, lalu ketuk <b>Aktifkan Kembali</b>.</span></div>'
+    +'<div style="display:flex;gap:8px;align-items:flex-start">'+llkI('play','sm')+'<span>Untuk mengaktifkan lagi: buka menu <b>Siswa → Pembayaran</b>, cari nama <b>'+escapeHtml(name)+'</b>, lalu ketuk <b>Aktifkan Kembali</b>.</span></div>'
     +'</div>',
     'OK', function(){
       const st=students.find(x=>x.name===name); if(!st) return;
       st.inactive=true;
+      delete st.inactivePlan;
       st.inactiveSince=todayStr(); // tandai tanggal nonaktif, dipakai buat sembunyikan jadwal SETELAH tanggal ini di Kalender
       save();
       closeModal();
@@ -10132,9 +10206,9 @@ function toggleInactiveFromModal(){
 function reactivateStudent(name){
   const s=students.find(x=>x.name===name);
   if(!s) return;
-  if(isStudentLimitReached()){ showUpgradeOffer(true); return; }
+  if(s.inactive&&isStudentLimitReached()){ showUpgradeOffer(true); return; }
   s.inactive=false;
-  delete s.inactiveSince;
+  delete s.inactiveSince; delete s.inactivePlan;
   save();
   render();
   toast(`▶️ ${name} diaktifkan kembali`);
@@ -13331,6 +13405,303 @@ initFirebase();
   document.addEventListener('click',e=>{ const el=e.target.closest&&e.target.closest('input.llk-time'); if(el&&!el.disabled){ e.preventDefault(); open(el); } });
   document.addEventListener('keydown',e=>{ const el=e.target; if(el&&el.classList&&el.classList.contains('llk-time')&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){ e.preventDefault(); open(el); } });
 })();
+
+// ══════════════════════════════════════════════════════════════════════
+// MENU SISWA BARU (23 Des 2026) — 4 tombol: Daftar, Izin, Pembayaran, Progres
+// ----------------------------------------------------------------------
+// siswaView: null = 4 tombol, 'izin' = cari siswa / kalender 1 siswa,
+//            'bayar' = daftar siswa + tagihan (tampilan lama), 'progres' = grafik.
+// Semua pencatatan memakai fungsi yang sudah ada (openNoteModal, Pembayaran
+// Custom, openAdd). Data baru hanya s.inactivePlan (rencana nonaktif di
+// tanggal yang belum lewat); setelah harinya tiba menjadi inactive biasa.
+// ══════════════════════════════════════════════════════════════════════
+var siswaView=null, siswaIzinName=null, siswaCal=null;
+function llkSiswaReset(){ siswaView=null; siswaIzinName=null; siswaCal=null; }
+function llkSiswaDepth(){ return currentTab==='siswa'?(siswaView?1:0)+(siswaIzinName?1:0):0; }
+function llkSiswaGo(view, name){
+  siswaView=view||null; siswaIzinName=name||null;
+  window._profileName=null; window._profileFrom=null;
+  if(siswaIzinName){
+    const t=todayStr();
+    siswaCal={y:+t.slice(0,4), m:+t.slice(5,7)-1, sel:llkCalFirstSel(siswaIzinName), multi:false, picks:[], reason:''};
+  } else siswaCal=null;
+  history.pushState({tab:'siswa',view:'sub'},'');
+  llkPageEnter();
+  renderSiswa();
+  try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); }
+}
+// Satu langkah mundur di dalam menu Siswa. false = sudah di 4 tombol.
+function llkSiswaUp(){
+  if(currentTab!=='siswa'||!siswaView) return false;
+  if(siswaIzinName){ siswaIzinName=null; siswaCal=null; } else siswaView=null;
+  llkPageEnter(); renderSiswa();
+  try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); }
+  return true;
+}
+function renderSiswa(){
+  if(siswaView==='bayar') return renderSiswaBayar();
+  if(siswaView==='izin') return siswaIzinName?renderSiswaIzinCal():renderSiswaIzinList();
+  if(siswaView==='progres') return renderSiswaProgres();
+  renderSiswaMenu();
+}
+function llkSiswaHead(title, sub, right){
+  return '<div class="page-title-area"><div class="hist-back" role="button" tabindex="0" onclick="llkSiswaUp()" onkeydown="if(event.key===\'Enter\'){this.click()}"><span>'+llkI('chevron-left')+'</span><div class="hist-back-label">Kembali</div></div>'
+    +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="page-title">'+title+'</div><div class="page-sub">'+sub+'</div></div>'+(right||'')+'</div></div>';
+}
+// Status bayar untuk menu ini: tetap dihitung (per siklus) walaupun pengingat dimatikan
+function llkDueShown(s){
+  if(paymentMode!=='off') return computeIsDue(s);
+  paymentMode='session';
+  try{ return computeIsDue(s); } finally { paymentMode='off'; }
+}
+function renderSiswaMenu(){
+  const due=students.filter(s=>!s.inactive&&llkDueShown(s).isDue).length;
+  const btn=(cls,ic,t,d,on,badge)=>'<button type="button" class="llk-sm-btn '+cls+'" onclick="'+on+'">'+(badge||'')+'<span class="ic">'+llkI(ic)+'</span><span class="t">'+t+'</span><span class="d">'+d+'</span></button>';
+  document.getElementById('mainContent').innerHTML=
+    '<div class="page-title-area" style="text-align:center"><div class="page-title">Siswa</div><div class="page-sub" style="margin-left:auto;margin-right:auto">Mau melakukan apa?</div></div>'
+    +'<div class="llk-sm-menu">'
+    +btn('daftar','user-plus','Daftar','Tambah siswa baru','openAdd()')
+    +btn('izin','calendar-day','Izin','Cari siswa, pilih tanggal izinnya','llkSiswaGo(\'izin\')')
+    +btn('bayar','wallet','Pembayaran','Tagihan dan pembayaran siswa','llkSiswaGo(\'bayar\')',due?'<span class="bdg">'+due+' perlu bayar</span>':'')
+    +btn('progres','chart','Progres','Grafik kurikulum tiap jurusan','llkSiswaGo(\'progres\')')
+    +'</div>';
+}
+
+// ── IZIN: cari siswa ──────────────────────────────────
+function llkIzinRows(){
+  const q=(window.siswaIzinQ||'').trim().toLowerCase();
+  const list=students.filter(s=>!s.inactive&&(!q||s.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length) return '<div class="empty">'+llkIll(students.length?'search':'students')+'<div class="empty-t">'+(students.length?'Nama tidak ditemukan':'Belum ada siswa')+'</div></div>';
+  return list.map(s=>'<button type="button" class="llk-sm-row" onclick="llkSiswaGo(\'izin\',\''+jsAttr(s.name)+'\')"><span class="track-avatar'+((s.instrument||'').toLowerCase().includes('vok')?' vocal':'')+'">'+llkSubjectIcon(s.instrument)+'</span>'
+    +'<span style="flex:1;min-width:0"><span class="n">'+escapeHtml(s.name)+'</span><span class="i">'+escapeHtml(llkSchedSummary(s)+(s.instrument?' · '+s.instrument:''))+'</span></span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('');
+}
+function renderSiswaIzinList(){
+  document.getElementById('mainContent').innerHTML=llkSiswaHead('Izin','Siapa yang mau izin?')
+    +'<div style="padding:10px 20px 24px"><div class="track-search" style="margin-bottom:14px">'+llkI('search')+'<input type="text" id="izinSearch" aria-label="Cari nama siswa" placeholder="Cari nama siswa…" value="'+escapeHtml(window.siswaIzinQ||'')+'" oninput="window.siswaIzinQ=this.value;document.getElementById(\'izinRows\').innerHTML=llkIzinRows()"/></div><div id="izinRows">'+llkIzinRows()+'</div></div>';
+}
+
+// ── IZIN: kalender 1 siswa ────────────────────────────
+// Les milik 1 siswa di 1 tanggal — sumber jadwal yang sama dengan Absensi/Kalender,
+// termasuk riwayat yang jadwalnya sudah diubah. Kartu asal reschedule dilewati.
+function llkDaySessions(name, dk){
+  const s=students.find(x=>x.name===name); if(!s) return [];
+  const idx=students.indexOf(s), d=new Date(dk+'T00:00:00'), past=dk<todayStr(), out=[], seen={};
+  const add=(attKey,attDk,time,time2)=>{
+    const id=attDk+'|'+attKey; if(seen[id]) return; seen[id]=1;
+    const status=(attendance[attDk]||{})[attKey]||'belum', meta=status!=='belum'&&attMeta[attDk+'_'+attKey];
+    out.push({attKey,attDk,time:(meta&&meta.time)||time||'',time2:(meta&&meta.time)?(meta.time2||''):(time2||''),status,note:attNotes[attDk+'_'+attKey]||{}});
+  };
+  getStudentsForDay(DAYS[DAYS_JS.indexOf(d.getDay())], dk, past).forEach(x=>{
+    if(x._originalIdx!==idx||llkIsMovedAwayCard(x,dk)) return;
+    if(s.inactive&&s.inactiveSince&&dk>=s.inactiveSince) return;
+    add(x._attKey||x.name, x._extraDate||dk, x.time, x.time2);
+  });
+  Object.keys(attendance[dk]||{}).forEach(k=>{
+    if(k!==name&&!k.startsWith(name+'_extra_')) return;
+    const st=attendance[dk][k]; if(!st||st==='belum') return;
+    add(k, dk, s.time, s.time2);
+  });
+  return out.sort((a,b)=>a.time.localeCompare(b.time));
+}
+// Tanggal yang terpilih saat kalender dibuka: les berikutnya yang belum diisi (maks 60 hari)
+function llkCalFirstSel(name){
+  let dk=todayStr();
+  for(let i=0;i<60;i++){ if(llkDaySessions(name,dk).some(x=>x.status==='belum')) return dk; dk=llkDkAdd(dk,1); }
+  return '';
+}
+function llkCalMove(n){ const c=siswaCal; if(!c) return; const d=new Date(c.y,c.m+n,1); c.y=d.getFullYear(); c.m=d.getMonth(); renderSiswa(); }
+function llkCalPick(dk){
+  const c=siswaCal; if(!c) return;
+  if(!c.multi){ c.sel=dk; renderSiswa(); return; }
+  const i=c.picks.indexOf(dk); if(i>=0) c.picks.splice(i,1); else { c.picks.push(dk); c.picks.sort(); }
+  renderSiswa();
+}
+function llkCalMulti(on){
+  const c=siswaCal; if(!c) return;
+  if(on&&typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  c.multi=!!on; c.picks=[]; c.reason=''; renderSiswa();
+}
+function llkDayLong(dk){ return new Date(dk+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function llkDayMini(dk){ return +dk.slice(8)+' '+MONTH_SHORT_ID[+dk.slice(5,7)-1]; }
+function renderSiswaIzinCal(){
+  const name=siswaIzinName, s=students.find(x=>x.name===name), c=siswaCal;
+  if(!s||!c){ siswaIzinName=null; siswaCal=null; return renderSiswaIzinList(); }
+  const today=todayStr(), first=new Date(c.y,c.m,1), nDay=new Date(c.y,c.m+1,0).getDate(), lead=(first.getDay()+6)%7;
+  const COL={hadir:'var(--hadir-solid)',izin:'var(--izin-solid)',alpa:'var(--alpa-solid)',off:'var(--off-solid)'}, LBL={hadir:'Hadir',izin:'Izin',alpa:'Alpa',off:'Libur/Off',belum:'ada les'};
+  let cells='', adaOff=false;
+  for(let i=0;i<lead;i++) cells+='<span></span>';
+  for(let n=1;n<=nDay;n++){
+    const dk=c.y+'-'+pad(c.m+1)+'-'+pad(n), ses=llkDaySessions(name,dk);
+    if(!ses.length){ cells+='<span class="dy'+(dk===today?' now':'')+'">'+n+'</span>'; continue; }
+    const st=(ses.find(x=>x.status==='belum')||ses[0]).status; if(st==='off') adaOff=true;
+    const picked=c.multi?c.picks.includes(dk):c.sel===dk;
+    const can=!c.multi||(dk>=today&&ses.some(x=>x.status==='belum'));
+    const show=c.multi&&picked?'izin':st;
+    cells+='<button type="button" class="les'+(show==='belum'?'':' isi')+(picked?' sel':'')+'"'+(can?'':' disabled')+' style="'+(show==='belum'?'':'background:'+COL[show])+'" aria-pressed="'+picked+'" aria-label="'+escapeHtml(llkDayLong(dk)+', '+LBL[show])+'" data-dk="'+dk+'" onclick="llkCalPick(\''+dk+'\')">'+n+'</button>';
+  }
+  const leg=(st,t)=>'<span><i style="'+(st?'background:'+COL[st]+';border-color:transparent':'')+'"></i>'+t+'</span>';
+  let html=llkSiswaHead(escapeHtml(name), escapeHtml((s.instrument?s.instrument+' · ':'')+llkSchedSummary(s)))
+    +'<div style="padding:10px 20px 28px"><div class="llk-sm-card"><div class="llk-cal-top"><button type="button" class="llk-icon-btn sm" aria-label="Bulan sebelumnya" onclick="llkCalMove(-1)">'+llkI('chevron-left')+'</button><b>'+first.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</b><button type="button" class="llk-icon-btn sm" aria-label="Bulan berikutnya" onclick="llkCalMove(1)">'+llkI('chevron-right')+'</button></div>'
+    +'<div class="llk-cal-grid hd">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="llk-cal-grid">'+cells+'</div>'
+    +'<div class="llk-cal-leg">'+leg('','Ada les')+leg('hadir','Hadir')+leg('izin','Izin')+leg('alpa','Alpa')+(adaOff?leg('off','Libur/Off'):'')+'</div>'
+    +(c.multi||s.inactive?'':'<button type="button" class="llk-btn secondary block" style="margin-top:12px;color:var(--izin-text);border-color:var(--izin)" onclick="llkCalMulti(true)">'+llkI('calendar')+' Izin beberapa tanggal</button>')+'</div>';
+  if(c.multi){
+    const n=c.picks.length;
+    html+='<div class="llk-sm-card" style="border-color:var(--izin)"><div class="llk-sm-h">'+(n?n+' tanggal dipilih':'Tekan tanggal izinnya di kalender')+'</div><div class="llk-sm-p">'+(n?c.picks.map(llkDayMini).join(', '):'Boleh lebih dari satu. Tekan panah › untuk bulan berikutnya.')+'</div>'
+      +'<label class="mfield" style="display:block;margin:12px 0"><span style="display:block;font-size:0.82rem;font-weight:600;color:var(--text2);margin-bottom:6px">Alasan izin (boleh kosong)</span><input type="text" id="izinMultiReason" placeholder="Misalnya: mudik" value="'+escapeHtml(c.reason)+'" oninput="siswaCal.reason=this.value"/></label>'
+      +'<div style="display:flex;gap:8px"><button type="button" class="llk-btn soft" style="flex:1" onclick="llkCalMulti(false)">Batal</button><button type="button" class="llk-btn" style="flex:2;background:var(--izin-solid);color:#fff'+(n?'':';opacity:0.5')+'"'+(n?'':' disabled')+' onclick="llkCalSaveMulti()">Simpan izin'+(n?' '+n+' tanggal':'')+'</button></div></div>';
+  } else if(c.sel){
+    const ses=llkDaySessions(name,c.sel);
+    html+=ses.map(x=>{
+      const stt=x.status==='belum'?'Belum diisi':x.status==='off'?llkOffText(x.note,x.attDk):LBL[x.status];
+      const b=(st,cls)=>'<button type="button" class="att-btn a-'+st+(x.status===st?' on':'')+'" aria-pressed="'+(x.status===st)+'" onclick="openNoteModal(\''+jsAttr(x.attKey)+'\',\''+st+'\',\''+jsAttr(name)+'\',\''+x.attDk+'\',\''+x.time+'\',\''+x.time2+'\')">'+LBL[st]+'</button>';
+      return '<div class="llk-sm-card"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><div class="llk-sm-h">'+escapeHtml(llkDayLong(c.sel))+'</div><span class="llk-sm-p" style="margin:0;font-weight:600;white-space:nowrap">'+escapeHtml(stt)+'</span></div><div class="llk-sm-p">'+escapeHtml((x.time?x.time+(x.time2?'–'+x.time2:''):'')+(x.note.reason?' · '+x.note.reason:''))+'</div>'
+        +'<div class="llk-cal-act">'+b('hadir')+b('izin')+b('alpa')+(s.inactive?'':'<button type="button" class="att-btn a-off" onclick="llkPlanInactive(\''+jsAttr(name)+'\',\''+c.sel+'\')">Nonaktif</button>')+'</div></div>';
+    }).join('');
+    if(!ses.length) html+='<div class="llk-sm-card"><div class="llk-sm-p" style="margin:0">Tidak ada les di '+escapeHtml(llkDayLong(c.sel))+'.</div></div>';
+  } else html+='<div class="llk-sm-card"><div class="llk-sm-p" style="margin:0">Tekan tanggal yang berwarna di kalender.</div></div>';
+  const off=s.inactive?(s.inactiveSince||todayStr()):s.inactivePlan;
+  if(off) html+='<div class="llk-sm-card" style="background:var(--off-bg)"><div class="llk-sm-h">Nonaktif mulai '+escapeHtml(fmtInvDate(off))+'</div><div class="llk-sm-p">Jadwal mulai tanggal itu tidak ditampilkan. Riwayat tetap tersimpan.</div><button type="button" class="llk-btn outline-success block" style="margin-top:12px" onclick="reactivateStudent(\''+jsAttr(name)+'\')">'+llkI('play')+' Aktifkan lagi</button></div>';
+  document.getElementById('mainContent').innerHTML=html+'</div>';
+}
+// Simpan Izin untuk beberapa tanggal. Hanya les yang BELUM diisi; yang sudah ada statusnya tidak diubah.
+function llkCalSaveMulti(){
+  const c=siswaCal, name=siswaIzinName; if(!c||!c.picks.length) return;
+  if(typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  const reason=(c.reason||'').trim(), done=[];
+  c.picks.forEach(dk=>{
+    llkDaySessions(name,dk).filter(x=>x.status==='belum').forEach(x=>{
+      const nk=x.attDk+'_'+x.attKey;
+      if(!attendance[x.attDk]) attendance[x.attDk]={};
+      attendance[x.attDk][x.attKey]='izin';
+      if(x.time) attMeta[nk]={time:x.time,time2:x.time2||''};
+      if(reason) attNotes[nk]=Object.assign({progress:'',prSiswa:'',prGuru:''},attNotes[nk]||{},{reason:reason});
+      cancelReminderPush(x.attDk, x.attKey);
+      localStorage.setItem('llk_ts_'+nk, Date.now().toString());
+      if(!done.includes(dk)) done.push(dk);
+    });
+  });
+  if(done.length) save();
+  c.multi=false; c.picks=[]; c.reason='';
+  if(done.length){ c.sel=done[0]; c.y=+done[0].slice(0,4); c.m=+done[0].slice(5,7)-1; }
+  renderSiswa();
+  if(done.length) toast('✋ Izin '+name+' dicatat: '+done.map(llkDayMini).join(', '),4500);
+}
+// Nonaktif mulai tanggal tertentu. Hari ini / sudah lewat → langsung nonaktif (field yang sama
+// dengan Edit Murid). Tanggal yang akan datang → s.inactivePlan, siswa tetap aktif sampai harinya.
+function llkPlanInactive(name, dk){
+  if(typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  showGenericConfirm('Nonaktifkan '+name+'?','<b>'+escapeHtml(name)+'</b> dinonaktifkan mulai <b>'+escapeHtml(fmtInvDate(dk))+'</b>. Jadwalnya hilang mulai tanggal itu.<br><br>Riwayat les & pembayaran tetap tersimpan.','Ya, nonaktifkan',function(){
+    const s=students.find(x=>x.name===name); if(!s) return;
+    if(dk>todayStr()) s.inactivePlan=dk;
+    else { s.inactive=true; s.inactiveSince=dk; delete s.inactivePlan; }
+    save(); renderSiswa();
+    toast('⏸️ '+name+' nonaktif mulai '+fmtInvDate(dk));
+  },false,'pause');
+}
+// Rencana nonaktif yang harinya sudah tiba → nonaktif biasa (ikut tersimpan di simpan berikutnya)
+function llkApplyInactivePlans(){
+  const t=todayStr();
+  (students||[]).forEach(s=>{ if(s.inactivePlan&&s.inactivePlan<=t){ if(!s.inactive){ s.inactive=true; s.inactiveSince=s.inactivePlan; } delete s.inactivePlan; } });
+}
+
+// ── PROGRES: grafik kurikulum ─────────────────────────
+const LLK_PG_SORT={banyak:'Progres paling banyak',sedikit:'Progres paling sedikit',lama:'Pendaftaran paling lama',baru:'Pendaftaran paling baru',hadir:'Hadir paling banyak'};
+function llkPgGet(k,d){ try{ return localStorage.getItem('llk_pg_'+k)||d; }catch(e){ return d; } }
+function llkPgSet(k,v){ try{ localStorage.setItem('llk_pg_'+k,v); }catch(e){} renderSiswa(); }
+function llkStudentTopics(s){
+  const key=(s.curriculumSubject&&curriculumTemplates[s.curriculumSubject])?s.curriculumSubject:findCurriculumSubjectKey(s.instrument);
+  return key?(curriculumTemplates[key]||[]).filter(t=>t.type!=='header'):[];
+}
+function llkSinceText(dk){
+  if(!dk) return 'tanggal mulai belum diisi';
+  const a=new Date(dk+'T00:00:00'), b=new Date(todayStr()+'T00:00:00'), days=Math.max(0,Math.round((b-a)/86400000));
+  let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); if(b.getDate()<a.getDate()) m--;
+  if(m<1) return days<7?(days||1)+' hari':Math.floor(days/7)+' minggu';
+  return m<12?m+' bulan':Math.floor(m/12)+' tahun'+(m%12?' '+(m%12)+' bulan':'');
+}
+function llkProgresGroups(){
+  // Sekali jalan: jumlah Hadir & tanggal absensi pertama tiap siswa
+  const hadir={}, first={}, names=new Set(students.map(s=>s.name));
+  Object.keys(attendance).forEach(dk=>{ const a=attendance[dk]; Object.keys(a).forEach(k=>{
+    let n=k; if(!names.has(n)){ const i=k.indexOf('_extra_'); if(i<0) return; n=k.slice(0,i); }
+    const st=a[k]; if(!st||st==='belum') return;
+    if(st==='hadir') hadir[n]=(hadir[n]||0)+1;
+    if((st==='hadir'||st==='alpa')&&(!first[n]||dk<first[n])) first[n]=dk;
+  }); });
+  const now=new Date(todayStr()+'T00:00:00'); now.setMonth(now.getMonth()-3); const batas=dateKeyOfDate(now);
+  const g={};
+  students.filter(s=>!s.inactive).forEach(s=>{
+    const label=(s.instrument||'').trim()||'Tanpa mata pelajaran', id=label.toLowerCase();
+    const G=g[id]||(g[id]={label,rows:[],tanpa:[]});
+    const top=llkStudentTopics(s); if(!top.length){ G.tanpa.push(s.name); return; }
+    const ck=s.curriculumChecked||{}, k=top.filter(t=>ck[t.id]).length;
+    const start=[s.startDate,first[s.name]].filter(Boolean).sort()[0]||'';
+    G.rows.push({n:s.name,k,t:top.length,p:k/top.length,start,hadir:(hadir[s.name]||0)+(s.initialSessions||0),baru:!!start&&start>batas});
+  });
+  const by=llkPgGet('sort','banyak'), Z='9999';
+  const cmp={banyak:(a,b)=>b.p-a.p,sedikit:(a,b)=>a.p-b.p,lama:(a,b)=>(a.start||Z).localeCompare(b.start||Z),baru:(a,b)=>(b.start||'').localeCompare(a.start||''),hadir:(a,b)=>b.hadir-a.hadir}[by]||(()=>0);
+  return Object.values(g).sort((a,b)=>a.label.localeCompare(b.label)).map(G=>{ G.rows.sort((a,b)=>cmp(a,b)||a.n.localeCompare(b.n)); return G; });
+}
+function llkPgInfo(r){ return escapeHtml(llkSinceText(r.start)+' · hadir '+r.hadir+'x'); }
+function llkPgHasil(r){ return r.k>=r.t?'<span class="llk-pg-lulus">Lulus</span>':'<b>'+r.k+' dari '+r.t+'</b>'; }
+function llkPgPick(gi, i){
+  const G=(window._llkPg||[])[gi], el=document.getElementById('pgSel'+gi), cur=document.getElementById('pgCur'+gi), inp=document.getElementById('pgInp'+gi); if(!G||!el) return;
+  const r=G.rows[i]; if(!r) return;
+  G.i=i; cur.style.left=(100*(i+0.5)/G.rows.length)+'%';
+  if(inp) inp.setAttribute('aria-valuetext', r.n+', '+r.k+' dari '+r.t);
+  el.innerHTML='<button type="button" class="llk-pg-pick" onclick="openStudentReport(\''+jsAttr(r.n)+'\')"><span style="min-width:0"><span class="n">'+escapeHtml(r.n)+'</span><span class="i">'+llkPgInfo(r)+'</span></span>'+llkPgHasil(r)+'</button>';
+}
+function renderSiswaProgres(){
+  const mode=llkPgGet('mode','daftar'), sort=llkPgGet('sort','banyak'), gs=window._llkPg=llkProgresGroups(), open=window._llkPgOpen=window._llkPgOpen||{};
+  const COL=r=>r.baru?'var(--pg-baru)':'var(--plum-solid)';
+  let html=llkSiswaHead('Progres','Materi kurikulum yang sudah selesai')+'<div style="padding:10px 20px 28px">'
+    +'<div class="llk-pg-seg">'+[['daftar','Daftar nama'],['grafik','Grafik ringkas']].map(b=>'<button type="button" aria-pressed="'+(mode===b[0])+'" class="'+(mode===b[0]?'on':'')+'" onclick="llkPgSet(\'mode\',\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>'
+    +'<label class="llk-pg-sort">Urutkan<select class="sort-select" onchange="llkPgSet(\'sort\',this.value)">'+Object.keys(LLK_PG_SORT).map(k=>'<option value="'+k+'"'+(k===sort?' selected':'')+'>'+LLK_PG_SORT[k]+'</option>').join('')+'</select></label>'
+    +'<div class="llk-cal-leg" style="margin:0 0 12px"><span><i style="background:var(--plum-solid);border-color:transparent"></i>Murid lama</span><span><i style="background:var(--pg-baru);border-color:transparent"></i>Murid baru (3 bulan pertama)</span></div>';
+  if(!gs.length) html+='<div class="empty">'+llkIll('students')+'<div class="empty-t">Belum ada siswa</div></div>';
+  gs.forEach((G,gi)=>{
+    const n=G.rows.length, ts=[...new Set(G.rows.map(r=>r.t))];
+    html+='<div class="llk-sm-card"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><div class="llk-sm-h" style="font-size:1.1rem">'+escapeHtml(G.label)+'</div><span class="llk-sm-p" style="margin:0;white-space:nowrap">'+(n+G.tanpa.length)+' siswa'+(ts.length===1?' · '+ts[0]+' materi':'')+'</span></div>';
+    if(n&&mode==='grafik'){
+      html+='<div class="llk-pg-chart"><div class="ax" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div class="pl"><i class="mid" aria-hidden="true"></i><div class="bars'+(n>60?' rapat':'')+'" aria-hidden="true">'+G.rows.map(r=>'<span style="height:'+(r.k?Math.max(2,Math.round(100*r.p)):0)+'%;background:'+COL(r)+'"></span>').join('')+'</div><i class="cur" id="pgCur'+gi+'" aria-hidden="true"></i>'
+        +'<input type="range" id="pgInp'+gi+'" min="0" max="'+(n-1)+'" step="1" value="0" aria-label="Geser untuk memilih siswa '+escapeHtml(G.label)+'" oninput="llkPgPick('+gi+',+this.value)"/></div></div>'
+        +'<div class="llk-sm-p" style="text-align:center">Sentuh atau geser grafik untuk melihat nama</div><div id="pgSel'+gi+'"></div>';
+    } else if(n){
+      const all=open[G.label], show=all?G.rows:G.rows.slice(0,5);
+      html+=show.map(r=>'<button type="button" class="llk-pg-row" onclick="openStudentReport(\''+jsAttr(r.n)+'\')"><span class="top"><span class="n">'+escapeHtml(r.n)+'</span>'+llkPgHasil(r)+'</span><span class="i">'+llkPgInfo(r)+'</span><span class="bar" aria-hidden="true"><span style="width:'+Math.round(100*r.p)+'%;background:'+COL(r)+'"></span></span></button>').join('');
+      if(n>5) html+='<button type="button" class="llk-btn secondary block" style="margin-top:8px" onclick="_llkPgOpen[_llkPg['+gi+'].label]=!'+(!!all)+';renderSiswa()">'+(all?'Tampilkan lebih sedikit':'Lihat semua '+n+' siswa')+'</button>';
+    }
+    if(G.tanpa.length) html+='<div class="llk-pg-none"><div class="llk-sm-p" style="margin:0"><b>Belum ada kurikulum:</b> '+escapeHtml(G.tanpa.slice(0,6).join(', ')+(G.tanpa.length>6?' dan '+(G.tanpa.length-6)+' lainnya':''))+'</div><button type="button" class="llk-btn secondary block" style="margin-top:10px" onclick="llkPgLink('+gi+')">'+llkI('link')+' Kaitkan dengan kurikulum</button></div>';
+    html+='</div>';
+  });
+  document.getElementById('mainContent').innerHTML=html+'</div>';
+  if(mode==='grafik') gs.forEach((G,gi)=>{ if(G.rows.length) llkPgPick(gi,0); });
+}
+// Kaitkan siswa dengan kurikulum yang sudah ada (field curriculumSubject yang sama dengan Edit Murid)
+function llkPgLinkClose(){ const o=document.getElementById('pgLinkOverlay'); if(o) o.remove(); }
+function llkPgLink(gi){
+  if(typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  const G=(window._llkPg||[])[gi]; if(!G) return;
+  const keys=Object.keys(curriculumTemplates).filter(k=>(curriculumTemplates[k]||[]).some(t=>t.type!=='header')).sort((a,b)=>a.localeCompare(b));
+  llkPgLinkClose();
+  const o=document.createElement('div'); o.id='pgLinkOverlay'; o.className='overlay open'; o.style.zIndex='9990';
+  const foot=(b)=>'<div class="mactions"><button type="button" class="mbtn mbtn-cancel" onclick="llkPgLinkClose()">Batal</button>'+b+'</div>';
+  o.innerHTML='<div class="modal" role="dialog" aria-label="Kaitkan dengan kurikulum"><div class="modal-handle"></div><div class="modal-title">'+llkI('link')+' Kaitkan dengan kurikulum</div>'
+    +(keys.length
+      ?'<div class="mfield"><label for="pgLinkKey">Kurikulum</label><select id="pgLinkKey">'+keys.map(k=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(k)+'</option>').join('')+'</select></div><div class="mfield"><label>Siswa</label><div style="max-height:40vh;overflow:auto">'+G.tanpa.map(n=>'<label class="llk-pg-chk"><input type="checkbox" checked value="'+escapeHtml(n)+'"/><span>'+escapeHtml(n)+'</span></label>').join('')+'</div></div>'+foot('<button type="button" class="mbtn mbtn-save" onclick="llkPgLinkSave()">Simpan</button>')
+      :'<div class="modal-sub" style="line-height:1.6">Belum ada kurikulum yang berisi materi. Buat dulu di menu <b>Materi → Kurikulum</b>.</div>'+foot('<button type="button" class="mbtn mbtn-save" onclick="llkPgLinkClose();setTab(\'links\');openMateriSection(\'kurikulum\')">Buat kurikulum</button>'))
+    +'</div>';
+  o.addEventListener('click',e=>{ if(e.target===o) llkPgLinkClose(); });
+  document.body.appendChild(o);
+}
+function llkPgLinkSave(){
+  const key=document.getElementById('pgLinkKey').value, names=[...document.querySelectorAll('#pgLinkOverlay input:checked')].map(x=>x.value);
+  if(!names.length){ toast('⚠️ Pilih minimal 1 siswa'); return; }
+  students.forEach(s=>{ if(names.includes(s.name)) s.curriculumSubject=key; });
+  save(); llkPgLinkClose(); renderSiswa();
+  toast('✅ '+names.length+' siswa dikaitkan dengan kurikulum '+key);
+}
 
 // ── Tandai LIBUR dari Kalender (tekan lama sebuah tanggal) ──────────────────────────────
 // Usulan pengguna (16 Des 2026). Tekan lama tanggal di Kalender (tab Track) → jendela

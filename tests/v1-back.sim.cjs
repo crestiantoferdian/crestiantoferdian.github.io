@@ -51,19 +51,19 @@ const {chromium,devices}=require('playwright');
  await back('jendela=rescheduleOverlay'); await back('jendela=-'); await exitTest();
 
  S('4. Siswa → profil → Jadwal & Jam (Edit) → Back ×4');
- await tap('#tab-siswa'); await tap('.siswa-card [onclick^="openStudentReport"]');
+ await tap('#tab-siswa'); await tap('.llk-sm-btn.bayar'); await tap('.siswa-card [onclick^="openStudentReport"]');
  await tap('button:has-text("Jadwal & Jam")');
- await back('halaman=profil'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
+ await back('halaman=profil'); await back('tab=siswa jendela=- halaman=sub'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
 
  S('5. Profil → Edit Murid → ubah angka → Simpan → dialog "Anda yakin" → Back ×3');
- await tap('#tab-siswa'); await tap('.siswa-card [onclick^="openStudentReport"]'); await tap('button:has-text("Edit Murid")');
+ await tap('#tab-siswa'); await tap('.llk-sm-btn.bayar'); await tap('.siswa-card [onclick^="openStudentReport"]'); await tap('button:has-text("Edit Murid")');
  await p.evaluate(()=>llkWizGo(3,{force:true})); await tap('button[aria-label="Kurangi"]'); await tap('button:has-text("Simpan") >> visible=true');
- await back('jendela=overlay'); await back('halaman=profil'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
+ await back('jendela=overlay'); await back('halaman=profil'); await back('tab=siswa jendela=- halaman=sub'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
 
  S('6. Profil → Buat Invoice → Back');
- await tap('#tab-siswa'); await tap('.siswa-card [onclick^="openStudentReport"]');
+ await tap('#tab-siswa'); await tap('.llk-sm-btn.bayar'); await tap('.siswa-card [onclick^="openStudentReport"]');
  await p.evaluate(()=>llkTogglePayCard('Budi')); await tap('button:has-text("Invoice") >> visible=true');
- await back('halaman=profil'); await back('tab=siswa'); await back('tab=absensi'); await exitTest();
+ await back('halaman=profil'); await back('tab=siswa jendela=- halaman=sub'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
 
  S('7. Lainnya → Pengaturan → Back ×2');
  await tap('#tab-lainnya'); await tap('.menu-item[onclick*="renderPengaturan"]');
@@ -79,9 +79,9 @@ const {chromium,devices}=require('playwright');
  await back('tab=absensi'); await exitTest();
 
  S('10. Edit Murid → tombol Batal → Back');
- await tap('#tab-siswa'); await tap('.siswa-card [onclick^="openStudentReport"]'); await tap('button:has-text("Edit Murid")');
+ await tap('#tab-siswa'); await tap('.llk-sm-btn.bayar'); await tap('.siswa-card [onclick^="openStudentReport"]'); await tap('button:has-text("Edit Murid")');
  await tap('#overlay button:has-text("Batal") >> visible=true');
- await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
+ await back('tab=siswa jendela=- halaman=sub'); await back('tab=siswa jendela=- halaman=-'); await back('tab=absensi'); await exitTest();
 
  const bad=await p.evaluate(()=>window.__badPush);
  console.log('\npushState tanpa sentuhan pengguna:', bad.length?bad:'tidak ada ✓');

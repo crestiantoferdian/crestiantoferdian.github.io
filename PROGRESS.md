@@ -1,8 +1,19 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 21 Des 2026 (5 perbaikan Daftar Bug)_
+_Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 👥 V1: menu Siswa baru — Daftar, Izin, Pembayaran, Progres (23 Des 2026, branch `fitur/menu-siswa-baru`)
+Permintaan pemilik: guru bingung mencari siswa yang izin dan mencatat siswa yang bayar sebelum waktunya. Tab Siswa kini membuka 4 tombol besar.
+- **Daftar** → form Tambah Murid. **Pembayaran** → isi tab Siswa yang lama.
+- **Izin** → cari nama → kalender khusus siswa itu (hanya tanggal yang ada lesnya bisa ditekan) → Hadir / Izin / Alpa lewat jendela catatan yang sama (`openNoteModal`). "Izin beberapa tanggal" (`llkCalSaveMulti`) hanya mengisi les yang belum ada statusnya. Cara lama lewat Absensi & Kalender tetap ada.
+- **Nonaktif mulai tanggal**: hari ini/sudah lewat → `inactive`+`inactiveSince` seperti biasa. Tanggal yang akan datang → field tambahan `s.inactivePlan`; siswa tetap aktif sampai harinya, lalu otomatis menjadi nonaktif (`llkApplyInactivePlans`).
+- **Pembayaran Custom** ada di semua kartu siswa (menggantikan "Sudah Bayar"), tampil per tanggal: "Sudah les, belum dibayar" dan "Bayar di depan". Kalau sedang ditagih, pertemuannya sudah terpilih; disimpan persis sesuai tagihan → `llkMarkPaidNow` (jalur Sudah Bayar lama, nomor invoice sama). Rumus tagihan tidak diubah.
+- Mode "Matikan pengingat": status & tombol bayar tetap tampil di halaman ini (dihitung per siklus) + tombol Nyalakan. Tanpa tagihan → "Tidak ada tagihan untuk hari ini".
+- **Progres**: grafik kurikulum per mata pelajaran (centang / jumlah materi), "Daftar nama" atau "Grafik ringkas" (digeser untuk melihat nama), 5 urutan, warna murid lama/baru (3 bulan pertama; tanggal mulai = yang paling awal dari `startDate` & absensi pertama), siswa nonaktif tidak ikut, tombol "Kaitkan dengan kurikulum" (`curriculumSubject`).
+- Kode: blok "MENU SISWA BARU" di `index.html` + CSS di akhir `<style>`. Tes: `tests/v1-menu-siswa.sim.cjs`; `v1-back.sim.cjs` disesuaikan & lulus; `v1-reschedule.sim.cjs` hasilnya sama persis dengan sebelumnya.
+- Belum diterapkan ke LLK Capacitor (menunggu pemilik cek di web).
 
 ## 🐞 V1: 5 perbaikan dari Daftar Bug (21 Des 2026, branch `fix/lima-bug-des21`)
 - **Bug 1:** Libur/Off yang tanggalnya belum lewat di Riwayat Pertemuan profil murid tampil sebagai kartu abu-abu khusus ("akan datang", **Libur** tebal abu-abu tua) dan tidak dihitung di angka Off.
