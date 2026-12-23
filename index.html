@@ -3322,7 +3322,11 @@ document.addEventListener('DOMContentLoaded', function(){
     .forEach(pair=>autofillEndTime(pair[0],pair[1],45));
 });
 
-render();
+// Gambar halaman pertama. Sebagian tetapan (const) baru dibuat di bawah baris ini, jadi kalau
+// gagal, sisa kode tetap jalan dan halaman digambar ulang di akhir skrip (24 Des 2026: LLK macet
+// di hari yang ada les Libur/Off karena LLK_OFF_KINDS belum dibuat).
+let _llkRenderUlang=false;
+try{ render(); }catch(e){ _llkRenderUlang=true; console.warn('render awal diulang:', e&&e.message); }
 
 // ── TOMBOL BACK HP ─────────────────────────────────────
 // Aturan (perbaikan 28 Nov 2026 — dulu banyak jendela langsung keluar aplikasi):
@@ -11099,6 +11103,8 @@ function clearReschedule(){
   toast('✅ Reschedule '+displayName+' dihapus');
 }
 
+// Lihat catatan "Gambar halaman pertama" di atas
+if(_llkRenderUlang) render();
 </script>
 
 <!-- RESCHEDULE MODAL -->
