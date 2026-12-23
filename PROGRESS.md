@@ -4,6 +4,11 @@ _Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 🚑 V1: LLK macet di hari Libur/Off (24 Des 2026, branch `fix/macet-hari-libur`)
+- Gejala: "Aplikasi sedang macet" setiap dibuka kalau HARI INI ada les berstatus Libur/Off (24 Des = hari Libur pertama sejak fitur 21 Des).
+- Penyebab: `render()` pertama jalan sebelum `const LLK_OFF_KINDS` dibuat, jadi sisa skrip berhenti. Bukan dari menu Siswa baru.
+- Perbaikan: gambar pertama dibungkus try/catch; kalau gagal, digambar ulang di akhir skrip. Data tidak disentuh. Tes: `tests/v1-hari-libur.sim.cjs`.
+
 ## 👥 V1: menu Siswa baru — Daftar, Izin, Pembayaran, Progres (23 Des 2026, branch `fitur/menu-siswa-baru`)
 Permintaan pemilik: guru bingung mencari siswa yang izin dan mencatat siswa yang bayar sebelum waktunya. Tab Siswa kini membuka 4 tombol besar.
 - **Daftar** → form Tambah Murid. **Pembayaran** → isi tab Siswa yang lama.
