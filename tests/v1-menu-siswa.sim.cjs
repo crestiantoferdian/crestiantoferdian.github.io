@@ -40,6 +40,7 @@ const PORT=process.env.PORT||8765;
  await back(p); ok('Back → daftar izin',(await txt(p)).includes('Siapa yang mau izin')); await back(p); ok('Back → 4 tombol',(await txt(p)).includes('Mau melakukan')); await back(p); ok('Back → Absensi',await p.evaluate(()=>currentTab==='absensi'));
  // BAYAR
  await p.click('#tab-siswa'); await p.click('.llk-sm-btn.bayar'); await p.waitForTimeout(800); await shot(p,'7bayar'); t=await txt(p); ok('Pembayaran',t.includes('Pembayaran Custom')&&!t.includes('Sudah Bayar'),t.split('\n').slice(0,6).join('|'));
+ await p.fill('#siswaSearchInput','bud'); await p.waitForTimeout(200); ok('cari di Pembayaran',await p.locator('.siswa-card').count()===1); await p.fill('#siswaSearchInput',''); await p.selectOption('select[aria-label="Filter mata pelajaran"]','Vokal'); await p.waitForTimeout(200); ok('filter mapel',await p.locator('.siswa-card').count()===1); await p.selectOption('select[aria-label="Filter mata pelajaran"]',''); await p.waitForTimeout(200);
  await p.locator('.siswa-card:has-text("Alea") >> text=Tagih + Invoice').click(); await p.waitForTimeout(1200); await p.evaluate(()=>{saveInvoiceRecord(_currentInvoice);closeInvoiceModal();}); await p.waitForTimeout(300);
  const no=await p.evaluate(()=>students[0].invoices[0].no);
  await p.locator('.siswa-card:has-text("Alea") >> text=Pembayaran Custom').click(); await p.waitForTimeout(700); await shot(p,'8custom'); ok('tagihan sudah terpilih',await p.evaluate(()=>_cp.n===4&&_cp.bill===4),await p.innerText('#cpInfo'));

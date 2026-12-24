@@ -1285,7 +1285,7 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 /* Nama + jadwal sebaris di kalender Izin (turun ke bawah kalau tidak muat) */
 .llk-nama-jadwal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .llk-nama-jadwal small{font-family:var(--font-ui);font-size:0.95rem;font-weight:600;letter-spacing:0;line-height:1.4;color:var(--text2)}
-/* Kolom cari di Siswa → Izin: label berwarna + tempat mengetik jadi satu */
+/* Kolom cari di Siswa → Izin & Pembayaran: label berwarna + tempat mengetik jadi satu */
 .llk-izin-cari{display:flex;align-items:stretch;min-height:52px;margin-bottom:14px;border:2px solid var(--red);border-radius:var(--r-md);background:var(--card);overflow:hidden}
 .llk-izin-cari label{display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--red);color:var(--on-red);font-size:0.9rem;font-weight:700;line-height:1.25;flex-shrink:0;max-width:62%}
 .llk-izin-cari input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16px;font-weight:600;padding:0 12px}
@@ -6132,10 +6132,8 @@ function renderSiswaBayar(){
   html+='<div style="padding:10px 20px 24px">';
   if(paymentMode==='off') html+='<div class="llk-callout warn" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><span>Pengingat pembayaran sedang mati</span><button class="llk-btn secondary sm" style="flex-shrink:0" onclick="setTab(\'lainnya\');renderPaymentSettings()">Nyalakan</button></div>';
   if(!totalNeedPay&&students.some(s=>!s.inactive)) html+='<div class="llk-callout ok" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;background:var(--hadir-bg);color:var(--hadir-text);font-weight:700">'+llkI('check-circle')+'Tidak ada tagihan untuk hari ini</div>';
-  html+='<div class="track-controls" style="margin-bottom:16px">';
-  html+='<div class="track-search">'+llkI('search')+'<input type="text" placeholder="Cari nama siswa…" value="'+escapeHtml(window.siswaSearch||'')+'" id="siswaSearchInput" oninput="window.siswaSearch=this.value;renderSiswaList()"/></div>';
-  html+='<select class="sort-select" onchange="window.siswaFilter=this.value;renderSiswaList()" aria-label="Filter mata pelajaran">'+instOptions+'</select>';
-  html+='</div>';
+  html+='<div class="llk-izin-cari" style="margin-bottom:10px"><label for="siswaSearchInput">'+llkI('search')+'<span>Siapa yang mau bayar?</span></label><input type="text" autocomplete="off" placeholder="Ketik nama…" value="'+escapeHtml(window.siswaSearch||'')+'" id="siswaSearchInput" oninput="window.siswaSearch=this.value;renderSiswaList()"/></div>';
+  html+='<select class="sort-select" style="width:100%;max-width:none;margin-bottom:16px" onchange="window.siswaFilter=this.value;renderSiswaList()" aria-label="Filter mata pelajaran">'+instOptions+'</select>';
 
   html+='<div id="siswaListWrap">';
   html+=buildSiswaListHtml(needPay,ok,filtered,inactiveList);
