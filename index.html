@@ -13469,7 +13469,7 @@ function renderSiswaMenu(){
     +btn('daftar','user-plus','Daftar','Tambah siswa baru','openAdd()')
     +btn('izin','calendar-day','Izin','Cari siswa, pilih tanggal izinnya','llkSiswaGo(\'izin\')')
     +btn('bayar','wallet','Pembayaran','Tagihan dan pembayaran siswa','llkSiswaGo(\'bayar\')',due?'<span class="bdg">'+due+' perlu bayar</span>':'')
-    +btn('progres','chart','Progres','Grafik kurikulum tiap jurusan','llkSiswaGo(\'progres\')')
+    +btn('progres','chart','Progres','Grafik tiap kurikulum','llkSiswaGo(\'progres\')')
     +'</div>';
 }
 
@@ -13615,8 +13615,9 @@ function llkApplyInactivePlans(){
 const LLK_PG_SORT={banyak:'Progres paling banyak',sedikit:'Progres paling sedikit',lama:'Pendaftaran paling lama',baru:'Pendaftaran paling baru',hadir:'Hadir paling banyak'};
 function llkPgGet(k,d){ try{ return localStorage.getItem('llk_pg_'+k)||d; }catch(e){ return d; } }
 function llkPgSet(k,v){ try{ localStorage.setItem('llk_pg_'+k,v); }catch(e){} renderSiswa(); }
+function llkStudentCurrKey(s){ return (s.curriculumSubject&&curriculumTemplates[s.curriculumSubject])?s.curriculumSubject:findCurriculumSubjectKey(s.instrument); }
 function llkStudentTopics(s){
-  const key=(s.curriculumSubject&&curriculumTemplates[s.curriculumSubject])?s.curriculumSubject:findCurriculumSubjectKey(s.instrument);
+  const key=llkStudentCurrKey(s);
   return key?(curriculumTemplates[key]||[]).filter(t=>t.type!=='header'):[];
 }
 function llkSinceText(dk){
@@ -13638,16 +13639,18 @@ function llkProgresGroups(){
   const now=new Date(todayStr()+'T00:00:00'); now.setMonth(now.getMonth()-3); const batas=dateKeyOfDate(now);
   const g={};
   students.filter(s=>!s.inactive).forEach(s=>{
-    const label=(s.instrument||'').trim()||'Tanpa mata pelajaran', id=label.toLowerCase();
+    // Grup = nama KURIKULUM (mis. Gitar Pop dan Gitar Clasik terpisah walaupun mapelnya sama-sama "Gitar").
+    // Siswa tanpa kurikulum dikelompokkan per mata pelajaran, ditaruh paling bawah.
+    const top=llkStudentTopics(s), label=top.length?llkStudentCurrKey(s):((s.instrument||'').trim()||'Tanpa mata pelajaran'), id=(top.length?'k:':'m:')+label.toLowerCase();
     const G=g[id]||(g[id]={label,rows:[],tanpa:[]});
-    const top=llkStudentTopics(s); if(!top.length){ G.tanpa.push(s.name); return; }
+    if(!top.length){ G.tanpa.push(s.name); return; }
     const ck=s.curriculumChecked||{}, k=top.filter(t=>ck[t.id]).length;
     const start=[s.startDate,first[s.name]].filter(Boolean).sort()[0]||'';
     G.rows.push({n:s.name,k,t:top.length,p:k/top.length,start,hadir:(hadir[s.name]||0)+(s.initialSessions||0),baru:!!start&&start>batas});
   });
   const by=llkPgGet('sort','banyak'), Z='9999';
   const cmp={banyak:(a,b)=>b.p-a.p,sedikit:(a,b)=>a.p-b.p,lama:(a,b)=>(a.start||Z).localeCompare(b.start||Z),baru:(a,b)=>(b.start||'').localeCompare(a.start||''),hadir:(a,b)=>b.hadir-a.hadir}[by]||(()=>0);
-  return Object.values(g).sort((a,b)=>a.label.localeCompare(b.label)).map(G=>{ G.rows.sort((a,b)=>cmp(a,b)||a.n.localeCompare(b.n)); return G; });
+  return Object.values(g).sort((a,b)=>(!!b.rows.length-!!a.rows.length)||a.label.localeCompare(b.label)).map(G=>{ G.rows.sort((a,b)=>cmp(a,b)||a.n.localeCompare(b.n)); return G; });
 }
 function llkPgInfo(r){ return escapeHtml(llkSinceText(r.start)+' · hadir '+r.hadir+'x'); }
 function llkPgHasil(r){ return r.k>=r.t?'<span class="llk-pg-lulus">Lulus</span>':'<b>'+r.k+' dari '+r.t+'</b>'; }
