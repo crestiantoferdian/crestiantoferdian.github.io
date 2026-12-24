@@ -13462,7 +13462,7 @@ function renderSiswa(){
 }
 function llkSiswaHead(title, sub, right){
   return '<div class="page-title-area"><div class="hist-back" role="button" tabindex="0" onclick="llkSiswaUp()" onkeydown="if(event.key===\'Enter\'){this.click()}"><span>'+llkI('chevron-left')+'</span><div class="hist-back-label">Kembali</div></div>'
-    +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="page-title">'+title+'</div><div class="page-sub">'+sub+'</div></div>'+(right||'')+'</div></div>';
+    +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="page-title">'+title+'</div>'+(sub?'<div class="page-sub">'+sub+'</div>':'')+'</div>'+(right||'')+'</div></div>';
 }
 // Status bayar untuk menu ini: tetap dihitung (per siklus) walaupun pengingat dimatikan
 function llkDueShown(s){
@@ -13492,8 +13492,8 @@ function llkIzinRows(){
     +'<span style="flex:1;min-width:0"><span class="n">'+escapeHtml(s.name)+'</span><span class="i">'+escapeHtml(llkSchedSummary(s)+(s.instrument?' · '+s.instrument:''))+'</span></span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('');
 }
 function renderSiswaIzinList(){
-  document.getElementById('mainContent').innerHTML=llkSiswaHead('Izin','Siapa yang mau izin?')
-    +'<div style="padding:10px 20px 24px"><div class="track-search" style="margin-bottom:14px">'+llkI('search')+'<input type="text" id="izinSearch" aria-label="Cari nama siswa" placeholder="Cari nama siswa…" value="'+escapeHtml(window.siswaIzinQ||'')+'" oninput="window.siswaIzinQ=this.value;document.getElementById(\'izinRows\').innerHTML=llkIzinRows()"/></div><div id="izinRows">'+llkIzinRows()+'</div></div>';
+  document.getElementById('mainContent').innerHTML=llkSiswaHead('Izin','')
+    +'<div style="padding:10px 20px 24px"><div class="track-search" style="margin-bottom:14px">'+llkI('search')+'<input type="text" id="izinSearch" aria-label="Siapa yang mau izin? Cari nama siswa" placeholder="Siapa yang mau izin?" value="'+escapeHtml(window.siswaIzinQ||'')+'" oninput="window.siswaIzinQ=this.value;document.getElementById(\'izinRows\').innerHTML=llkIzinRows()"/></div><div id="izinRows">'+llkIzinRows()+'</div></div>';
 }
 
 // ── IZIN: kalender 1 siswa ────────────────────────────
