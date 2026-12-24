@@ -13691,15 +13691,15 @@ function llkPgHasil(r){ return r.k>=r.t?'<span class="llk-pg-lulus">Lulus</span>
 function llkPgPick(gi, i){
   const G=(window._llkPg||[])[gi], el=document.getElementById('pgSel'+gi), cur=document.getElementById('pgCur'+gi), inp=document.getElementById('pgInp'+gi); if(!G||!el) return;
   const r=G.rows[i]; if(!r) return;
-  G.i=i; cur.style.left=(100*(i+0.5)/G.rows.length)+'%';
+  G.i=i; cur.style.display=''; cur.style.left=(100*(i+0.5)/G.rows.length)+'%';
   if(inp) inp.setAttribute('aria-valuetext', r.n+', '+r.k+' dari '+r.t);
   el.innerHTML='<button type="button" class="llk-pg-pick" onclick="openStudentReport(\''+jsAttr(r.n)+'\')"><span style="min-width:0"><span class="n">'+escapeHtml(r.n)+'</span><span class="i">'+llkPgInfo(r)+'</span></span>'+llkPgHasil(r)+'</button>';
 }
 function renderSiswaProgres(){
-  const mode=llkPgGet('mode','daftar'), sort=llkPgGet('sort','banyak'), gs=window._llkPg=llkProgresGroups(), open=window._llkPgOpen=window._llkPgOpen||{};
+  const mode=llkPgGet('mode','grafik'), sort=llkPgGet('sort','banyak'), gs=window._llkPg=llkProgresGroups(), open=window._llkPgOpen=window._llkPgOpen||{};
   const COL=r=>r.baru?'var(--pg-baru)':'var(--plum-solid)';
   let html=llkSiswaHead('Progres','Materi kurikulum yang sudah selesai')+'<div style="padding:10px 20px 28px">'
-    +'<div class="llk-pg-seg">'+[['daftar','Daftar nama'],['grafik','Grafik ringkas']].map(b=>'<button type="button" aria-pressed="'+(mode===b[0])+'" class="'+(mode===b[0]?'on':'')+'" onclick="llkPgSet(\'mode\',\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>'
+    +'<div class="llk-pg-seg">'+[['grafik','Grafik ringkas'],['daftar','Daftar nama']].map(b=>'<button type="button" aria-pressed="'+(mode===b[0])+'" class="'+(mode===b[0]?'on':'')+'" onclick="llkPgSet(\'mode\',\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>'
     +'<label class="llk-pg-sort">Urutkan<select class="sort-select" onchange="llkPgSet(\'sort\',this.value)">'+Object.keys(LLK_PG_SORT).map(k=>'<option value="'+k+'"'+(k===sort?' selected':'')+'>'+LLK_PG_SORT[k]+'</option>').join('')+'</select></label>'
     +'<div class="llk-cal-leg" style="margin:0 0 12px"><span><i style="background:var(--plum-solid);border-color:transparent"></i>Murid lama</span><span><i style="background:var(--pg-baru);border-color:transparent"></i>Murid baru (3 bulan pertama)</span></div>';
   if(!gs.length) html+='<div class="empty">'+llkIll('students')+'<div class="empty-t">Belum ada siswa</div></div>';
@@ -13707,9 +13707,9 @@ function renderSiswaProgres(){
     const n=G.rows.length, ts=[...new Set(G.rows.map(r=>r.t))];
     html+='<div class="llk-sm-card llk-pg-card" style="--kur:'+(n?llkPgWarna(G.label):'#64748b')+'"><div class="llk-pg-head"><span class="art" aria-hidden="true">'+llkPgArt(G.label,G.inst||G.label)+'</span><div class="t">'+escapeHtml(G.label)+'</div><div class="k">'+(n+G.tanpa.length)+' siswa'+(ts.length===1?' · '+ts[0]+' materi':'')+'</div></div>';
     if(n&&mode==='grafik'){
-      html+='<div class="llk-pg-chart"><div class="ax" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div class="pl"><i class="mid" aria-hidden="true"></i><div class="bars'+(n>60?' rapat':'')+'" aria-hidden="true">'+G.rows.map(r=>'<span style="height:'+(r.k?Math.max(2,Math.round(100*r.p)):0)+'%;background:'+COL(r)+'"></span>').join('')+'</div><i class="cur" id="pgCur'+gi+'" aria-hidden="true"></i>'
-        +'<input type="range" id="pgInp'+gi+'" min="0" max="'+(n-1)+'" step="1" value="0" aria-label="Geser untuk memilih siswa '+escapeHtml(G.label)+'" oninput="llkPgPick('+gi+',+this.value)"/></div></div>'
-        +'<div class="llk-sm-p" style="text-align:center">Sentuh atau geser grafik untuk melihat nama</div><div id="pgSel'+gi+'"></div>';
+      html+='<div class="llk-pg-chart"><div class="ax" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div class="pl"><i class="mid" aria-hidden="true"></i><div class="bars'+(n>60?' rapat':'')+'" aria-hidden="true">'+G.rows.map(r=>'<span style="height:'+(r.k?Math.max(2,Math.round(100*r.p)):0)+'%;background:'+COL(r)+'"></span>').join('')+'</div><i class="cur" id="pgCur'+gi+'" style="display:none" aria-hidden="true"></i>'
+        +'<input type="range" id="pgInp'+gi+'" min="0" max="'+(n-1)+'" step="1" value="0" aria-label="Geser untuk memilih siswa '+escapeHtml(G.label)+'" oninput="llkPgPick('+gi+',+this.value)" onpointerup="llkPgPick('+gi+',+this.value)" onkeyup="llkPgPick('+gi+',+this.value)"/></div></div>'
+        +'<div id="pgSel'+gi+'"><div class="llk-sm-p" style="text-align:center;margin-bottom:0">Sentuh grafik untuk melihat nama</div></div>';
     } else if(n){
       const all=open[G.label], show=all?G.rows:G.rows.slice(0,5);
       html+=show.map(r=>'<button type="button" class="llk-pg-row" onclick="openStudentReport(\''+jsAttr(r.n)+'\')"><span class="top"><span class="n">'+escapeHtml(r.n)+'</span>'+llkPgHasil(r)+'</span><span class="i">'+llkPgInfo(r)+'</span><span class="bar" aria-hidden="true"><span style="width:'+Math.round(100*r.p)+'%;background:'+COL(r)+'"></span></span></button>').join('');
@@ -13719,7 +13719,6 @@ function renderSiswaProgres(){
     html+='</div>';
   });
   document.getElementById('mainContent').innerHTML=html+'</div>';
-  if(mode==='grafik') gs.forEach((G,gi)=>{ if(G.rows.length) llkPgPick(gi,0); });
 }
 // Kaitkan siswa dengan kurikulum yang sudah ada (field curriculumSubject yang sama dengan Edit Murid)
 function llkPgLinkClose(){ const o=document.getElementById('pgLinkOverlay'); if(o) o.remove(); }
