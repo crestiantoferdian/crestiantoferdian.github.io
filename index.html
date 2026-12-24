@@ -1283,11 +1283,11 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-miss-row span{font-size:0.8rem;color:var(--text2)}
 .llk-miss-go{flex-shrink:0;border:0;border-radius:999px;padding:8px 16px;background:var(--hadir-solid);color:#fff;font:inherit;font-weight:700;font-size:0.85rem;cursor:pointer}
 /* Kolom cari di Siswa → Izin: label berwarna + tempat mengetik jadi satu */
-.llk-izin-cari{display:flex;align-items:stretch;min-height:52px;margin-bottom:14px;border:2px solid var(--izin-solid);border-radius:var(--r-md);background:var(--card);overflow:hidden}
-.llk-izin-cari label{display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--izin-solid);color:#fff;font-size:0.9rem;font-weight:700;line-height:1.25;flex-shrink:0;max-width:62%}
+.llk-izin-cari{display:flex;align-items:stretch;min-height:52px;margin-bottom:14px;border:2px solid var(--red);border-radius:var(--r-md);background:var(--card);overflow:hidden}
+.llk-izin-cari label{display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--red);color:var(--on-red);font-size:0.9rem;font-weight:700;line-height:1.25;flex-shrink:0;max-width:62%}
 .llk-izin-cari input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16px;font-weight:600;padding:0 12px}
 .llk-izin-cari input::placeholder{color:var(--muted);font-weight:500}
-.llk-izin-cari:focus-within{box-shadow:0 0 0 3px var(--izin-bg)}
+.llk-izin-cari:focus-within{box-shadow:0 0 0 3px var(--accent-soft)}
 /* Kartu kurikulum di Progres: warna --kur berbeda tiap kurikulum */
 .llk-sm-card.llk-pg-card{overflow:hidden;border-color:var(--kur)}
 @supports (color:color-mix(in srgb,red 10%,white)){.llk-sm-card.llk-pg-card{background:color-mix(in srgb,var(--kur) 6%,var(--card));border-color:color-mix(in srgb,var(--kur) 35%,transparent)}}
