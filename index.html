@@ -1282,6 +1282,16 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-miss-row b{display:block;font-size:0.95rem;color:var(--text)}
 .llk-miss-row span{font-size:0.8rem;color:var(--text2)}
 .llk-miss-go{flex-shrink:0;border:0;border-radius:999px;padding:8px 16px;background:var(--hadir-solid);color:#fff;font:inherit;font-weight:700;font-size:0.85rem;cursor:pointer}
+/* Kartu kurikulum di Progres: warna --kur berbeda tiap kurikulum */
+.llk-sm-card.llk-pg-card{overflow:hidden;border-color:var(--kur)}
+@supports (color:color-mix(in srgb,red 10%,white)){.llk-sm-card.llk-pg-card{background:color-mix(in srgb,var(--kur) 6%,var(--card));border-color:color-mix(in srgb,var(--kur) 35%,transparent)}}
+.llk-pg-head{position:relative;overflow:hidden;margin:-14px -14px 10px;padding:18px 150px 18px 16px;min-height:92px;display:flex;flex-direction:column;justify-content:center;background:var(--kur);color:#fff}
+.llk-pg-head .t{position:relative;font-size:1.25rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.llk-pg-head .k{position:relative;font-size:0.84rem;font-weight:600;margin-top:4px}
+.llk-pg-head .art{position:absolute;top:0;right:0;bottom:0;width:170px;color:#fff;opacity:.3;display:flex;align-items:center;justify-content:center}
+.llk-pg-head .art>svg{width:170px;height:110px;flex-shrink:0}
+.llk-pg-head .garis svg{width:104px;height:104px;transform:rotate(-12deg)}
+.llk-pg-card .llk-pg-none{border-top:0;margin-top:0;padding-top:0}
 /* ── Menu Siswa baru (4 tombol, Izin, Progres) ── */
 :root{--pg-baru:#d9822f}
 .llk-sm-menu{display:grid;gap:12px;padding:12px 20px 24px;max-width:640px;margin:0 auto}
@@ -13646,11 +13656,28 @@ function llkProgresGroups(){
     if(!top.length){ G.tanpa.push(s.name); return; }
     const ck=s.curriculumChecked||{}, k=top.filter(t=>ck[t.id]).length;
     const start=[s.startDate,first[s.name]].filter(Boolean).sort()[0]||'';
-    G.rows.push({n:s.name,k,t:top.length,p:k/top.length,start,hadir:(hadir[s.name]||0)+(s.initialSessions||0),baru:!!start&&start>batas});
+    G.inst=G.inst||s.instrument; G.rows.push({n:s.name,k,t:top.length,p:k/top.length,start,hadir:(hadir[s.name]||0)+(s.initialSessions||0),baru:!!start&&start>batas});
   });
   const by=llkPgGet('sort','banyak'), Z='9999';
   const cmp={banyak:(a,b)=>b.p-a.p,sedikit:(a,b)=>a.p-b.p,lama:(a,b)=>(a.start||Z).localeCompare(b.start||Z),baru:(a,b)=>(b.start||'').localeCompare(a.start||''),hadir:(a,b)=>b.hadir-a.hadir}[by]||(()=>0);
   return Object.values(g).sort((a,b)=>(!!b.rows.length-!!a.rows.length)||a.label.localeCompare(b.label)).map(G=>{ G.rows.sort((a,b)=>cmp(a,b)||a.n.localeCompare(b.n)); return G; });
+}
+// Kartu kurikulum: tiap kurikulum punya warna sendiri + gambar alat musik di latar.
+// Warna ditentukan dari urutan nama kurikulum, jadi 2 kurikulum tidak pernah sama sampai ada lebih dari 10.
+const LLK_PG_WARNA=['#0f766e','#1d4ed8','#be185d','#4d7c0f','#b45309','#0369a1','#9f1239','#4338ca','#15803d','#57534e'];
+const LLK_PG_ART={
+  klasik:'<path fill-rule="evenodd" d="M50 52C34 52 28 62 30 74c1 8 5 10 3 16-9 7-11 18-9 28 3 16 14 22 26 22s23-6 26-22c2-10 0-21-9-28-2-6 2-8 3-16 2-12-4-22-20-22zm0 24a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M46 2h8v56h-8zM41-18h18l-2 21H43z"/><path opacity=".55" d="M38 114h24v6H38z"/><path d="M36-14h5v4h-5zM36-6h5v4h-5zM59-14h5v4h-5zM59-6h5v4h-5z"/>',
+  listrik:'<path d="M43 66C41 52 29 47 27 60c-1 11 7 16 4 27-6 10-9 22-5 35 5 16 19 18 27 14 10 4 23-3 23-20 0-12-8-18-8-28s9-16 5-27c-3-8-12-3-15 8z"/><path d="M46 4h8v66h-8zM42-16c8-5 16-3 17 3l-3 18H44z"/><g opacity=".5"><rect x="39" y="82" width="22" height="6" rx="2"/><rect x="39" y="96" width="22" height="6" rx="2"/><rect x="41" y="114" width="18" height="5" rx="1"/></g><circle opacity=".5" cx="67" cy="120" r="3.5"/><path d="M37-13h5v3h-5zM38-6h5v3h-5zM39 1h5v3h-5z"/>',
+  piano:'<path fill-rule="evenodd" d="M0 0h140v84H0zM14 0h12v50h-12zM19 50h2v34h-2zM34 0h12v50h-12zM39 50h2v34h-2zM59 0h2v84h-2zM74 0h12v50h-12zM79 50h2v34h-2zM94 0h12v50h-12zM99 50h2v34h-2zM114 0h12v50h-12zM119 50h2v34h-2z"/>',
+  mic:'<path d="M30 0a24 24 0 0 1 24 24v26a24 24 0 0 1-48 0V24A24 24 0 0 1 30 0z"/><path d="M-8 44h7v8a31 31 0 0 0 62 0v-8h7v8a38 38 0 0 1-34.5 37.8V106H52v7H8v-7h18.5V89.8A38 38 0 0 1-8 52z"/>'
+};
+function llkPgWarna(label){ const i=Object.keys(curriculumTemplates).sort((a,b)=>a.localeCompare(b)).indexOf(label); return i<0?'#64748b':LLK_PG_WARNA[i%LLK_PG_WARNA.length]; }
+function llkPgArt(label, instrument){
+  const t=(label+' '+(instrument||'')).toLowerCase(), svg=(k,vb,g)=>'<svg viewBox="'+vb+'" fill="currentColor" aria-hidden="true" focusable="false"><g'+(g?' transform="'+g+'"':'')+'>'+LLK_PG_ART[k]+'</g></svg>';
+  if(/gitar|guitar|bass|ukulele/.test(t)) return svg(/pop|listrik|elek|rock|bass|blues|metal/.test(label.toLowerCase())?'listrik':'klasik','0 0 170 110','translate(122 -8) rotate(58) scale(.98)');
+  if(/piano|keyboard|organ/.test(t)) return svg('piano','0 0 170 110','translate(34 22) rotate(-10 70 42)');
+  if(/vok|vocal|nyanyi|sing/.test(t)) return svg('mic','0 0 170 110','translate(100 -2) rotate(24)');
+  return '<span class="garis">'+llkI(LLK_SUBJECT_ICON[getInstrumentIcon(instrument||label)]||'book')+'</span>';
 }
 function llkPgInfo(r){ return escapeHtml(llkSinceText(r.start)+' · hadir '+r.hadir+'x'); }
 function llkPgHasil(r){ return r.k>=r.t?'<span class="llk-pg-lulus">Lulus</span>':'<b>'+r.k+' dari '+r.t+'</b>'; }
@@ -13671,7 +13698,7 @@ function renderSiswaProgres(){
   if(!gs.length) html+='<div class="empty">'+llkIll('students')+'<div class="empty-t">Belum ada siswa</div></div>';
   gs.forEach((G,gi)=>{
     const n=G.rows.length, ts=[...new Set(G.rows.map(r=>r.t))];
-    html+='<div class="llk-sm-card"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><div class="llk-sm-h" style="font-size:1.1rem">'+escapeHtml(G.label)+'</div><span class="llk-sm-p" style="margin:0;white-space:nowrap">'+(n+G.tanpa.length)+' siswa'+(ts.length===1?' · '+ts[0]+' materi':'')+'</span></div>';
+    html+='<div class="llk-sm-card llk-pg-card" style="--kur:'+(n?llkPgWarna(G.label):'#64748b')+'"><div class="llk-pg-head"><span class="art" aria-hidden="true">'+llkPgArt(G.label,G.inst||G.label)+'</span><div class="t">'+escapeHtml(G.label)+'</div><div class="k">'+(n+G.tanpa.length)+' siswa'+(ts.length===1?' · '+ts[0]+' materi':'')+'</div></div>';
     if(n&&mode==='grafik'){
       html+='<div class="llk-pg-chart"><div class="ax" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div class="pl"><i class="mid" aria-hidden="true"></i><div class="bars'+(n>60?' rapat':'')+'" aria-hidden="true">'+G.rows.map(r=>'<span style="height:'+(r.k?Math.max(2,Math.round(100*r.p)):0)+'%;background:'+COL(r)+'"></span>').join('')+'</div><i class="cur" id="pgCur'+gi+'" aria-hidden="true"></i>'
         +'<input type="range" id="pgInp'+gi+'" min="0" max="'+(n-1)+'" step="1" value="0" aria-label="Geser untuk memilih siswa '+escapeHtml(G.label)+'" oninput="llkPgPick('+gi+',+this.value)"/></div></div>'

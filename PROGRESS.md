@@ -4,6 +4,9 @@ _Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 🎨 V1: kartu kurikulum berwarna + gambar alat musik (24 Des 2026, branch `fitur/kartu-kurikulum`)
+- Siswa → Progres: kepala kartu tiap kurikulum punya warna sendiri (`llkPgWarna`, menurut urutan nama) dan gambar di latar (`llkPgArt`: gitar akustik, gitar listrik untuk Pop/Rock, piano, mikrofon; mapel lain memakai ikonnya). Hanya tampilan. Belum di Capacitor (dikumpulkan dulu).
+
 ## 📊 V1: grafik Progres dikelompokkan per kurikulum (24 Des 2026, branch `fix/progres-per-kurikulum`)
 - Dulu per mata pelajaran, jadi "Gitar" mencampur Gitar Clasik (17 materi) dan Gitar Pop (24 materi). Sekarang grup = nama kurikulum siswa; siswa tanpa kurikulum di bagian bawah per mata pelajaran. Hanya tampilan, data tidak berubah.
 
