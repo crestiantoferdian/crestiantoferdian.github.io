@@ -1282,6 +1282,9 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-miss-row b{display:block;font-size:0.95rem;color:var(--text)}
 .llk-miss-row span{font-size:0.8rem;color:var(--text2)}
 .llk-miss-go{flex-shrink:0;border:0;border-radius:999px;padding:8px 16px;background:var(--hadir-solid);color:#fff;font:inherit;font-weight:700;font-size:0.85rem;cursor:pointer}
+/* Nama + jadwal sebaris di kalender Izin (turun ke bawah kalau tidak muat) */
+.llk-nama-jadwal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.llk-nama-jadwal small{font-family:var(--font-ui);font-size:0.95rem;font-weight:600;letter-spacing:0;line-height:1.4;color:var(--text2)}
 /* Kolom cari di Siswa → Izin: label berwarna + tempat mengetik jadi satu */
 .llk-izin-cari{display:flex;align-items:stretch;min-height:52px;margin-bottom:14px;border:2px solid var(--red);border-radius:var(--r-md);background:var(--card);overflow:hidden}
 .llk-izin-cari label{display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--red);color:var(--on-red);font-size:0.9rem;font-weight:700;line-height:1.25;flex-shrink:0;max-width:62%}
@@ -13562,7 +13565,7 @@ function renderSiswaIzinCal(){
     cells+='<button type="button" class="les'+(show==='belum'?'':' isi')+(picked?' sel':'')+'"'+(can?'':' disabled')+' style="'+(show==='belum'?'':'background:'+COL[show])+'" aria-pressed="'+picked+'" aria-label="'+escapeHtml(llkDayLong(dk)+', '+LBL[show])+'" data-dk="'+dk+'" onclick="llkCalPick(\''+dk+'\')">'+n+'</button>';
   }
   const leg=(st,t)=>'<span><i style="'+(st?'background:'+COL[st]+';border-color:transparent':'')+'"></i>'+t+'</span>';
-  let html=llkSiswaHead(escapeHtml(name), escapeHtml((s.instrument?s.instrument+' · ':'')+llkSchedSummary(s)))
+  let html=llkSiswaHead('<span class="llk-nama-jadwal"><span>'+escapeHtml(name)+'</span><small>'+escapeHtml((s.instrument?s.instrument+' · ':'')+llkSchedSummary(s))+'</small></span>','')
     +'<div style="padding:10px 20px 28px"><div class="llk-sm-card"><div class="llk-cal-top"><button type="button" class="llk-icon-btn sm" aria-label="Bulan sebelumnya" onclick="llkCalMove(-1)">'+llkI('chevron-left')+'</button><b>'+first.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</b><button type="button" class="llk-icon-btn sm" aria-label="Bulan berikutnya" onclick="llkCalMove(1)">'+llkI('chevron-right')+'</button></div>'
     +'<div class="llk-cal-grid hd">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="llk-cal-grid">'+cells+'</div>'
     +'<div class="llk-cal-leg">'+leg('','Ada les')+leg('hadir','Hadir')+leg('izin','Izin')+leg('alpa','Alpa')+(adaOff?leg('off','Libur/Off'):'')+'</div>'
