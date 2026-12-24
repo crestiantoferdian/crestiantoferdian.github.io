@@ -4,6 +4,9 @@ _Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 📊 V1: grafik Progres dikelompokkan per kurikulum (24 Des 2026, branch `fix/progres-per-kurikulum`)
+- Dulu per mata pelajaran, jadi "Gitar" mencampur Gitar Clasik (17 materi) dan Gitar Pop (24 materi). Sekarang grup = nama kurikulum siswa; siswa tanpa kurikulum di bagian bawah per mata pelajaran. Hanya tampilan, data tidak berubah.
+
 ## 🚑 V1: LLK macet di hari Libur/Off (24 Des 2026, branch `fix/macet-hari-libur`)
 - Gejala: "Aplikasi sedang macet" setiap dibuka kalau HARI INI ada les berstatus Libur/Off (24 Des = hari Libur pertama sejak fitur 21 Des).
 - Penyebab: `render()` pertama jalan sebelum `const LLK_OFF_KINDS` dibuat, jadi sisa skrip berhenti. Bukan dari menu Siswa baru.
