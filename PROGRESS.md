@@ -4,6 +4,13 @@ _Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
+- **Rekap absensi**: notifikasi "Rekap absensi hari ini sudah siap" hanya kalau minimal 1 siswa Hadir di tanggal itu (`llkAdaHadir`). Libur / semua Izin, Off, Alpa → tidak dijadwalkan, dan yang telanjur dijadwalkan dibatalkan saat sinkron. Gambar `notif-laporan.png` dirapikan (huruf "p" dulu tertutup buku).
+- **Akan datang**: Libur & Izin yang tanggalnya belum lewat pindah ke bagian "Akan datang" (kartu abu-abu) di atas Riwayat Pertemuan; Izin yang belum lewat tidak dihitung.
+- **Progres terakhir siswa**: hanya 1 kartu, dari pertemuan Hadir terakhir yang ada catatannya.
+- **Belum**: Bug 1 sisi server (worker mengecek status absen sebelum mengirim pengingat les web).
+- Tes: `tests/v1-kumpulan2.sim.cjs`; simulasi lama tetap lulus.
+
 ## 🎨 V1: kartu kurikulum berwarna + gambar alat musik (24 Des 2026, branch `fitur/kartu-kurikulum`)
 - Siswa → Progres: kepala kartu tiap kurikulum punya warna sendiri (`llkPgWarna`, menurut urutan nama) dan gambar di latar (`llkPgArt`: gitar akustik, gitar listrik untuk Pop/Rock, piano, mikrofon; mapel lain memakai ikonnya). Hanya tampilan. Belum di Capacitor (dikumpulkan dulu).
 
