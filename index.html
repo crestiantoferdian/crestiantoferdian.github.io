@@ -2630,9 +2630,7 @@ function checkKirimCopyReminder(dateKey){
   const threshold=new Date(now.getFullYear(),now.getMonth(),now.getDate(),rh,rm);
   if(now<threshold) return;
 
-  const dayAtt=attendance[dateKey]||{};
-  const hasActivity=Object.values(dayAtt).some(st=>st==='hadir'||st==='izin'||st==='alpa');
-  if(!hasActivity) return; // belum ada yang diabsen sama sekali, belum perlu diingatkan
+  if(!llkAdaHadir(dateKey)) return; // tidak ada siswa yang masuk hari ini (libur / semua izin) → tidak perlu rekap
 
   llkMarkRemShown(remKey);
   showNotif('📋 Rekap absensi hari ini sudah siap','Salin laporan di tab Kirim biar catatanmu tetap rapi ✨');
@@ -2766,7 +2764,7 @@ function reconcileMarkedReminders(){
     if(dk<today){ popPushId(pushKey); return; } // reminder hari lalu, sudah lewat
     if(attKey.indexOf('__')===0){
       const done=attKey==='__progres'?(!llkRemOn('progres')||llkProgresDone(dk))
-        :attKey==='__laporan'?(!llkRemOn('laporan')||!!localStorage.getItem('kirim_copied_'+dk))
+        :attKey==='__laporan'?(!llkRemOn('laporan')||!llkAdaHadir(dk)||!!localStorage.getItem('kirim_copied_'+dk))
         :attKey==='__pr'?(!llkRemOn('pr')||!teacherTasks.some(t=>!t.done)):false;
       if(!done) return;
       if(_reconcileTried[pushKey]&&Date.now()-_reconcileTried[pushKey]<60000) return;
@@ -2955,6 +2953,9 @@ function fmtLeadLabel(min){
 // pembaruan penuh (full=true: bersihkan dulu semua reminder les hari ini).
 // ══════════════════════════════════════════════════════════════════════
 const LLK_REMINDER_DAYS=7;
+// Rekap absensi (26 Des 2026): hanya diingatkan kalau minimal 1 siswa Hadir di tanggal itu.
+// Libur / semua Izin, Off, Alpa / belum ada absen → tidak ada notifikasi rekap.
+function llkAdaHadir(dk){ return Object.values(attendance[dk]||{}).some(st=>st==='hadir'); }
 function llkDesiredReminders(now){
   const out=[], lead=getNotifLeadMinutes(), today=todayStr(), minAt=now.getTime()+30000;
   const at=(dk,t)=>new Date(dk+'T'+t+':00');
@@ -2989,7 +2990,7 @@ function llkDesiredReminders(now){
           title:'📝 '+names+' · kirim progres', message:'Progres les '+names+' belum terkirim. Ketuk untuk kirim lewat WA — cuma sebentar kok 😊'});
       }
     }
-    if(llkRemOn('laporan') && lessons.length && !localStorage.getItem('kirim_copied_'+dk)){
+    if(llkRemOn('laporan') && llkAdaHadir(dk) && !localStorage.getItem('kirim_copied_'+dk)){
       const when=at(dk,llkRemTime('laporan'));
       if(when.getTime()>=minAt) out.push({key:dk+'|__laporan', at:when, kind:'laporan', name:'Salin laporan', daily:true,
         title:'📋 Rekap absensi hari ini sudah siap', message:'Salin laporan ke Google Sheets biar catatanmu tetap rapi. Cukup satu ketukan! ✨'});
@@ -5567,11 +5568,12 @@ function llkLastProgEntries(name, beforeKey, max){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dk) || dk>=beforeKey) return;
     if(ak!==name && ak.indexOf(name+'_extra_')!==0) return;
     const n=attNotes[k]||{};
-    if(!(n.progress||n.prSiswa||n.reason)) return;
-    out.push({dk, ak, n, st:(attendance[dk]||{})[ak]});
+    const st=(attendance[dk]||{})[ak];
+    if(st!=='hadir'||!(n.progress||n.prSiswa)) return; // Izin/Off/Alpa/Libur dilewati
+    out.push({dk, ak, n, st});
   });
   out.sort((a,b)=>a.dk<b.dk?1:a.dk>b.dk?-1:0);
-  return out.slice(0,max||3);
+  return out.slice(0,max||1);
 }
 function toggleNoteLastProg(){
   const w=document.getElementById('noteLastProgWrap'), ic=document.getElementById('noteLastProgIcon');
@@ -5581,7 +5583,7 @@ function toggleNoteLastProg(){
   if(!(typing&&/^(TEXTAREA|INPUT)$/.test(typing.tagName)) && lf && Date.now()-lf.at<1500) typing=lf.el;
   const open=w.style.display==='none';
   if(open){
-    const list=llkLastProgEntries(noteStudent.displayName||noteStudent.name, noteStudent.dateKey||todayStr(), 3);
+    const list=llkLastProgEntries(noteStudent.displayName||noteStudent.name, noteStudent.dateKey||todayStr(), 1);
     w.innerHTML=list.length?list.map(e=>{
       const stLabel=e.st==='hadir'?'Hadir':e.st==='izin'?'Izin':e.st==='alpa'?'Alpa':e.st==='off'?'Off':'';
       const stColor=e.st==='hadir'?'var(--hadir)':e.st==='izin'?'var(--izin)':e.st==='off'?'var(--off)':'var(--alpa)';
@@ -6478,7 +6480,7 @@ function renderStudentProfile(name, period){
   };
   const hadirAll   = allDates.filter(dk=>statusOnDate(dk)==='hadir').length + (s.initialSessions||0);
   const hadirPer   = filtered.filter(dk=>statusOnDate(dk)==='hadir').length;
-  const izinPer    = filtered.filter(dk=>statusOnDate(dk)==='izin').length;
+  const izinPer    = filtered.filter(dk=>dk<=todayStr()&&statusOnDate(dk)==='izin').length; // izin yang belum lewat tidak dihitung
   const alpaPer    = filtered.filter(dk=>statusOnDate(dk)==='alpa').length;
   const offPer     = filtered.filter(dk=>dk<=todayStr()&&statusOnDate(dk)==='off').length; // libur yang belum lewat tidak dihitung
 
@@ -6504,9 +6506,13 @@ function renderStudentProfile(name, period){
     + periods.map(p=>`<button onclick="renderStudentProfile('${jsAttr(name)}','${p.k}')" class="day-pill ${period===p.k?'active':''}" style="padding:8px 14px;font-size:0.84rem">${p.l}</button>`).join('')
     +'</div>';
 
+  // Libur & Izin yang tanggalnya belum lewat → bagian sendiri "Akan datang" (terdekat di atas)
+  const isUpcoming = (dk)=>dk>todayStr()&&['off','izin'].includes(statusOnDate(dk));
+  const upcomingDates = filtered.filter(isUpcoming).reverse();
+  const pastDates = filtered.filter(dk=>!isUpcoming(dk));
+
   // Progress entries
-  const entriesHtml = filtered.length
-    ? filtered.map(dk=>{
+  const renderEntries = (dates)=>dates.map(dk=>{
         let st = (attendance[dk]||{})[name];
         let note = attNotes[dk+'_'+name]||{};
         let attKey = name;
@@ -6523,13 +6529,13 @@ function renderStudentProfile(name, period){
           }
         }
         if(!st&&!note.progress&&!note.reason&&!note.prSiswa&&!notePhotosArr(note,dk+'_'+attKey).length) return '';
-        // Libur / Off yang tanggalnya BELUM lewat → kartu abu-abu khusus (bukan riwayat pertemuan biasa)
-        if(st==='off'&&dk>todayStr()){
+        // Libur / Off / Izin yang tanggalnya BELUM lewat → kartu abu-abu khusus (bukan riwayat pertemuan biasa)
+        if((st==='off'||st==='izin')&&dk>todayStr()){
           return '<div class="hist-entry is-upcoming-off" style="margin-bottom:10px;border-left:3px solid var(--border)">'
             +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
               +'<div style="min-width:0"><div style="font-size:0.84rem;font-weight:700;color:var(--text2)">'+fmtPretty(dk)+' · akan datang</div>'
-              +'<div class="llk-up-off" style="margin-top:4px">'+llkI('pause','sm')+escapeHtml(llkOffText(note,dk))+(note.reason?'<span style="font-weight:500;color:var(--text2)"> · '+escapeHtml(note.reason)+'</span>':'')+'</div></div>'
-              +'<button onclick="openTrackEditModal(\''+jsAttr(attKey)+'\',\'off\',\''+jsAttr(name)+'\',\''+jsAttr(dk)+'\')" class="llk-icon-btn sm" aria-label="Edit" style="width:36px;height:36px">'+llkI('edit')+'</button>'
+              +'<div class="llk-up-off" style="margin-top:4px">'+(st==='izin'?llkI('hand','sm')+'Izin':llkI('pause','sm')+escapeHtml(llkOffText(note,dk)))+(note.reason?'<span style="font-weight:500;color:var(--text2)"> · '+escapeHtml(note.reason)+'</span>':'')+'</div></div>'
+              +'<button onclick="openTrackEditModal(\''+jsAttr(attKey)+'\',\''+st+'\',\''+jsAttr(name)+'\',\''+jsAttr(dk)+'\')" class="llk-icon-btn sm" aria-label="Edit" style="width:36px;height:36px">'+llkI('edit')+'</button>'
             +'</div></div>';
         }
         const stLabel = st==='hadir'?llkI('check','sm')+' Hadir':st==='izin'?llkI('hand','sm')+' Izin':st==='alpa'?llkI('x','sm')+' Alpa':st==='off'?llkI('pause','sm')+' '+llkOffText(note,dk):'';
@@ -6552,8 +6558,10 @@ function renderStudentProfile(name, period){
           +(note.prSiswa?'<div class="llk-note is-pr">'+llkI('book')+'<span>PR: '+escapeHtml(note.prSiswa)+'</span></div>':'')
           +photoGridHtml(notePhotosArr(note,dk+'_'+attKey))
           +'</div>';
-      }).filter(Boolean).join('')
-    : '<div class="empty">'+llkIll('notebook')+'<div class="empty-t">Belum ada catatan</div><div class="empty-d">Tidak ada pertemuan tercatat di periode ini.</div></div>';
+      }).filter(Boolean).join('');
+  const upcomingHtml = renderEntries(upcomingDates);
+  const entriesHtml = renderEntries(pastDates)
+    || '<div class="empty">'+llkIll('notebook')+'<div class="empty-t">Belum ada catatan</div><div class="empty-d">Tidak ada pertemuan tercatat di periode ini.</div></div>';
 
   // Schedule line
   const jadwalLine = s.day+' '+s.time+(s.time2?'–'+s.time2:'')
@@ -6711,6 +6719,8 @@ function renderStudentProfile(name, period){
       +billingCard
       // Curriculum card
       +curriculumCard
+      // Akan datang (libur & izin yang belum lewat)
+      +(upcomingHtml?'<div class="llk-section-label" style="margin-top:6px">'+llkI('clock')+'Akan datang</div>'+upcomingHtml:'')
       // History
       +'<div class="llk-section-label" style="margin-top:6px">'+llkI('calendar')+'Riwayat Pertemuan</div>'
       +entriesHtml
