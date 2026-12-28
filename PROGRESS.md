@@ -4,6 +4,17 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 🔔 V1 + worker: cek absen sebelum pengingat les bunyi (28 Des 2026, branch `fitur/pengingat-cek-absen`, BELUM TAYANG)
+- Bug 1 (Daftar Bug): pengingat Chrome tetap muncul walau murid sudah Izin di perangkat lain. Cara 2, disetujui pemilik 21 Des.
+- Web: `llkDaftarCekAbsen` mendaftarkan ID pengingat les yang sudah dititipkan (action `daftar`), termasuk yang lama, tanpa menjadwalkan ulang. Tanda `cek:1` di `llk_push_ids`. Tidak ada bentuk data baru di akun guru.
+- Worker: catatan di D1 `llk-pengingat` (binding `DB`), Cron tiap menit (`scheduled`) memeriksa pengingat ≤3 menit lagi, membaca absen tanggal itu (field mask) lalu jadwal, dan membatalkan yang Izin/Off/Alpa/Libur/Hadir/dipindah/nonaktif. Gagal baca = pengingat tetap terkirim karena tetap dititipkan di OneSignal.
+- Jadwal hanya dinilai kalau data cloud berubah setelah pengingat didaftarkan. Aturan jadwal (`lesMurid`) menyalin `getStudentsForDay`; ubah keduanya bersama (dijaga tes).
+- Kunci: secret `FIREBASE_KUNCI` dari `tools/kunci-pengingat.sh` (Cloud Shell, izin hanya `datastore.entities.get`). Halaman `/cek` di worker menunjukkan keadaan pemasangan.
+- `worker/onesignal-bridge-worker.js` di repo ini kembali jadi sumber utama (disamakan dulu dengan versi 7 Des di llk-app).
+- **Urutan tayang**: pemilik memasang kunci, D1, kode, dan Cron di Cloudflare; `/cek` semua ✅; baru gabung branch ini ke `main`.
+- Tidak perlu di Capacitor (Android memakai pengingat lokal).
+- Tes: `tests/pengingat-cek-absen.test.mjs` (juga lulus dengan emulator Firestore), `tests/v1-cek-absen.sim.cjs`.
+
 ## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
 - Asal: ada guru yang bingung saat muridnya membayar. Tombol hijau di kartu "Perlu Bayar" kini **Sudah Bayar** (`llkPayBill`): bertanya dulu (jumlah pertemuan + nominal), lalu mencatat lunas sebesar tagihan lewat jalur `saveCustomPay` yang sudah ada. Tidak ada bentuk data baru.
 - **Pembayaran Custom** pindah ke pojok kanan atas kartu, sejajar nama, di semua kartu siswa aktif. "Tagih + Invoice" tetap.

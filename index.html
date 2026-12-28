@@ -3016,6 +3016,31 @@ function llkDesiredReminders(now){
   }
   return out;
 }
+// Daftarkan pengingat les ke server (28 Des 2026): beberapa menit sebelum bunyi, server membaca
+// absen & jadwal terbaru, lalu membatalkan yang sudah Izin/Off/Alpa/Libur/dipindah, walaupun
+// diisi dari HP lain. Gagal mendaftar = pengingat tetap bunyi seperti biasa; dicoba lagi saat
+// sinkron berikutnya. Aplikasi Android memakai pengingat lokal (ID-nya bukan ID server) → dilewati.
+async function llkDaftarCekAbsen(want){
+  try{
+    const map=getPushIdMap(), items=[];
+    want.forEach(function(x){
+      const v=map[x.key];
+      if(x.kind!=='jadwal'||!v||typeof v!=='object'||v.cek||!/^[0-9a-fA-F-]{8,64}$/.test(v.id)) return;
+      items.push({id:v.id, key:x.key, time:x.time, at:x.at.toISOString()});
+    });
+    if(!items.length) return;
+    const idToken=await getWorkerAuthToken(); if(!idToken) return;
+    for(let i=0;i<items.length;i+=100){
+      const res=await fetch(NOTIF_BRIDGE_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'daftar',items:items.slice(i,i+100),idToken:idToken})});
+      const j=await res.json().catch(()=>({}));
+      if(!res.ok||!j.ok) return;
+      const ok=new Set(j.ids||[]), now=getPushIdMap();
+      Object.keys(now).forEach(function(k){ const v=now[k]; if(v&&typeof v==='object'&&ok.has(v.id)) v.cek=1; });
+      localStorage.setItem(PUSH_ID_STORE_KEY, JSON.stringify(now));
+    }
+  }catch(e){ console.warn('Daftar cek absen gagal (pengingat tetap bunyi):', e); }
+}
 async function llkSyncReminders(opts){
   opts=opts||{};
   const report=opts.report||{};
@@ -3050,6 +3075,7 @@ async function llkSyncReminders(opts){
     const ok=await scheduleReminderPush(x.title,x.message,x.at.toISOString(),x.key,llkPushDesign(x.kind),sig);
     if(ok) report.scheduled.push(x); else report.failed.push(x);
   }
+  await llkDaftarCekAbsen(want);
   localStorage.setItem('llk_push_scheduled_date', today);
   try{ localStorage.setItem('llk_push_sync_info', JSON.stringify({at:Date.now(), total:report.kept.length+report.scheduled.length})); }catch(e){}
   return report;
