@@ -4,6 +4,14 @@ _Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 💳 V1: pindah Midtrans ke mode asli (28 Des 2026, branch `fitur/midtrans-production`)
+- Permintaan pemilik: pembayaran leslesanku.com pindah dari sandbox ke production. Hanya V1; LLK Lembaga (V2) tetap sandbox.
+- Halaman bayar kini **mengikuti mode server**: `llkEnsureSnap(redirectUrl)` membaca alamat pembayaran dari server lalu memuat snap.js yang cocok (`window.LLK_MIDTRANS`). Aman digabung sebelum server pindah.
+- Client Key production **belum diisi** (`LLK_MIDTRANS.production.clientKey`); selama kosong, mode asli membuka halaman bayar Midtrans langsung.
+- Server: pemilik menjalankan `bash tools/midtrans-production.sh` di Cloud Shell. Hanya 3 fungsi Midtrans yang dipasang; kunci sandbox lama dipindah ke `MIDTRANS_V2_SERVER_KEY`. Batal: `--batal`.
+- **Belum**: Notification URL production, menjalankan skrip server, uji bayar sungguhan. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
+- Tes: `tests/midtrans-mode.test.cjs`.
+
 ## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
 - **Rekap absensi**: notifikasi "Rekap absensi hari ini sudah siap" hanya kalau minimal 1 siswa Hadir di tanggal itu (`llkAdaHadir`). Libur / semua Izin, Off, Alpa → tidak dijadwalkan, dan yang telanjur dijadwalkan dibatalkan saat sinkron. Gambar `notif-laporan.png` dirapikan (huruf "p" dulu tertutup buku).
 - **Akan datang**: Libur & Izin yang tanggalnya belum lewat pindah ke bagian "Akan datang" (kartu abu-abu) di atas Riwayat Pertemuan; Izin yang belum lewat tidak dihitung.
