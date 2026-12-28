@@ -248,10 +248,33 @@ test('webhook: signature salah ditolak', async () => {
   store.set('orders/O2', { uid: 'u1', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
   const req = webhookReq('O2', 75000);
   req.body.signature_key = 'palsu';
+  global.fetch = async () => ({ ok: true, json: async () => ({ status_code: '404' }) });
   const res = fakeRes();
   await fns.midtransWebhook(req, res);
   assert.strictEqual(res.code, 403);
   assert.strictEqual(store.get('subscriptions/u1'), undefined);
+});
+
+// Kunci tanda tangan Midtrans bisa berbeda dari Server Key (sejak 28 Okt 2026)
+test('webhook: signature kunci lain → status ditanyakan ke Midtrans, isi notifikasi tidak dipercaya', async () => {
+  const kirim = async (id, st) => {
+    store.set('orders/' + id, { uid: 'u2s', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
+    const req = webhookReq(id, 75000);
+    req.body.signature_key = 'kunci-lain';
+    let asked = null;
+    global.fetch = async (url, opts) => { asked = { url, auth: opts.headers.Authorization }; return { ok: true, json: async () => ({ order_id: id, ...st }) }; };
+    const res = fakeRes();
+    await fns.midtransWebhook(req, res);
+    return { res, asked };
+  };
+  const belum = await kirim('S1', { transaction_status: 'pending', gross_amount: '75000.00' });
+  assert.equal(store.get('orders/S1').status, 'pending'); // notifikasi mengaku lunas, Midtrans bilang belum
+  assert.match(belum.asked.url, /\/v2\/S1\/status$/);
+  assert.equal(belum.asked.auth, 'Basic ' + Buffer.from('SB-TEST-KEY:').toString('base64'));
+  await kirim('S2', { transaction_status: 'settlement', gross_amount: '1000.00' });
+  assert.equal(store.get('orders/S2').status, 'pending');
+  await kirim('S3', { transaction_status: 'settlement', gross_amount: '75000.00' });
+  assert.equal(store.get('orders/S3').status, 'paid');
 });
 
 test('webhook: notifikasi ganda tidak memperpanjang dua kali', async () => {
@@ -457,6 +480,7 @@ test('V2 webhook: kunci V2 terpisah dari V1 (V1 production, V2 sandbox)', async 
   store.set('orders/V1X', { uid: 'u1', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
   const req = webhookReq('V1X', 75000);
   req.body.signature_key = crypto.createHash('sha512').update('V1X' + '200' + '75000.00' + 'KUNCI-LAIN').digest('hex');
+  global.fetch = async () => ({ ok: true, json: async () => ({ status_code: '404' }) });
   const res = fakeRes();
   await fns.midtransWebhook(req, res);
   assert.strictEqual(res.code, 403);
