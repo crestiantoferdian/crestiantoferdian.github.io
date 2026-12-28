@@ -41,8 +41,10 @@ window.llkIsPlayApp=function(){ try{ return sessionStorage.getItem('llk_play_app
 // isi V1 disembunyikan & V1 tidak memproses login (lihat onAuthStateChanged).
 if(window.llkPicking) document.write('<script src="llk-awal.js"><\/script>');
 </script>
+<script src="llk-iklan.js"></script>
 <script>
-// Meta Pixel (iklan Facebook/Instagram) — HANYA di halaman pilih peran (pengunjung baru di browser).
+// Meta Pixel (iklan Facebook/Instagram) — skrip Meta HANYA di halaman pertama (pengunjung baru di browser).
+// Akun baru & pembayaran dihitung terpisah tanpa skrip Meta, lihat llk-iklan.js.
 // Tidak dimuat di dalam aplikasi (V1 login/dasbor, aplikasi terpasang, Play Store), jadi data murid/guru tidak terkirim.
 // Pindah halaman setelah jeda singkat (0,25 dtk) supaya kiriman Pixel tidak terpotong; tanpa Pixel (diblokir/tidak aktif) langsung pindah.
 window.llkPxGo=function(peran,go){ var w=false; try{ w=!!(window.llkPicking&&window.fbq); if(w) fbq('trackCustom','PilihPeran',{peran:peran}); }catch(e){} if(w) setTimeout(go,250); else go(); };
@@ -11420,6 +11422,14 @@ const LLK_TIERS=[
 const LLK_UPGRADE_DISCOUNT={monthly:{monthly:0.5,yearly:0.1}, yearly:{monthly:0,yearly:0.5}};
 let _currentPeriod='monthly'; // periode langganan berbayar yang sedang aktif
 function llkUpgradeDiscount(targetPeriod){ return (LLK_UPGRADE_DISCOUNT[_currentPeriod]||LLK_UPGRADE_DISCOUNT.monthly)[targetPeriod]||0; }
+// Perkiraan harga yang dibayar (sama dengan priceFor di functions/plans.js); hanya untuk mengukur iklan
+function llkPlanPayPrice(plan){
+  const i=LLK_TIERS.findIndex(function(t){ return (t.monthly&&t.monthly.plan===plan)||(t.yearly&&t.yearly.plan===plan); });
+  if(i<0) return 0;
+  const per=/yearly$/.test(plan)?'yearly':'monthly', harga=LLK_TIERS[i][per].price;
+  const naik=_subPaidActive&&i>LLK_TIERS.findIndex(function(t){ return t.id===_currentTier; });
+  return naik?Math.round(harga*(1-llkUpgradeDiscount(per))):harga;
+}
 let _currentTier=null;      // 'basic'|'up'|'unlimited'|null (null = belum diketahui → tidak dibatasi)
 let _subTrialDenied=false;  // server menolak trial karena email ini sudah pernah trial
 let _subWasPaid=false;      // pernah berlangganan berbayar & masanya sudah habis (teks paywall: "Langganan berakhir", bukan "Trial selesai")
@@ -11559,6 +11569,7 @@ function applySubscriptionDoc(doc){
     _subPlayAutoRenew=(d.source==='play'&&typeof d.playAutoRenew==='boolean')?d.playAutoRenew:null;
     const tb=document.getElementById('trialBanner');
     if(subActive){
+      if(window.llkIklanLunas) llkIklanLunas(d.lastOrderId);
       _currentTier=tierInfo(d.tier)?d.tier:'unlimited'; // PRO lama tanpa tier = Unlimited
       _currentPeriod=/yearly$/.test(String(d.plan||''))?'yearly':'monthly';
       scheduleSubEndReminders(subEndsMs); // push H-3 & H-1 sebelum langganan berbayar habis (ada dedupe)
@@ -12349,6 +12360,7 @@ async function mulaiLangganan(plan){
   try{
     const fn=firebase.functions().httpsCallable('createMidtransTransaction');
     const result=await fn({ plan:plan });
+    if(window.llkIklanPesan&&result.data&&llkSnapMode(result.data.redirectUrl)==='production') llkIklanPesan(result.data.orderId,llkPlanPayPrice(plan));
     if(!(await llkEnsureSnap(result.data&&result.data.redirectUrl))){
       // Jendela Midtrans tidak bisa dimuat → buka halaman pembayaran Midtrans langsung.
       // Setelah bayar, kembali ke aplikasi: langganan dicek otomatis saat paywall tampil
@@ -13045,6 +13057,7 @@ function llkReportSignupSource(user){
   try{
     const created=Date.parse(user&&user.metadata&&user.metadata.creationTime);
     if(!created||Date.now()-created>30*60*1000) return;
+    if(window.llkIklanDaftar) llkIklanDaftar(user.uid);
     const k='llk_src_sent_'+user.uid;
     if(localStorage.getItem(k)) return;
     const src=(window.llkIsPlayApp&&window.llkIsPlayApp())?'play':'web';
