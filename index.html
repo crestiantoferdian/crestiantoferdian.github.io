@@ -1003,6 +1003,8 @@ button:disabled{opacity:.55;cursor:default}
 .llk-btn.danger{background:var(--alpa-bg);color:var(--alpa-text)}
 .llk-btn.info{background:var(--blue-bg);color:var(--blue)}
 .llk-btn.sm{height:38px;padding:0 12px;font-size:0.82rem;border-radius:var(--r-sm)}
+.llk-btn.llk-custom-top{flex:none;height:34px;padding:0 10px;font-size:0.74rem;white-space:nowrap}
+@media (max-width:480px){.llk-btn.llk-custom-top{white-space:normal;width:90px;height:38px;padding:0 6px;line-height:1.2}}
 
 /* Tutorial form */
 .llk-tut-highlight{position:relative;z-index:10001;border-radius:var(--r-md)!important;box-shadow:0 0 0 3px var(--red),0 0 0 8px var(--accent-soft)}
@@ -5208,6 +5210,21 @@ function llkCpPaidNoDate(){
   const cp=window._cp; if(!cp) return; const name=cp.name;
   showGenericConfirm('Tandai sudah bayar?','Tagihan <b>'+escapeHtml(name)+'</b> dicatat LUNAS.','Ya, sudah bayar',function(){ closeCustomPay(); llkMarkPaidNow(name); });
 }
+// Tombol "Sudah Bayar" di kartu: catat LUNAS persis sebesar tagihan sekarang.
+// Memakai jalur yang sama dengan Pembayaran Custom saat tagihannya sudah terpilih.
+function llkPayBill(name){
+  if(typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  const s=students.find(x=>x.name===name);
+  if(!s){ toast('❌ Data murid tidak ditemukan'); return; }
+  if(!llkDueShown(s).isDue){ render(); return; }
+  const cand=llkCustomPayCandidates(s), bill=buildInvoiceDraft(s).items.length, rate=s.rate||40000;
+  const cocok=bill>0&&bill<=cand.items.length;
+  showGenericConfirm('Sudah bayar?','<b>'+escapeHtml(name)+'</b> sudah membayar'+(bill?' <b>'+bill+'x pertemuan</b> sebesar <b>'+escapeHtml(formatRupiah(bill*rate))+'</b>':'')+'?<br><br>Kalau jumlahnya berbeda, pakai Pembayaran Custom.','Ya, sudah bayar',function(){
+    if(!cocok){ llkMarkPaidNow(name); return; }
+    window._cp={name, cand, n:bill, bill, rate};
+    saveCustomPay();
+  });
+}
 function saveCustomPay(){
   const cp=window._cp; if(!cp||!cp.n) return;
   const s=students.find(x=>x.name===cp.name);
@@ -6077,27 +6094,28 @@ function siswaCardHtml(s,total,cycle,isDue){
     html+='<div style="display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openStudentReport(\''+safeName+'\')">';
     html+='<div class="track-avatar'+(isVokal?' vocal':'')+'">'+llkSubjectIcon(s.instrument)+'</div>';
     html+='<div style="flex:1;min-width:0">';
-    html+='<div style="font-weight:700;font-size:0.98rem;letter-spacing:-0.01em">'+escapeHtml(s.name)+'</div>';
+    html+='<div style="display:flex;align-items:flex-start;gap:8px"><div style="font-weight:700;font-size:0.98rem;letter-spacing:-0.01em;flex:1;min-width:0;overflow-wrap:anywhere">'+escapeHtml(s.name)+'</div>';
+    // Pembayaran Custom di pojok kanan atas, sejajar nama (permintaan pemilik, 28 Des 2026)
+    html+='<button onclick="event.stopPropagation();openCustomPay(\''+safeName+'\')" class="llk-btn secondary sm llk-custom-top">Pembayaran Custom</button></div>';
+    html+='<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0">';
     html+='<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;line-height:1.4">'+s.day+' '+s.time+(s.time2?'–'+s.time2:'')+(s.day2?' & '+s.day2+' '+s.time2a+(s.time2b?'–'+s.time2b:''):'')+(s.day3?' & '+s.day3+' '+s.time3a+(s.time3b?'–'+s.time3b:''):'')+(s.day4?' & '+s.day4+' '+s.time4a+(s.time4b?'–'+s.time4b:''):'')+(s.instrument?' · '+escapeHtml(s.instrument):'')+(s.startDate&&s.startDate>todayStr()?' · <b>mulai '+escapeHtml(fmtInvDate(s.startDate))+'</b>':'')+'</div>';
     {
       html+='<div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--r-pill);font-size:0.74rem;font-weight:700;background:'+pillBg+';color:'+pillColor+'">'+llkI(isDue?'card':'check','sm')+pillText+'</span></div>';
     }
+    html+='</div><span class="menu-arrow">'+llkI('chevron-right')+'</span></div>';
     html+='</div>';
-    html+='<span class="menu-arrow">'+llkI('chevron-right')+'</span>';
     html+='</div>';
     if(isDue){
       html+='<div style="display:flex;gap:8px;margin-top:12px">';
       html+='<button onclick="sendPaymentWA(\''+safeName+'\')" class="llk-btn secondary sm" style="flex:1;padding:0 8px">'+llkI('receipt')+' Tagih + Invoice</button>';
-      html+='<button onclick="openCustomPay(\''+safeName+'\')" class="llk-btn success sm" style="flex:1.2;padding:0 8px;white-space:nowrap">Pembayaran Custom</button>';
+      html+='<button onclick="llkPayBill(\''+safeName+'\')" class="llk-btn success sm" style="flex:1.2;padding:0 8px;white-space:nowrap">'+llkI('check')+' Sudah Bayar</button>';
       html+='</div>';
     } else {
       // Tombol di kartu hanya selama kuitansi pembayaran terakhir BELUM dikirim
       // (dikirim/dibagikan/diunduh/dicetak → receiptSentAt terisi → tombol hilang).
       // Kirim ulang kuitansi lama tetap tersedia di profil murid.
       const rc=llkLastReceipt(s);
-      html+='<div style="display:flex;gap:8px;margin-top:12px"><button onclick="openCustomPay(\''+safeName+'\')" class="llk-btn outline-success sm" style="flex:1.2;padding:0 8px;white-space:nowrap">Pembayaran Custom</button>';
-      if(rc&&!rc.receiptSentAt) html+='<button onclick="openInvoice(\''+safeName+'\',\''+jsAttr(rc.no)+'\')" class="llk-btn soft sm" style="flex:1;padding:0 8px">'+llkI('receipt','sm')+' Kirim Kuitansi</button>';
-      html+='</div>';
+      if(rc&&!rc.receiptSentAt) html+='<div style="display:flex;margin-top:12px"><button onclick="openInvoice(\''+safeName+'\',\''+jsAttr(rc.no)+'\')" class="llk-btn soft sm" style="flex:1;padding:0 8px">'+llkI('receipt','sm')+' Kirim Kuitansi</button></div>';
     }
     html+='</div>';
     return html;

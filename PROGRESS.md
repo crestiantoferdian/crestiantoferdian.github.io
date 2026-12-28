@@ -1,8 +1,14 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 23 Des 2026 (menu Siswa baru)_
+_Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
+- Asal: ada guru yang bingung saat muridnya membayar. Tombol hijau di kartu "Perlu Bayar" kini **Sudah Bayar** (`llkPayBill`): bertanya dulu (jumlah pertemuan + nominal), lalu mencatat lunas sebesar tagihan lewat jalur `saveCustomPay` yang sudah ada. Tidak ada bentuk data baru.
+- **Pembayaran Custom** pindah ke pojok kanan atas kartu, sejajar nama, di semua kartu siswa aktif. "Tagih + Invoice" tetap.
+- **Belum di Capacitor**: pemilik minta web dulu, tunggu kabar.
+- Tes: `tests/v1-sudah-bayar.sim.cjs`; `tests/v1-menu-siswa.sim.cjs` disesuaikan.
 
 ## 💳 V1: pindah Midtrans ke mode asli (28 Des 2026, branch `fitur/midtrans-production`)
 - Permintaan pemilik: pembayaran leslesanku.com pindah dari sandbox ke production. Hanya V1; LLK Lembaga (V2) tetap sandbox.
