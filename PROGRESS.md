@@ -17,7 +17,7 @@ Permintaan pemilik: betulkan kekurangan sebelum iklan 1 Jan 2027. Ditayangkan sa
 - Pintu masuk di halaman pertama, layar login, dan menu Lainnya hanya tampil di browser yang pernah memakai Lembaga (`llkPernahLembaga`). Di `/v2/`, pendaftaran lembaga baru ditutup (`LEMBAGA_RILIS=false` di `v2/app.js`, layar `renderBelumRilis`); anggota lama & link undangan tetap jalan. Untuk merilis: `LEMBAGA_RILIS=true` dan kembalikan pintu masuknya.
 - Dicek 28 Des (hanya baca): 5 lembaga terdaftar, masing-masing 1 anggota, semua masa aktifnya sudah lewat (terakhir 23 Nov).
 - **Uang kembali**: keputusan akhir pemilik (28 Des): "kita ikut undang-undang saja". Tulisan "tidak bisa dikembalikan" dihapus; di dekat harga kini ajakan mencoba gratis & memilih paket dengan tepat, kendala pembayaran ke Bantuan (`planHintHtml` di V1, `.aw-tip` di halaman pertama; tidak di aplikasi Play). Kompensasi 1 bulan masih "mungkin": jangan ditulis sebagai janji.
-- **Beli 2x** (PR #222): paket sama → masa bertambah. Beda paket → paket tertinggi dipakai, uang paket satunya menjadi tambahan hari senilai harganya. Naik paket dengan harga diskon: sisa lama tidak dibawa.
+- **Beli 2x** (PR #222): paket sama → masa bertambah. Beda paket → paket tertinggi dipakai, uang paket satunya menjadi tambahan hari senilai harganya. Naik paket dengan harga diskon: sisa lama tidak dibawa. **Terpasang di server 28 Des 2026** (`midtransWebhook`, `checkMidtransPayment`, commit `d361557`, atas izin pemilik); belum diuji dengan dua pembayaran sungguhan.
 - Tes: `tests/iklan-awal.sim.cjs`, `npm run test:belumrilis`.
 
 ## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
