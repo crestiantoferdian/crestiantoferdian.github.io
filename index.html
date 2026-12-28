@@ -150,9 +150,16 @@ if(window.llkPicking){
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<!-- GANTI ke https://app.midtrans.com/snap/snap.js dan Client Key production saat sudah rilis asli -->
-<!-- Aplikasi Play Store: snap.js Midtrans tidak dimuat sama sekali (pembayaran di app Play wajib lewat Google Play) -->
-<script>if(!(window.llkIsPlayApp&&window.llkIsPlayApp())) document.write('<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-otkKdl7AbO8l4lPB"><\/script>');</script>
+<!-- Midtrans (website saja; di aplikasi Play Store pembayaran lewat Google Play).
+     snap.js TIDAK dimuat di awal: mode (asli / uji coba) mengikuti alamat pembayaran yang diberikan
+     server, lihat llkEnsureSnap(). Jadi halaman ini tidak pernah beda mode dengan server.
+     Client Key boleh terlihat publik. Production masih kosong = buka halaman bayar Midtrans langsung. -->
+<script>
+window.LLK_MIDTRANS={
+  production:{ src:'https://app.midtrans.com/snap/snap.js', clientKey:'' },
+  sandbox:{ src:'https://app.sandbox.midtrans.com/snap/snap.js', clientKey:'Mid-client-otkKdl7AbO8l4lPB' }
+};
+</script>
 
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -12018,19 +12025,32 @@ function waitForSnapThenHideLoading(){
   setTimeout(function(){ observer.disconnect(); hideGlobalLoading(); },6000);
 }
 
-// snap.js bisa gagal termuat di sebagian HP (koneksi putus saat membuka aplikasi,
-// pemblokir iklan / Private DNS). Coba muat ulang sekali sebelum menyerah.
-function llkEnsureSnap(){
-  if(window.snap&&window.snap.pay) return Promise.resolve(true);
+// Mode pembayaran ditentukan SERVER: dibaca dari alamat pembayaran yang dikembalikannya.
+function llkSnapMode(redirectUrl){
+  const u=String(redirectUrl||'');
+  if(u.indexOf('https://app.midtrans.com/')===0) return 'production';
+  if(u.indexOf('https://app.sandbox.midtrans.com/')===0) return 'sandbox';
+  return null;
+}
+let _llkSnapLoaded=null; // mode snap.js yang sedang terpasang
+// snap.js dimuat saat dibutuhkan, sesuai mode dari server. false = tidak bisa dimuat (koneksi putus,
+// pemblokir iklan, Client Key belum diisi) → pemanggil membuka halaman pembayaran Midtrans langsung.
+function llkEnsureSnap(redirectUrl){
+  const mode=llkSnapMode(redirectUrl);
+  const cfg=mode&&window.LLK_MIDTRANS&&window.LLK_MIDTRANS[mode];
+  if(!cfg||!cfg.clientKey) return Promise.resolve(false);
+  const siap=function(){ return _llkSnapLoaded===mode&&!!(window.snap&&window.snap.pay); };
+  if(siap()) return Promise.resolve(true);
   return new Promise(function(resolve){
-    const old=document.querySelector('script[src*="midtrans.com/snap/snap.js"]');
+    document.querySelectorAll('script[src*="midtrans.com/snap/snap.js"]').forEach(function(x){ x.remove(); });
+    window.snap=undefined; _llkSnapLoaded=null;
     const sc=document.createElement('script');
-    sc.src=(old&&old.src)||'https://app.sandbox.midtrans.com/snap/snap.js';
-    sc.setAttribute('data-client-key',(old&&old.getAttribute('data-client-key'))||'');
-    sc.onload=function(){ resolve(!!(window.snap&&window.snap.pay)); };
+    sc.src=cfg.src;
+    sc.setAttribute('data-client-key',cfg.clientKey);
+    sc.onload=function(){ _llkSnapLoaded=mode; resolve(siap()); };
     sc.onerror=function(){ resolve(false); };
     document.head.appendChild(sc);
-    setTimeout(function(){ resolve(!!(window.snap&&window.snap.pay)); },8000);
+    setTimeout(function(){ resolve(siap()); },8000);
   });
 }
 let _llkPayBusy=false;
@@ -12345,7 +12365,7 @@ async function mulaiLangganan(plan){
   try{
     const fn=firebase.functions().httpsCallable('createMidtransTransaction');
     const result=await fn({ plan:plan });
-    if(!(await llkEnsureSnap())){
+    if(!(await llkEnsureSnap(result.data&&result.data.redirectUrl))){
       // Jendela Midtrans tidak bisa dimuat → buka halaman pembayaran Midtrans langsung.
       // Setelah bayar, kembali ke aplikasi: langganan dicek otomatis saat paywall tampil
       // (atau tekan "Cek status pembayaran").
