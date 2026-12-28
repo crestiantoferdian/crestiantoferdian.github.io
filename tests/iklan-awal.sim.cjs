@@ -24,7 +24,8 @@ const PORT=process.env.PORT||8765, ORI='http://localhost:'+PORT;
  ok('jumlah paket sama',h.tampil.length===h.tier.length,h);
  h.tier.forEach((t,i)=>{ const s=h.tampil[i]||''; ok('harga '+t.n,s.includes(t.n)&&s.includes(t.b+' /bulan')&&(t.t?s.includes(t.t+' /tahun'):!s.includes('/tahun'))&&(t.max?s.includes('Sampai '+t.max+' murid'):s.includes('tanpa batas')),[s,t]); });
  ok('LLK Lembaga tidak tampil',!/lembaga|guru mitra/i.test(await p.innerText('#llkPick')));
- ok('uang tidak kembali tertulis di dekat harga',/tidak bisa dikembalikan/.test(await p.innerText('#llkPick .aw-warn')));
+ ok('ajakan memilih paket di dekat harga',/^Coba gratis 31 hari dulu dan pilih paket dengan tepat\. Kalau ada kendala pembayaran, hubungi Bantuan\.$/.test(await p.innerText('#llkPick .aw-tip')));
+ ok('tidak menulis uang tidak bisa kembali',!/dikembalikan|uang kembali/i.test(await p.evaluate(()=>document.getElementById('llkPick').textContent)));
  await p.context().close();
  p=await buka(360,'/'); await p.click('.aw-link'); await p.waitForTimeout(1800); ok('Masuk → halaman login V1',!(await p.$('#llkPick'))); await p.context().close();
  // LLK Lembaga: pintu masuk hanya di browser yang pernah memakainya
@@ -32,10 +33,16 @@ const PORT=process.env.PORT||8765, ORI='http://localhost:'+PORT;
   p=await buka(360,'/',init); if(n!=='aplikasi Android') ok(n+': tombol lembaga di halaman pertama '+(ada?'ada':'tidak ada'),!!(await p.$('#lpLembagaku'))===ada);
   await p.goto(ORI+'/?v1=1'); await p.waitForTimeout(700);
   ok(n+': di layar login & menu Lainnya '+(ada?'ada':'tidak ada'),await p.evaluate(()=>{ hideLoginGate(); renderLainnya(); return [getComputedStyle(document.getElementById('loginGateV2')).display!=='none',document.getElementById('mainContent').innerText.includes('LLK Lembaga')]; }).then(r=>r.every(x=>x===ada)));
-  // Aturan uang tidak kembali ada di semua tempat memilih paket (web), tidak di aplikasi Play
-  ok(n+': uang tidak kembali di atas pilihan paket',await p.evaluate(()=>{ const cek=()=>{ const o=document.getElementById('upgradeOfferOverlay'), w=o.querySelector('.llk-no-refund'), b=o.querySelector('.llk-plan-btn'); return w?(w.compareDocumentPosition(b)&4?'ada':'salah letak'):'tidak'; };
+  // Ajakan memilih paket dengan tepat ada di semua tempat memilih paket (web), tidak di aplikasi Play
+  ok(n+': ajakan di atas pilihan paket',await p.evaluate(()=>{ const cek=()=>{ const o=document.getElementById('upgradeOfferOverlay'), w=o.querySelector('.llk-plan-hint'), b=o.querySelector('.llk-plan-btn'); return w?(w.compareDocumentPosition(b)&4?'ada':'salah letak'):'tidak'; };
    llkOpenPricing(); const a=cek(); showUpgradeOffer(false); const c=cek(); closeUpgradeOffer(); return a===c?a:a+'/'+c; }).then(r=>r===(n==='aplikasi Android'?'tidak':'ada')));
   ok(n+': tanpa error',p.errs.length===0,p.errs); await p.context().close(); }
+ // Ajakan mencoba gratis hanya bila masih masuk akal
+ p=await buka(360,'/?v1=1');
+ const h2=await p.evaluate(()=>{ const f=()=>{ const d=document.createElement('div'); d.innerHTML=planHintHtml(); return d.textContent; }, H=864e5, r=[f()];
+  currentUser={uid:'u',email:'g@contoh.com'}; _subPaidActive=false; _subDates={trialEndsMs:Date.now()+9*H,subEndsMs:0,plan:''}; r.push(f()); _subDates.trialEndsMs=Date.now()-H; r.push(f()); _subPaidActive=true; _subDates.trialEndsMs=Date.now()+H; r.push(f()); return r; });
+ ok('belum login: coba gratis 31 hari',/^Coba gratis 31 hari dulu/.test(h2[0]),h2); ok('masa coba berjalan: coba dulu',/masih berjalan/.test(h2[1]),h2);
+ ok('masa coba habis / sudah berlangganan: tanpa ajakan gratis',[h2[2],h2[3]].every(x=>/^Pilih paket dengan tepat/.test(x)&&!/gratis/.test(x)),h2); await p.context().close();
  // Guru lama & aplikasi Android tidak melihat halaman ini
  p=await buka(360,'/',()=>localStorage.setItem('llk_v1_login','1')); ok('guru lama tidak terganggu',!(await p.$('#llkPick'))); await p.context().close();
  p=await buka(360,'/',()=>sessionStorage.setItem('llk_play_app','1')); ok('aplikasi Android tidak terganggu',!(await p.$('#llkPick'))); await p.context().close();

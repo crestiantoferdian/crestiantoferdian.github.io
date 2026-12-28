@@ -11827,11 +11827,15 @@ function formatRpPlan(n){ return 'Rp'+Number(n).toLocaleString('id-ID'); }
 /* Kartu pilihan paket. opts.minTier: tampilkan hanya paket DI ATAS tier ini
    (dipakai saat batas murid tercapai). Paket yang cukup untuk jumlah murid
    aktif saat ini diberi tanda "Cocok untukmu". */
-// Aturan pemilik (28 Des 2026): tampil di atas pilihan paket, sebelum guru membayar. Hanya web;
-// pengembalian dana pembelian di aplikasi Play mengikuti Google Play.
-function noRefundHtml(){
+// Ajakan memilih paket dengan tepat, di atas pilihan paket (tulisan disetujui pemilik 28 Des 2026). Hanya web.
+// Ajakan mencoba gratis hanya untuk yang belum login atau masa cobanya masih berjalan.
+function planHintHtml(){
   if(llkPlayIsApp()) return '';
-  return '<div class="llk-callout llk-no-refund" style="max-width:360px;margin:0 auto 18px;text-align:left;font-size:0.86rem">'+llkI('alert')+'<div><b>Pembayaran yang sudah masuk tidak bisa dikembalikan.</b> Pastikan paket yang kamu pilih sudah tepat sebelum membayar.</div></div>';
+  const trial=!_subPaidActive&&_subDates.trialEndsMs>llkNow();
+  const isi=!currentUser?'Coba gratis 31 hari dulu dan pilih paket dengan tepat.'
+    :trial?'Masa coba gratismu masih berjalan. Coba dulu dan pilih paket dengan tepat.'
+    :'Pilih paket dengan tepat sebelum membayar.';
+  return '<div class="llk-callout llk-plan-hint" style="max-width:360px;margin:0 auto 18px;text-align:left;font-size:0.86rem">'+llkI('bulb')+'<div>'+isi+' Kalau ada kendala pembayaran, hubungi <a href="'+escapeHtml(llkBantuanMailto())+'" style="color:var(--red);font-weight:600">Bantuan</a>.</div></div>';
 }
 function planCardsHtml(opts){
   opts=opts||{};
@@ -11848,7 +11852,7 @@ function planCardsHtml(opts){
     return '<s style="opacity:0.55;font-weight:600">'+formatRpPlan(p)+'</s> '+formatRpPlan(Math.round(p*(1-llkUpgradeDiscount(per))));
   };
   const promo=!pct('monthly')?'Diskon '+pct('yearly')+'% naik ke paket tahunan':pct('monthly')===pct('yearly')?'Diskon '+pct('monthly')+'% khusus naik paket':'Diskon naik paket: bulanan '+pct('monthly')+'% · tahunan '+pct('yearly')+'%';
-  return noRefundHtml()+(opts.upgrade?'<div style="max-width:360px;margin:0 auto 16px;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(135deg,#a8372a,#d4566a);color:#fff;font-weight:800;font-size:0.92rem;box-shadow:var(--shadow-md)">'+llkI('sparkle','sm')+' '+promo+'</div>':'')
+  return planHintHtml()+(opts.upgrade?'<div style="max-width:360px;margin:0 auto 16px;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(135deg,#a8372a,#d4566a);color:#fff;font-weight:800;font-size:0.92rem;box-shadow:var(--shadow-md)">'+llkI('sparkle','sm')+' '+promo+'</div>':'')
     +'<div class="llk-plan-row">'+tiers.map(function(t){
     const isFit=fit&&fit.id===t.id;
     const limitText=t.limit===Infinity?'Murid aktif <b>tanpa batas</b>':'Maks. <b>'+t.limit+' murid aktif</b>';
@@ -11902,7 +11906,7 @@ function showUpgradeOffer(fromLimit){
     : '<div class="llk-dialog-ic">'+llkI('arrow-up')+'</div><div style="font-family:var(--font-display);font-size:1.45rem;font-weight:600;color:var(--text);margin-bottom:22px">'+(llkPlayManagedSub()&&LLK_PLAY_DEFERRED?'Ganti Paket':'Naik Paket')+'</div>';
   const upgrade=!isTransfer&&_subPaidActive&&!(_subBadgeInfo&&_subBadgeInfo.isTester)&&!llkPlayIsApp();
   el.innerHTML=head+planCardsHtml({minTier:(isTransfer||(llkPlayManagedSub()&&LLK_PLAY_DEFERRED))?null:_currentTier, upgrade:upgrade})
-    +'<div style="font-size:0.8rem;color:var(--muted);max-width:340px;margin:4px auto 18px;line-height:1.55">'+(llkPlayIsApp()?'Harga dan penagihan mengikuti Google Play.':'Paket baru berlaku mulai hari ini. Sisa masa aktif paket lama tidak dibawa ke paket baru.')+'</div>'
+    +'<div style="font-size:0.8rem;color:var(--muted);max-width:340px;margin:4px auto 18px;line-height:1.55">'+(llkPlayIsApp()?'Harga dan penagihan mengikuti Google Play.':'Paket baru berlaku mulai hari ini. Dengan harga diskon naik paket, sisa masa aktif paket lama tidak dibawa.')+'</div>'
     +((window.llkIsPlayApp&&window.llkIsPlayApp())?llkPlayRestoreHtml():'<button onclick="cekStatusPembayaran(false)" class="llk-btn secondary sm" style="margin:0 auto 6px;display:flex">'+llkI('refresh','sm')+' Sudah bayar? Cek status pembayaran</button>')
     +(llkPlayManagedSub()?'<a href="'+escapeHtml(llkPlayManageUrl())+'" target="_blank" rel="noopener" style="display:block;color:var(--text2);font-size:0.84rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px">Batalkan atau kelola langganan di Play Store</a>':'')
     +'<button onclick="closeUpgradeOffer()" style="background:none;border:none;color:var(--text2);font-size:0.9rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:12px">Nanti saja</button>';

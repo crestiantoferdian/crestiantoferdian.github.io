@@ -40,7 +40,8 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
 #llkPick .aw-plan small{color:#6f6459;font-size:.88rem}
 #llkPick .aw-plan div:last-child{text-align:right;white-space:nowrap}
 #llkPick .aw-price{font-weight:800;font-size:1.08rem;font-variant-numeric:tabular-nums}
-#llkPick .aw-warn{margin-top:14px;padding:12px 14px;border:1px solid #e0c48f;border-radius:14px;background:#fbf0d9;color:#5f4410;font-size:.92rem}
+#llkPick .aw-tip{margin-top:14px;padding:12px 14px;border:1px solid #e4d9c9;border-radius:14px;background:#fffcf7;color:#51473f;font-size:.92rem}
+#llkPick .aw-tip a{color:#a8372a;font-weight:700}
 #llkPick details{border-top:1px solid #e4d9c9;padding:4px 0}
 #llkPick details:last-of-type{border-bottom:1px solid #e4d9c9}
 #llkPick summary{cursor:pointer;font-weight:700;padding:13px 0}
@@ -83,7 +84,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
       plan('Pro Basic','Sampai 10 murid aktif','Rp35.000','')+
       plan('Pro Up','Sampai 40 murid aktif','Rp75.000','Rp700.000')+
       plan('Pro Unlimited','Murid tanpa batas','Rp100.000','Rp1.000.000')+
-      '</div><p class="aw-note">Fitur semua paket sama. Yang berbeda hanya jumlah murid aktif.</p><p class="aw-warn"><b>Pembayaran yang sudah masuk tidak bisa dikembalikan.</b> Pastikan paket yang kamu pilih sudah tepat sebelum membayar.</p></section>'+
+      '</div><p class="aw-note">Fitur semua paket sama. Yang berbeda hanya jumlah murid aktif.</p><p class="aw-tip">Coba gratis 31 hari dulu dan pilih paket dengan tepat. Kalau ada kendala pembayaran, hubungi <a href="mailto:support@leslesanku.com?subject=Bantuan%20LesLesanKu">Bantuan</a>.</p></section>'+
     '<section class="aw"><h2>Pertanyaan yang sering muncul</h2>'+
       tanya('Apakah saya langsung ditagih setelah 31 hari?','Tidak. Kamu memilih sendiri mau lanjut atau tidak. Pembayaran di website tidak diperpanjang otomatis.')+
       tanya('Bagaimana cara membayarnya?','Lewat QRIS, GoPay, atau transfer Virtual Account.')+
