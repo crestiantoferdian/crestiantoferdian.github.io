@@ -17,7 +17,9 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 - Server: pemilik menjalankan `bash tools/midtrans-production.sh` di Cloud Shell. Hanya 3 fungsi Midtrans yang dipasang; kunci sandbox lama dipindah ke `MIDTRANS_V2_SERVER_KEY`. Batal: `--batal`.
 - Sejak 28 Okt 2026 Midtrans menandatangani notifikasi dengan **Signature Secret Key**, bukan Server Key, dan Server Key hanya tampil sekali saat dibuat. `midtransWebhook` kini: tanda tangan tidak cocok → status ditanyakan langsung ke Midtrans (`fetchMidtransStatus`), isi notifikasi tidak dipercaya. Izin kunci LLK-web: Snap Checkout Write, Core API Read, lainnya None.
 - Notification URL production sudah diisi (28 Des).
-- **Belum**: menjalankan skrip server, uji bayar sungguhan. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
+- ✅ **Server sudah production** (28 Des, 19.05 WIB). Uji bayar sungguhan Rp35.000 lewat QRIS lunas, notifikasi diterima, paket Pro Basic aktif.
+- Pengaturan dashboard Midtrans production: Finish Redirect URL `https://leslesanku.com/`; urutan cara bayar QRIS, GoPay, Virtual Account.
+- **Belum**: memastikan QRIS tampil paling atas di halaman bayar (mungkin hanya berlaku di mode popup, butuh Client Key) dan kembali ke LLK setelah bayar. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
 - Tes: `tests/midtrans-mode.test.cjs`.
 
 ## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
