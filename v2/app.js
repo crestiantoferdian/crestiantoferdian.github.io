@@ -2499,7 +2499,7 @@ async function usedSlots() {
 }
 function stepperHtml(id, v) { return `<div class="stepper"><button class="st-b" data-st="-1" aria-label="Kurangi">−</button><b id="${id}">${v}</b><button class="st-b" data-st="1" aria-label="Tambah">＋</button></div>`; }
 // Pembayaran Lembaga masih mode uji (sandbox): jangan sampai ada yang mengira sudah membayar sungguhan.
-const ujiCobaHtml = () => BL.MIDTRANS_V2.production ? '' : `<div class="msg msg-info" id="ujiCoba" style="margin-bottom:12px"><b>LLK Lembaga masih uji coba.</b> Pembayaran di sini hanya simulasi: jangan kirim uang sungguhan. Ada pertanyaan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a>.</div>`;
+const ujiCobaHtml = () => BL.MIDTRANS_V2.production ? '' : `<div class="msg msg-info" id="ujiCoba" style="margin-bottom:12px"><b>LLK Lembaga masih uji coba.</b> ${orgInfo().paid ? 'Pembayaran di sini hanya simulasi: jangan kirim uang sungguhan.' : 'Pembayaran belum dibuka, jadi jangan kirim uang.'} Ada pertanyaan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a>.</div>`;
 async function openSubscribe() {
   const i = orgInfo();
   let used = 0; try { used = await usedSlots(); } catch (e) {}

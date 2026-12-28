@@ -73,7 +73,16 @@ function orderLabel(order) {
   return 'LLK Lembaga · ' + (ORG_BASE_SLOTS + order.extra) + ' Guru Mitra · ' + ORG_PERIODS[order.period].label;
 }
 
+/**
+ * Selama pembayaran Lembaga masih SANDBOX, "lunas" di Midtrans tidak berarti ada uang masuk.
+ * Yang boleh membayar/diaktifkan: akun tester, atau lembaga yang sudah pernah aktif
+ * (activeUntil hanya bisa ditulis server) supaya pemakai lama tidak kehilangan akses.
+ */
+function orgPayAllowed({ env, isTester, activeUntilMs }) {
+  return env === 'production' || isTester === true || activeUntilMs > 0;
+}
+
 module.exports = {
   DAY_MS, ORG_TRIAL_DAYS, ORG_BASE, ORG_BASE_SLOTS, ORG_SLOT, ORG_BUNDLE, ORG_BUNDLE_PRICE, ORG_MAX_EXTRA, ORG_PERIODS,
-  extraPrice, monthlyPrice, periodPrice, orgEndsMs, orgPaidActive, addSlotsPrice, nextOrg, orderLabel,
+  extraPrice, monthlyPrice, periodPrice, orgEndsMs, orgPaidActive, addSlotsPrice, nextOrg, orderLabel, orgPayAllowed,
 };
