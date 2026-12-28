@@ -4,6 +4,10 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 📣 Web: siap untuk iklan (28 Des 2026)
+Permintaan pemilik: betulkan kekurangan sebelum iklan 1 Jan 2027. Ditayangkan satu per satu.
+1. **Login dari Instagram/Facebook/TikTok**: Google menolak login di browser bawaan aplikasi itu. `llk-luar.js` (dimuat di `index.html` & `v2/index.html`) mengenalinya (`llkInAppBrowser`) dan menampilkan petunjuk (`llkShowOpenOutside`): Android ada tombol Buka di Chrome (`intent://`), iPhone salin alamat + langkah (Instagram memblokir tombol pembuka Safari). Parameter iklan (fbclid, utm) ikut dibawa. Tidak perlu di Android LLK (login native). Tes: `tests/iklan-login.sim.cjs`. **Belum dicoba di HP asli.**
+
 ## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
 - Asal: ada guru yang bingung saat muridnya membayar. Tombol hijau di kartu "Perlu Bayar" kini **Sudah Bayar** (`llkPayBill`): bertanya dulu (jumlah pertemuan + nominal), lalu mencatat lunas sebesar tagihan lewat jalur `saveCustomPay` yang sudah ada. Tidak ada bentuk data baru.
 - **Pembayaran Custom** pindah ke pojok kanan atas kartu, sejajar nama, di semua kartu siswa aktif. "Tagih + Invoice" tetap.

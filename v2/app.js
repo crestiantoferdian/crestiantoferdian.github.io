@@ -205,12 +205,15 @@ function confirmDanger({ title, message, confirmText, typeWord }, onYes) {
 // ══════════════════════════════════════════════════════════════════════
 // LOGIN
 // ══════════════════════════════════════════════════════════════════════
-function isBareWebView() { const ua = navigator.userAgent || ''; return /; ?wv\)/i.test(ua); }
 async function login(pendingAction) {
   if (TEST) return S.user;
   if (S.user) return S.user;
   if (!navigator.onLine) { toast('⚠️ Perlu internet untuk login'); return null; }
-  if (isBareWebView()) { alert('Login Google tidak didukung di tampilan ini. Buka lewat Chrome atau aplikasi LesLesanKu resmi.'); return null; }
+  // Browser bawaan Instagram/Facebook/TikTok: Google menolak login → petunjuk buka di Chrome/Safari (llk-luar.js)
+  if (window.llkInAppBrowser && window.llkInAppBrowser()) {
+    let kode = ''; try { kode = pendingAction === 'mitra' ? sessionStorage.getItem(CODE_KEY) || '' : ''; } catch (e) {}
+    window.llkShowOpenOutside('./?' + (kode ? 'kode=' + encodeURIComponent(kode) : 'mulai=' + (pendingAction || 'lembaga'))); return null;
+  }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' }); // selalu tampilkan pilihan akun
   try {

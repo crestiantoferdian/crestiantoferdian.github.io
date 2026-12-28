@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="llk-macet.js"></script>
+<script src="llk-luar.js"></script>
 <script>
 // Pengunjung yang membuka leslesanku.com di browser melihat halaman pilih peran DI ALAMAT INI
 // (Guru Lepas · Pemilik Lembaga Les · Guru Mitra), lihat window.llkPicking di bawah.
@@ -66,12 +67,21 @@ if(window.llkPicking){
       '<button class="lp-card" id="lpMitra"><div class="lp-ic" style="background:rgba(47,90,138,0.10);color:#2f5a8a">'+sv('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>')+'</div><div><div class="lp-t">Guru Mitra</div><div class="lp-d">Saya diundang lembaga — punya kode undangan</div></div>'+arrow+'</button>'+
       '<div class="lp-foot">Pilihanmu disimpan — layar ini hanya muncul sekali</div>';
     document.body.insertBefore(el,document.body.firstChild);
+    // Dibuka dari dalam Instagram/Facebook/TikTok: login Google ditolak di sana → arahkan ke Chrome/Safari dulu.
+    // Parameter iklan (fbclid, utm) ikut dibawa supaya asal pengunjung tetap terbaca.
+    var luar=function(peran,alamat){
+      if(!(window.llkInAppBrowser&&window.llkInAppBrowser())) return false;
+      var q=location.search.replace(/^\?/,''); llkShowOpenOutside(alamat+(q?'&'+q:''));
+      try{ if(window.fbq) fbq('trackCustom','PilihPeran',{peran:peran}); }catch(e){}
+      return true;
+    };
     document.getElementById('lpLepas').onclick=function(){
+      if(luar('lepas','./?v1=1')) return;
       try{ sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v2_choice','lepas'); }catch(e){}
       llkPxGo('lepas',function(){ location.reload(); });
     };
-    document.getElementById('lpLembaga').onclick=function(){ llkPxGo('lembaga',function(){ location.href='v2/?mulai=lembaga'; }); };
-    document.getElementById('lpMitra').onclick=function(){ llkPxGo('mitra',function(){ location.href='v2/?mulai=mitra'; }); };
+    document.getElementById('lpLembaga').onclick=function(){ if(luar('lembaga','v2/?mulai=lembaga')) return; llkPxGo('lembaga',function(){ location.href='v2/?mulai=lembaga'; }); };
+    document.getElementById('lpMitra').onclick=function(){ if(luar('mitra','v2/?mulai=mitra')) return; llkPxGo('mitra',function(){ location.href='v2/?mulai=mitra'; }); };
   });
 }
 </script>
@@ -12434,23 +12444,8 @@ function setLoginGateStatus(msg){
   if(el) llkSetStatus(el,msg);
 }
 
-// Google, demi keamanan, MEMBLOKIR TOTAL proses login lewat WebView polos
-// (bukan browser asli) — ini bukan bug di kode kita, tapi pembatasan dari
-// pihak Google sendiri (dikenal sbg error "disallowed_useragent"). Ini
-// PENTING banget buat rilis Play Store: kalau APK dibungkus pakai WebView
-// biasa (misal lewat tools seperti Appilix/WebViewGold/Cordova polos), Login
-// Google TIDAK AKAN PERNAH BISA jalan sama sekali, di HP siapa pun. Solusinya
-// aplikasi harus dibungkus sebagai TWA (Trusted Web Activity, misal pakai
-// Bubblewrap/PWABuilder) yang secara teknis tetap Chrome asli di baliknya,
-// bukan WebView biasa — TWA ini yang didukung resmi oleh Google utk Sign-In.
-function isProbablyBareWebView(){
-  const ua=navigator.userAgent||'';
-  // Tanda umum WebView Android: ada "; wv)" di UA, atau versi Chrome tanpa "Safari"
-  // di belakangnya (WebView asli biasanya tetap punya token Safari tapi beberapa
-  // versi menghilangkannya) — cek keduanya biar lebih akurat.
-  return /; ?wv\)/i.test(ua) || (/\bChrome\/[\d.]+\b/.test(ua) && !/Safari\//.test(ua));
-}
-
+// Google memblokir login di browser bawaan aplikasi lain ("disallowed_useragent").
+// Pengenalan & petunjuknya ada di llk-luar.js; aplikasi Android LLK memakai login Google native.
 function loginWithGoogle(){
   _llkTabLoginAt=Date.now(); // login dimulai dari tab ini (bukan dari tab lain) — lihat _llkTabUid
   if(!fbAuth){
@@ -12462,9 +12457,9 @@ function loginWithGoogle(){
     setLoginGateStatus('⚠️ Firebase belum di-setup.'); return;
   }
   if(!navigator.onLine){ setLoginGateStatus('⚠️ Perlu internet buat login pertama kali.'); return; }
-  if(isProbablyBareWebView()){
-    setLoginGateStatus('⚠️ Login Google tidak didukung di tampilan aplikasi ini (WebView). Coba buka lewat Chrome langsung, atau kalau ini APK Play Store, perlu dibungkus ulang sebagai TWA.');
-    alert('Login Google diblokir oleh Google di WebView biasa (ini pembatasan dari Google, bukan bug aplikasi).\n\nCoba buka linknya di Chrome langsung dulu untuk memastikan. Kalau ini APK yang mau/sudah dirilis ke Play Store, APK-nya perlu dibungkus sebagai TWA (Trusted Web Activity), bukan WebView polos, supaya Login Google bisa berfungsi.');
+  if(window.llkInAppBrowser&&window.llkInAppBrowser()){ // Instagram, Facebook, TikTok, … → lihat llk-luar.js
+    setLoginGateStatus('Login Google perlu dibuka lewat Chrome atau Safari.');
+    llkShowOpenOutside('./?v1=1');
     return;
   }
   if(_llkLoginInProgress) return; // jendela login sebelumnya masih terbuka
