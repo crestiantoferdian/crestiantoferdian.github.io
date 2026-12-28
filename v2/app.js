@@ -2498,6 +2498,8 @@ async function usedSlots() {
   return snap.size;
 }
 function stepperHtml(id, v) { return `<div class="stepper"><button class="st-b" data-st="-1" aria-label="Kurangi">−</button><b id="${id}">${v}</b><button class="st-b" data-st="1" aria-label="Tambah">＋</button></div>`; }
+// Pembayaran Lembaga masih mode uji (sandbox): jangan sampai ada yang mengira sudah membayar sungguhan.
+const ujiCobaHtml = () => BL.MIDTRANS_V2.production ? '' : `<div class="msg msg-info" id="ujiCoba" style="margin-bottom:12px"><b>LLK Lembaga masih uji coba.</b> Pembayaran di sini hanya simulasi: jangan kirim uang sungguhan. Ada pertanyaan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a>.</div>`;
 async function openSubscribe() {
   const i = orgInfo();
   let used = 0; try { used = await usedSlots(); } catch (e) {}
@@ -2507,6 +2509,7 @@ async function openSubscribe() {
   openModal(`<div class="price-glow" aria-hidden="true"></div>
     <div class="modal-t">${I('card')} ${i.paid ? 'Perpanjang Langganan' : 'Langganan LLK Lembaga'}</div>
     <div class="modal-sub">Paket Mulai: 1 Guru Admin + ${BL.ORG_BASE_SLOTS} Guru Mitra. Dapat guru baru? Tambah slot kapan saja.</div>
+    ${ujiCobaHtml()}
     <div class="seg" style="margin-bottom:12px"><button class="seg-b" data-per="monthly">Bulanan</button><button class="seg-b" data-per="yearly">Tahunan · gratis 2 bulan</button></div>
     <div class="field"><label>Slot Guru Mitra tambahan</label>
       <div class="row" style="gap:12px">${stepperHtml('suX', F.extra)}<div class="grow t-meta" id="suGuru" style="white-space:normal"></div></div>
@@ -2547,6 +2550,7 @@ function openAddSlots() {
   openModal(`<div class="price-glow" aria-hidden="true"></div>
     <div class="modal-t">${I('plus')} Tambah Slot Guru Mitra</div>
     <div class="modal-sub">Sekarang ${i.seats} slot. Slot baru langsung bisa dipakai mengundang guru.</div>
+    ${ujiCobaHtml()}
     <div class="field"><label>Tambah berapa slot?</label><div class="row" style="gap:12px">${stepperHtml('asN', 1)}<div class="grow t-meta" id="asGuru" style="white-space:normal"></div></div>
       <div class="hint" id="asHint"></div></div>
     <div class="po-sum" id="asSum" style="display:block"></div>

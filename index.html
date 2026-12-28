@@ -1576,7 +1576,8 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
   <div id="paywallPlans" style="width:100%"></div>
   <div id="paywallStatus" style="margin-top:18px;font-size:0.84rem;color:var(--muted)"></div>
   <button id="paywallCheckBtn" onclick="cekStatusPembayaran(false)" class="llk-btn secondary" style="margin-top:10px;height:auto;min-height:44px;padding:10px 14px;font-size:0.84rem;font-weight:600"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Sudah bayar tapi belum aktif? Cek status pembayaran</button>
-  <button onclick="confirmLogout(this)" style="margin-top:20px;background:none;border:none;color:var(--text2);font-size:0.84rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px 12px">
+  <div style="margin-top:16px;font-size:0.84rem;color:var(--text2);line-height:1.6">Ada kendala? Tulis ke <a href="mailto:support@leslesanku.com?subject=Bantuan%20LesLesanKu" style="color:var(--red);font-weight:600">support@leslesanku.com</a></div>
+  <button onclick="confirmLogout(this)" style="margin-top:12px;background:none;border:none;color:var(--text2);font-size:0.84rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px 12px">
     Logout
   </button>
 </div>
@@ -8699,7 +8700,7 @@ function renderLainnya(){
       ${window.llkIsPlayApp&&window.llkIsPlayApp()?'' /* LLK Lembaga (V2) belum dirilis di aplikasi Play Store */:`<div class="menu-card">
         <div class="menu-item" onclick="location.href='v2/?dari=v1'">
           <div class="menu-icon red">${llkI('users')}</div>
-          <div class="menu-text"><div class="menu-label">Punya guru lain? LLK Lembaga</div><div class="menu-desc">Bagi murid ke beberapa guru (Guru Admin + Guru Mitra). Data di sini tidak berubah.</div></div>
+          <div class="menu-text"><div class="menu-label">Punya guru lain? LLK Lembaga (uji coba)</div><div class="menu-desc">Bagi murid ke beberapa guru (Guru Admin + Guru Mitra). Data di sini tidak berubah.</div></div>
           <span class="menu-arrow">${llkI('chevron-right')}</span>
         </div>
       </div>`}
@@ -8752,10 +8753,54 @@ function renderLainnya(){
           <span class="menu-arrow">${llkI('chevron-right')}</span>
         </div>
       </div>
+      <div class="menu-card">
+        <div class="menu-item" onclick="llkPageEnter();renderBantuan()">
+          <div class="menu-icon blue">${llkI('help')}</div>
+          <div class="menu-text"><div class="menu-label">Bantuan</div><div class="menu-desc">Ada kendala atau pertanyaan? Hubungi kami</div></div>
+          <span class="menu-arrow">${llkI('chevron-right')}</span>
+        </div>
+      </div>
       <div id="deleteAccountSlot" style="text-align:center;padding-top:6px"></div>
       <div style="text-align:center;padding:20px;font-size:0.8rem;color:var(--muted);line-height:1.7"><span style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--text2)">LesLesanKu</span><br>Aplikasi Manajemen Les<br>Data tersimpan di perangkat ini${typeof currentUser!=='undefined'&&currentUser?' & tersinkron ke akun Google':''}<br><a href="privacy-policy.html" target="_blank" style="color:var(--blue);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px">Kebijakan Privasi</a></div>
     </div>`;
   if(typeof renderAccountSection==='function') renderAccountSection();
+}
+
+// Halaman Bantuan: kontak lewat email. Akun & versi browser ikut ditulis supaya kendala cepat dicek (tanpa data murid).
+const LLK_SUPPORT_EMAIL='support@leslesanku.com';
+function llkBantuanMailto(){
+  const akun=currentUser&&currentUser.email?'Akun LLK: '+currentUser.email+'\n':'';
+  const isi='Kendala atau pertanyaan saya:\n\n\n---\n'+akun+'Perangkat: '+navigator.userAgent;
+  return 'mailto:'+LLK_SUPPORT_EMAIL+'?subject='+encodeURIComponent('Bantuan LesLesanKu')+'&body='+encodeURIComponent(isi);
+}
+function llkSalinEmailBantuan(){
+  const selesai=function(){ toast('✅ Alamat email disalin'); };
+  const cadangan=function(){ toast('Alamat email: '+LLK_SUPPORT_EMAIL,6000); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(LLK_SUPPORT_EMAIL).then(selesai).catch(cadangan);
+  else cadangan();
+}
+function renderBantuan(){
+  history.pushState({tab:'lainnya', view:'sub'},'');
+  document.getElementById('mainContent').innerHTML=
+    `<div class="page-title-area">
+      <div class="hist-back" onclick="llkPageEnter();renderLainnya()"><span>${llkI('chevron-left')}</span><div class="hist-back-label">Kembali</div></div>
+      <div class="page-title">Bantuan</div>
+      <div class="page-sub">Ceritakan kendalamu, kalau bisa sertakan tangkapan layar.</div>
+    </div>
+    <div class="lainnya-wrap">
+      <div class="menu-card">
+        <a class="menu-item" id="bantuanEmail" href="${escapeHtml(llkBantuanMailto())}" style="text-decoration:none;color:inherit">
+          <div class="menu-icon red">${llkI('mail')}</div>
+          <div class="menu-text"><div class="menu-label">Kirim email</div><div class="menu-desc">${LLK_SUPPORT_EMAIL}</div></div>
+          <span class="menu-arrow">${llkI('chevron-right')}</span>
+        </a>
+        <div class="menu-item" id="bantuanSalin" onclick="llkSalinEmailBantuan()">
+          <div class="menu-icon blue">${llkI('copy')}</div>
+          <div class="menu-text"><div class="menu-label">Salin alamat email</div><div class="menu-desc">Kalau aplikasi email tidak terbuka</div></div>
+        </div>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
 }
 
 // Filter daftar Semua Murid: 'semua' | 'aktif' | 'nonaktif' (hanya tampilan, data tidak diubah)
