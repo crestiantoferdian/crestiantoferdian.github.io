@@ -443,16 +443,18 @@ async function activateOrder(orderId) {
       cur && {
         status: cur.status,
         tier: cur.tier,
+        plan: cur.plan,
         subscriptionEndsMs: cur.subscriptionEndsAt ? cur.subscriptionEndsAt.toMillis() : 0,
       },
       order.plan,
-      now
+      now,
+      { hitungNilai: true, diskon: !!order.discount }
     );
     tx.set(
       subRef,
       {
         status: 'active',
-        plan: order.plan,
+        plan: next.plan,
         tier: next.tier,
         subscriptionEndsAt: admin.firestore.Timestamp.fromMillis(next.subscriptionEndsMs),
         lastOrderId: orderId,

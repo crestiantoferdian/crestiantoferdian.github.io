@@ -37,13 +37,31 @@ function resolvePlan(key) {
  * - Paket BERBEDA (naik/turun paket) → paket baru berlaku mulai sekarang;
  *   sisa masa paket lama tidak dibawa.
  * Pelanggan lama tanpa field `tier` dianggap 'unlimited'.
+ *
+ * opts.hitungNilai (dipakai saat mengaktifkan pembayaran): uang yang sudah dibayar tidak hangus karena beda paket.
+ * - Membayar paket LEBIH RENDAH saat paket lebih tinggi aktif → paket tinggi tetap, masanya ditambah
+ *   senilai pembayaran itu (Basic Rp35.000 di atas Unlimited Rp100.000/bulan = 11 hari).
+ * - Membayar paket LEBIH TINGGI dengan harga penuh → sisa paket lama ditambahkan senilai harganya.
+ *   opts.diskon (harga sudah dipotong khusus naik paket) → sisa paket lama tidak dibawa, seperti tertulis di aplikasi.
  */
-function nextSubscription(current, planKey, nowMs) {
+function hargaPerHari(plan) { return plan.price / (DURATION_MS[plan.period] / DAY_MS); }
+function nextSubscription(current, planKey, nowMs, opts = {}) {
   const plan = resolvePlan(planKey);
   if (!plan) throw new Error('Plan tidak dikenal: ' + planKey);
   const curEnds = current && current.subscriptionEndsMs ? current.subscriptionEndsMs : 0;
   const curActive = !!current && current.status === 'active' && curEnds > nowMs;
   const curTier = curActive ? current.tier || 'unlimited' : null;
+  if (opts.hitungNilai && curTier && curTier !== plan.tier) {
+    // Tanpa data paket lama: anggap bulanan di tingkat yang sama
+    const curKey = resolvePlan(current.plan) && resolvePlan(current.plan).tier === curTier ? current.plan : curTier + '_monthly';
+    const kurs = hargaPerHari(plan) / hargaPerHari(resolvePlan(curKey));
+    if (TIER_RANK[plan.tier] < TIER_RANK[curTier]) {
+      const hari = Math.ceil((DURATION_MS[plan.period] / DAY_MS) * kurs);
+      return { tier: curTier, plan: curKey, startsMs: curEnds, subscriptionEndsMs: curEnds + hari * DAY_MS };
+    }
+    const bawaan = opts.diskon ? 0 : Math.ceil((curEnds - nowMs) / DAY_MS / kurs);
+    return { tier: plan.tier, plan: planKey, startsMs: nowMs, subscriptionEndsMs: nowMs + DURATION_MS[plan.period] + bawaan * DAY_MS };
+  }
   const base = curTier === plan.tier ? curEnds : nowMs;
   return { tier: plan.tier, plan: planKey, startsMs: base, subscriptionEndsMs: base + DURATION_MS[plan.period] };
 }

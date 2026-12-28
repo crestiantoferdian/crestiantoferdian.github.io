@@ -89,7 +89,7 @@ Module._load = function (req, ...rest) {
   return origLoad.call(this, req, ...rest);
 };
 const fns = require('../index.js');
-const { trialKey, nextSubscription } = require('../plans.js');
+const { trialKey, nextSubscription, PLANS } = require('../plans.js');
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -861,4 +861,40 @@ test('playRtdn: notifikasi uji & paket lain diabaikan tanpa error', async () => 
   store.clear();
   assert.strictEqual(await fns.playRtdn({ json: { packageName: 'com.leslesanku.app', testNotification: { version: '1.0' } } }), null);
   assert.strictEqual(await fns.playRtdn({ json: { packageName: 'com.lain.app', subscriptionNotification: { purchaseToken: 'X' } } }), null);
+});
+
+// ── Beli dua kali: tidak ada pembayaran yang hangus ────────────────
+async function bayarDua(a, b, { bersamaan = false, awal = null, extraB = {} } = {}) {
+  store.clear();
+  if (awal) store.set('subscriptions/u1', awal);
+  const t0 = Date.now();
+  store.set('orders/A', { uid: 'u1', plan: a, grossAmount: PLANS[a].price, status: 'pending' });
+  store.set('orders/B', { uid: 'u1', plan: b, grossAmount: PLANS[b].price, status: 'pending', ...extraB });
+  const kirim = (id, plan) => fns.midtransWebhook(webhookReq(id, PLANS[plan].price), fakeRes());
+  if (bersamaan) await Promise.all([kirim('A', a), kirim('B', b)]); else { await kirim('A', a); await kirim('B', b); }
+  const s = store.get('subscriptions/u1');
+  return { tier: s.tier, plan: s.plan, hari: Math.round((s.subscriptionEndsAt.toMillis() - t0) / DAY * 10) / 10 };
+}
+test('beli 2x paket sama → 60 hari, berurutan maupun hampir bersamaan', async () => {
+  assert.deepStrictEqual(await bayarDua('basic_monthly', 'basic_monthly'), { tier: 'basic', plan: 'basic_monthly', hari: 60 });
+  assert.deepStrictEqual(await bayarDua('basic_monthly', 'basic_monthly', { bersamaan: true }), { tier: 'basic', plan: 'basic_monthly', hari: 60 });
+});
+test('beli bulanan lalu tahunan di paket yang sama → 395 hari', async () => {
+  assert.strictEqual((await bayarDua('up_monthly', 'up_yearly')).hari, 395);
+});
+test('beli 2x beda paket: paket tertinggi dipakai, uang paket satunya menjadi tambahan hari', async () => {
+  for (const bersamaan of [false, true]) {
+    // Basic Rp35.000 = 10,5 hari Unlimited → dibulatkan 11 hari
+    assert.deepStrictEqual(await bayarDua('basic_monthly', 'unlimited_monthly', { bersamaan }), { tier: 'unlimited', plan: 'unlimited_monthly', hari: 41 });
+    assert.deepStrictEqual(await bayarDua('unlimited_monthly', 'basic_monthly', { bersamaan }), { tier: 'unlimited', plan: 'unlimited_monthly', hari: 41 });
+  }
+  assert.deepStrictEqual(await bayarDua('unlimited_yearly', 'basic_monthly'), { tier: 'unlimited', plan: 'unlimited_yearly', hari: 378 });
+});
+test('naik paket dengan harga diskon: sisa paket lama tidak dibawa (seperti tertulis di aplikasi)', async () => {
+  assert.strictEqual((await bayarDua('basic_monthly', 'unlimited_monthly', { extraB: { discount: 'upgrade50' } })).hari, 30);
+});
+test('membeli paket rendah berulang tidak lebih murah daripada paket tinggi', () => {
+  const now = 1000 * DAY, cur = { status: 'active', tier: 'unlimited', plan: 'unlimited_monthly', subscriptionEndsMs: now + DAY };
+  const r = nextSubscription(cur, 'basic_monthly', now, { hitungNilai: true });
+  assert.ok((r.subscriptionEndsMs - cur.subscriptionEndsMs) / DAY <= Math.ceil(30 * 35000 / 100000));
 });
