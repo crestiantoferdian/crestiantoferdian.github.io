@@ -15,7 +15,9 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 - Halaman bayar kini **mengikuti mode server**: `llkEnsureSnap(redirectUrl)` membaca alamat pembayaran dari server lalu memuat snap.js yang cocok (`window.LLK_MIDTRANS`). Aman digabung sebelum server pindah.
 - Client Key production **belum diisi** (`LLK_MIDTRANS.production.clientKey`); selama kosong, mode asli membuka halaman bayar Midtrans langsung.
 - Server: pemilik menjalankan `bash tools/midtrans-production.sh` di Cloud Shell. Hanya 3 fungsi Midtrans yang dipasang; kunci sandbox lama dipindah ke `MIDTRANS_V2_SERVER_KEY`. Batal: `--batal`.
-- **Belum**: Notification URL production, menjalankan skrip server, uji bayar sungguhan. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
+- Sejak 28 Okt 2026 Midtrans menandatangani notifikasi dengan **Signature Secret Key**, bukan Server Key, dan Server Key hanya tampil sekali saat dibuat. `midtransWebhook` kini: tanda tangan tidak cocok → status ditanyakan langsung ke Midtrans (`fetchMidtransStatus`), isi notifikasi tidak dipercaya. Izin kunci LLK-web: Snap Checkout Write, Core API Read, lainnya None.
+- Notification URL production sudah diisi (28 Des).
+- **Belum**: menjalankan skrip server, uji bayar sungguhan. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
 - Tes: `tests/midtrans-mode.test.cjs`.
 
 ## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
