@@ -11,7 +11,7 @@ function grabFn(name) {
 }
 const tiers = html.slice(html.indexOf('const LLK_TIERS=['), html.indexOf('let _currentTier=null;'));
 const fmt = grabFn('formatRpPlan');
-const plan = grabFn('planCardsHtml');
+const plan = grabFn('noRefundHtml') + '\n' + grabFn('planCardsHtml');
 const tierInfoSrc = grabFn('tierInfo');
 const a = html.indexOf('const LLK_PLAY_SKUS='), b = html.indexOf('async function mulaiLangganan(plan){');
 const playBlock = html.slice(a, b);

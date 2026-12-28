@@ -1,5 +1,6 @@
 /* LLK — halaman pertama leslesanku.com untuk pengunjung baru (dimuat index.html hanya bila window.llkPicking).
-   Menjelaskan manfaat, harga, dan masa coba, lalu masuk ke V1 (Guru Lepas) atau V2 (Lembaga / Guru Mitra).
+   Menjelaskan manfaat, harga, dan masa coba, lalu masuk ke V1 (Guru Lepas).
+   LLK Lembaga (V2) disembunyikan sampai dirilis (lihat PROGRESS.md); hanya browser yang pernah memakainya melihat tombol "Buka lembagaku".
    Harga HARUS sama dengan LLK_TIERS di index.html & functions/plans.js (dicek tests/iklan-awal.sim.cjs).
    Tidak membaca data murid. */
 (function(){
@@ -39,6 +40,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
 #llkPick .aw-plan small{color:#6f6459;font-size:.88rem}
 #llkPick .aw-plan div:last-child{text-align:right;white-space:nowrap}
 #llkPick .aw-price{font-weight:800;font-size:1.08rem;font-variant-numeric:tabular-nums}
+#llkPick .aw-warn{margin-top:14px;padding:12px 14px;border:1px solid #e0c48f;border-radius:14px;background:#fbf0d9;color:#5f4410;font-size:.92rem}
 #llkPick details{border-top:1px solid #e4d9c9;padding:4px 0}
 #llkPick details:last-of-type{border-bottom:1px solid #e4d9c9}
 #llkPick summary{cursor:pointer;font-weight:700;padding:13px 0}
@@ -59,6 +61,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
   document.head.appendChild(st);
   document.addEventListener('DOMContentLoaded',function(){
     var el=document.createElement('div'); el.id='llkPick';
+    var lama=!!(window.llkPernahLembaga&&window.llkPernahLembaga());
     var plan=function(nama,isi,harga,tahun){ return '<div class="aw-plan"><div><b>'+nama+'</b><small>'+isi+'</small></div><div><span class="aw-price">'+harga+'</span><small> /bulan</small>'+(tahun?'<br><small>'+tahun+' /tahun</small>':'')+'</div></div>'; };
     var poin=function(j,d){ return '<li><b>'+j+'</b><span>'+d+'</span></li>'; };
     var tanya=function(q,a){ return '<details><summary>'+q+'</summary><p>'+a+'</p></details>'; };
@@ -80,16 +83,14 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
       plan('Pro Basic','Sampai 10 murid aktif','Rp35.000','')+
       plan('Pro Up','Sampai 40 murid aktif','Rp75.000','Rp700.000')+
       plan('Pro Unlimited','Murid tanpa batas','Rp100.000','Rp1.000.000')+
-      '</div><p class="aw-note">Fitur semua paket sama. Yang berbeda hanya jumlah murid aktif.</p></section>'+
+      '</div><p class="aw-note">Fitur semua paket sama. Yang berbeda hanya jumlah murid aktif.</p><p class="aw-warn"><b>Pembayaran yang sudah masuk tidak bisa dikembalikan.</b> Pastikan paket yang kamu pilih sudah tepat sebelum membayar.</p></section>'+
     '<section class="aw"><h2>Pertanyaan yang sering muncul</h2>'+
       tanya('Apakah saya langsung ditagih setelah 31 hari?','Tidak. Kamu memilih sendiri mau lanjut atau tidak. Pembayaran di website tidak diperpanjang otomatis.')+
       tanya('Bagaimana cara membayarnya?','Lewat QRIS, GoPay, atau transfer Virtual Account.')+
       tanya('Kalau berhenti, apakah data murid hilang?','Tidak. Datamu tetap tersimpan di akunmu dan bisa dibuka lagi saat berlangganan. Kamu juga bisa menghapusnya kapan saja.')+
       tanya('Apakah bisa dipakai untuk semua mata pelajaran?','Bisa. Musik, bahasa, matematika, dan pelajaran lain bisa kamu tulis sendiri.')+
       '<button class="aw-cta" data-mulai style="margin-top:26px">Coba Gratis 31 Hari</button></section>'+
-    '<section class="aw"><h2>Punya lembaga les?</h2><p style="color:#51473f">LLK Lembaga untuk les dengan beberapa guru masih dalam tahap uji coba.</p><div class="aw-org">'+
-      '<button id="lpLembaga"><b>Pemilik Lembaga Les</b><span>Ikut uji coba atau masuk ke lembagamu</span></button>'+
-      '<button id="lpMitra"><b>Guru Mitra</b><span>Punya kode undangan dari lembaga</span></button></div></section></main>'+
+    (lama?'<section class="aw"><h2>LLK Lembaga</h2><div class="aw-org"><button id="lpLembagaku"><b>Buka lembagaku</b><span>Browser ini pernah masuk ke LLK Lembaga</span></button></div></section>':'')+'</main>'+
     '<footer class="aw aw-foot"><div class="aw-foot-in">Butuh bantuan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a><br><a href="privacy-policy.html">Kebijakan Privasi</a> · © 2026 FerTune Studio</div></footer>';
     document.body.insertBefore(el,document.body.firstChild);
     // Dibuka dari dalam Instagram/Facebook/TikTok: login Google ditolak di sana → arahkan ke Chrome/Safari dulu (llk-luar.js).
@@ -108,7 +109,6 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
         location.reload();
       });
     }; });
-    document.getElementById('lpLembaga').onclick=function(){ masuk('lembaga','v2/?mulai=lembaga',function(){ location.href='v2/?mulai=lembaga'; }); };
-    document.getElementById('lpMitra').onclick=function(){ masuk('mitra','v2/?mulai=mitra',function(){ location.href='v2/?mulai=mitra'; }); };
+    if(lama) document.getElementById('lpLembagaku').onclick=function(){ masuk('lembaga','v2/?dari=web',function(){ location.href='v2/'; }); };
   });
 })();

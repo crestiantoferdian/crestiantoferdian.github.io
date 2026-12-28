@@ -23,10 +23,19 @@ const PORT=process.env.PORT||8765, ORI='http://localhost:'+PORT;
   return {tampil:[...document.querySelectorAll('#llkPick .aw-plan')].map(e=>e.innerText.replace(/\s+/g,' ')), tier:LLK_TIERS.map(t=>({n:t.name,b:rp(t.monthly.price),t:t.yearly?rp(t.yearly.price):'',max:isFinite(t.limit)?t.limit:0}))}; });
  ok('jumlah paket sama',h.tampil.length===h.tier.length,h);
  h.tier.forEach((t,i)=>{ const s=h.tampil[i]||''; ok('harga '+t.n,s.includes(t.n)&&s.includes(t.b+' /bulan')&&(t.t?s.includes(t.t+' /tahun'):!s.includes('/tahun'))&&(t.max?s.includes('Sampai '+t.max+' murid'):s.includes('tanpa batas')),[s,t]); });
- for(const [id,re] of [['#lpLembaga',/\/v2\/\?mulai=lembaga/],['#lpMitra',/\/v2\/\?mulai=mitra/]]){
-  await p.goto(ORI+'/'); await p.click(id); ok('tombol '+id,await p.waitForURL(re,{timeout:4000}).then(()=>true,()=>false),p.url()); }
+ ok('LLK Lembaga tidak tampil',!/lembaga|guru mitra/i.test(await p.innerText('#llkPick')));
+ ok('uang tidak kembali tertulis di dekat harga',/tidak bisa dikembalikan/.test(await p.innerText('#llkPick .aw-warn')));
  await p.context().close();
  p=await buka(360,'/'); await p.click('.aw-link'); await p.waitForTimeout(1800); ok('Masuk → halaman login V1',!(await p.$('#llkPick'))); await p.context().close();
+ // LLK Lembaga: pintu masuk hanya di browser yang pernah memakainya
+ for(const [n,init,ada] of [['pengunjung baru',()=>{},false],['anggota lembaga',()=>localStorage.setItem('llk_v2_anggota','mitra'),true],['pernah di lembaga, lalu Guru Lepas',()=>{localStorage.setItem('llk_v2_anggota','lembaga');localStorage.setItem('llk_v2_choice','lepas');},true],['aplikasi Android',()=>{sessionStorage.setItem('llk_play_app','1');localStorage.setItem('llk_v2_anggota','lembaga');},false]]){
+  p=await buka(360,'/',init); if(n!=='aplikasi Android') ok(n+': tombol lembaga di halaman pertama '+(ada?'ada':'tidak ada'),!!(await p.$('#lpLembagaku'))===ada);
+  await p.goto(ORI+'/?v1=1'); await p.waitForTimeout(700);
+  ok(n+': di layar login & menu Lainnya '+(ada?'ada':'tidak ada'),await p.evaluate(()=>{ hideLoginGate(); renderLainnya(); return [getComputedStyle(document.getElementById('loginGateV2')).display!=='none',document.getElementById('mainContent').innerText.includes('LLK Lembaga')]; }).then(r=>r.every(x=>x===ada)));
+  // Aturan uang tidak kembali ada di semua tempat memilih paket (web), tidak di aplikasi Play
+  ok(n+': uang tidak kembali di atas pilihan paket',await p.evaluate(()=>{ const cek=()=>{ const o=document.getElementById('upgradeOfferOverlay'), w=o.querySelector('.llk-no-refund'), b=o.querySelector('.llk-plan-btn'); return w?(w.compareDocumentPosition(b)&4?'ada':'salah letak'):'tidak'; };
+   llkOpenPricing(); const a=cek(); showUpgradeOffer(false); const c=cek(); closeUpgradeOffer(); return a===c?a:a+'/'+c; }).then(r=>r===(n==='aplikasi Android'?'tidak':'ada')));
+  ok(n+': tanpa error',p.errs.length===0,p.errs); await p.context().close(); }
  // Guru lama & aplikasi Android tidak melihat halaman ini
  p=await buka(360,'/',()=>localStorage.setItem('llk_v1_login','1')); ok('guru lama tidak terganggu',!(await p.$('#llkPick'))); await p.context().close();
  p=await buka(360,'/',()=>sessionStorage.setItem('llk_play_app','1')); ok('aplikasi Android tidak terganggu',!(await p.$('#llkPick'))); await p.context().close();

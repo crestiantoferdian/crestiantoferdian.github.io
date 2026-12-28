@@ -59,6 +59,9 @@ const FIREBASE_CONFIG = {
   messagingSenderId: '894092774293',
   appId: '1:894092774293:web:8c66654aada5b42bf5c49c'
 };
+// LLK Lembaga belum dirilis (keputusan pemilik 28 Des 2026, lihat PROGRESS.md): lembaga baru tidak bisa didaftarkan
+// dari sini. Lembaga yang sudah ada, anggotanya, dan undangannya tetap jalan. Ubah ke true saat dirilis.
+const LEMBAGA_RILIS = false;
 const V1_URL = '../?v1=1';
 const INVITE_DAYS = 7;
 const CHOICE_KEY = 'llk_v2_choice';     // peran terakhir yang dipilih di HP ini
@@ -262,6 +265,7 @@ async function loadMembership() {
   S.member = Object.assign({ id: m.id }, m.data());
   const o = await getDoc(doc(db, 'orgs', orgId));
   S.org = Object.assign({ id: o.id }, o.data());
+  try { localStorage.setItem('llk_v2_anggota', S.member.role === 'admin' ? 'lembaga' : 'mitra'); } catch (e) {} // V1 menampilkan tombol kembali ke lembaga
   return true;
 }
 
@@ -269,6 +273,7 @@ async function loadMembership() {
 // LAYAR 1 — PILIH PERAN
 // ══════════════════════════════════════════════════════════════════════
 function renderChooser() {
+  if (!bolehDaftar() && !(S.org && S.member)) return renderBelumRilis();
   const inOrg = S.org && S.member;
   root().innerHTML = `
   <div class="welcome">
@@ -307,6 +312,25 @@ function renderChooser() {
   const l = $('rcLembaga'); if (l) l.onclick = () => startLembaga();
   const m = $('rcMitra'); if (m) m.onclick = () => startMitra();
   const lo = $('lnkLogout'); if (lo) lo.onclick = (e) => { e.preventDefault(); logout(); };
+}
+
+function bolehDaftar() { return LEMBAGA_RILIS || (!!TEST && !TEST.belumRilis); }
+// Selama belum dirilis: hanya jalan masuk untuk anggota lembaga yang sudah ada & guru yang diundang
+function renderBelumRilis() {
+  root().innerHTML = `
+  <div class="welcome">
+    <img class="welcome-brand" src="../logo-leslesanku.png" alt="LLK — Les LesanKu"/>
+    <h1>LLK Lembaga belum dibuka</h1>
+    <div class="sub">Pendaftaran lembaga baru belum tersedia. Untuk mengajar sendiri, pakai LesLesanKu.</div>
+    <button class="btn btn-primary" id="brV1">Buka LesLesanKu</button>
+    ${S.user ? '' : '<button class="btn btn-ghost" id="brMasuk">Lembagaku sudah terdaftar, login</button>'}
+    <button class="btn btn-ghost" id="brKode">Punya kode undangan Guru Mitra</button>
+    <div class="welcome-foot">${S.user ? `Login sebagai <b>${esc(S.user.email)}</b> · <a href="#" id="brKeluar" style="color:var(--red)">Keluar</a>` : ''}</div>
+  </div>`;
+  $('brV1').onclick = () => { setChoice('lepas'); location.href = V1_URL; };
+  if ($('brMasuk')) $('brMasuk').onclick = () => startLembaga();
+  $('brKode').onclick = () => startMitra();
+  if ($('brKeluar')) $('brKeluar').onclick = (e) => { e.preventDefault(); logout(); };
 }
 
 // Browser yang sudah login (mis. V1 dengan akun asli) tidak menampilkan pilihan akun lagi.
@@ -348,6 +372,7 @@ async function startLembaga() {
   S.user = u; await loadProfile();
   if (await loadMembership()) return enterShell();
   if ((!TEST || TEST.askAccount) && wasLogged) { const ok = await confirmAccount('lembaga'); if (ok === 'switched') return startLembaga(); if (!ok) return; }
+  if (!bolehDaftar()) return renderBelumRilis();
   setChoice('lembaga');
   renderCreateOrg();
 }
@@ -2499,7 +2524,7 @@ async function usedSlots() {
 }
 function stepperHtml(id, v) { return `<div class="stepper"><button class="st-b" data-st="-1" aria-label="Kurangi">−</button><b id="${id}">${v}</b><button class="st-b" data-st="1" aria-label="Tambah">＋</button></div>`; }
 // Pembayaran Lembaga masih mode uji (sandbox): jangan sampai ada yang mengira sudah membayar sungguhan.
-const ujiCobaHtml = () => BL.MIDTRANS_V2.production ? '' : `<div class="msg msg-info" id="ujiCoba" style="margin-bottom:12px"><b>LLK Lembaga masih uji coba.</b> ${orgInfo().paid ? 'Pembayaran di sini hanya simulasi: jangan kirim uang sungguhan.' : 'Pembayaran belum dibuka, jadi jangan kirim uang.'} Ada pertanyaan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a>.</div>`;
+const ujiCobaHtml = () => BL.MIDTRANS_V2.production ? '' : `<div class="msg msg-info" id="ujiCoba" style="margin-bottom:12px"><b>LLK Lembaga masih uji coba.</b> Pembayaran di sini hanya simulasi: jangan kirim uang sungguhan. Ada pertanyaan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a>.</div>`;
 async function openSubscribe() {
   const i = orgInfo();
   let used = 0; try { used = await usedSlots(); } catch (e) {}

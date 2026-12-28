@@ -375,9 +375,8 @@ test('langganan yang sudah habis: mulai dari sekarang', () => {
 
 // ── LLK V2: langganan lembaga ─────────────────────────────────────
 const OP = require('../orgPlans.js');
-function seedOrg({ seats = 2, plan = 'trial', createdAgoDays = 3, activeUntil = null, period, slots = [], tester = true } = {}) {
+function seedOrg({ seats = 2, plan = 'trial', createdAgoDays = 3, activeUntil = null, period, slots = [] } = {}) {
   store.clear();
-  if (tester) store.set('subscriptions/rani', { isTester: true }); // selama sandbox, lembaga baru hanya bisa dibayar akun tester
   const now = Date.now();
   store.set('orgs/org1', { name: 'Les Rani', ownerUid: 'rani', seats, plan, period, createdAt: ts(now - createdAgoDays * DAY), activeUntil: activeUntil ? ts(activeUntil) : undefined });
   store.set('orgs/org1/members/rani', { role: 'admin' });
@@ -441,35 +440,6 @@ test('V2 webhook: lunas → slot & masa aktif lembaga diperbarui, sisa uji coba 
   assert.strictEqual(inv.amount, 649000); assert.strictEqual(inv.seats, 7);
   await fns.midtransWebhook(webhookReq(r.orderId, 649000), fakeRes());
   assert.strictEqual(store.get('orgs/org1').activeUntil.toMillis(), org.activeUntil.toMillis(), 'notifikasi ganda tidak dobel');
-});
-
-test('V2 sandbox: lembaga uji coba milik akun biasa tidak bisa diaktifkan dengan bayar tiruan', async () => {
-  seedOrg({ tester: false });
-  const sent = fakeSnap();
-  await assert.rejects(fns.createOrgTransaction({ orgId: 'org1', action: 'subscribe', extra: 0, period: 'monthly' }, asRani), (e) => e.code === 'failed-precondition' && /belum dibuka/.test(e.message));
-  assert.strictEqual(sent.length, 0, 'tidak sampai ke Midtrans');
-  // order lama yang dibuat sebelum aturan ini
-  store.set('orders/LAMA', { type: 'org', orgId: 'org1', uid: 'rani', action: 'subscribe', extra: 0, period: 'monthly', grossAmount: 200000, status: 'pending' });
-  const res = fakeRes();
-  await fns.midtransWebhook(webhookReq('LAMA', 200000), res);
-  assert.strictEqual(res.code, 200);
-  assert.strictEqual(store.get('orgs/org1').plan, 'trial'); assert.strictEqual(store.get('orgs/org1').activeUntil, undefined);
-  assert.strictEqual(store.get('orders/LAMA').status, 'pending');
-});
-
-test('V2 sandbox: lembaga yang sudah pernah aktif tetap bisa memperpanjang', async () => {
-  for (const sisa of [15, -3]) {
-    seedOrg({ tester: false, plan: 'pro', period: 'monthly', createdAgoDays: 60, activeUntil: Date.now() + sisa * DAY });
-    fakeSnap();
-    const r = await fns.createOrgTransaction({ orgId: 'org1', action: 'subscribe', extra: 0, period: 'monthly' }, asRani);
-    await fns.midtransWebhook(webhookReq(r.orderId, 200000), fakeRes());
-    assert.ok(store.get('orgs/org1').activeUntil.toMillis() > Date.now() + 29 * DAY);
-  }
-});
-
-test('V2 production: semua lembaga bisa membayar', () => {
-  assert.strictEqual(OP.orgPayAllowed({ env: 'production', isTester: false, activeUntilMs: 0 }), true);
-  assert.strictEqual(OP.orgPayAllowed({ env: 'sandbox', isTester: false, activeUntilMs: 0 }), false);
 });
 
 test('V2 tambah slot di tengah bulan: bayar sisa hari, diskon 5 slot dihitung dari total', async () => {

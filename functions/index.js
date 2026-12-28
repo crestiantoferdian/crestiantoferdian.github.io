@@ -357,10 +357,6 @@ exports.createOrgTransaction = functions.https.onCall(async (data, context) => {
   if (order.grossAmount < 1000) throw new functions.https.HttpsError('invalid-argument', 'Nominal terlalu kecil.');
 
   const cfg = midtransCfg({ type: 'org' });
-  const payer = await db.collection('subscriptions').doc(uid).get();
-  if (!OP.orgPayAllowed({ env: cfg.env, isTester: payer.exists && payer.data().isTester === true, activeUntilMs: org.activeUntilMs })) {
-    throw new functions.https.HttpsError('failed-precondition', 'Pembayaran LLK Lembaga belum dibuka. Tulis ke support@leslesanku.com kalau ingin melanjutkan.');
-  }
   const orderId = `LLKO-${orgId.slice(0, 8)}-${now}`;
   const email = context.auth.token.email || null;
   const label = OP.orderLabel(order);
@@ -397,11 +393,6 @@ async function activateOrgOrder(orderId) {
     const orgSnap = await tx.get(orgRef);
     if (!orgSnap.exists) return { activated: false, order };
     const o = orgSnap.data();
-    const payer = await tx.get(db.collection('subscriptions').doc(order.uid));
-    if (!OP.orgPayAllowed({ env: midtransCfg(order).env, isTester: payer.exists && payer.data().isTester === true, activeUntilMs: o.activeUntil ? o.activeUntil.toMillis() : 0 })) {
-      console.warn('Pembayaran uji coba (sandbox) tidak mengaktifkan lembaga:', orderId);
-      return { activated: false, order };
-    }
     const now = Date.now();
     const next = OP.nextOrg({ ...o, activeUntilMs: o.activeUntil ? o.activeUntil.toMillis() : 0, createdAtMs: o.createdAt ? o.createdAt.toMillis() : now }, order, now);
     const until = admin.firestore.Timestamp.fromMillis(next.activeUntilMs);

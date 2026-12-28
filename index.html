@@ -14,6 +14,8 @@
 // Alamat langsung: leslesanku.com/v1 → login V1, leslesanku.com/v2 → LLK Lembaga.
 // Aplikasi Play Store (TWA) dibuka dengan referrer android-app:// — diingat per sesi
 // (sessionStorage, tidak bocor ke Chrome biasa) supaya fitur yang belum siap bisa disembunyikan.
+// LLK Lembaga (V2) disembunyikan sampai dirilis. Pintu masuknya hanya tampil di browser yang pernah memakainya.
+window.llkPernahLembaga=function(){ try{ return !window.llkIsPlayApp()&&/^(lembaga|mitra)$/.test(localStorage.getItem('llk_v2_anggota')||localStorage.getItem('llk_v2_choice')||''); }catch(e){ return false; } };
 window.llkIsPlayApp=function(){ try{ return sessionStorage.getItem('llk_play_app')==='1'; }catch(e){ return false; } };
 (function(){try{
   if(document.referrer.indexOf('android-app://')===0) sessionStorage.setItem('llk_play_app','1');
@@ -1557,7 +1559,7 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
         <span style="flex:1;min-width:0"><span style="display:block;font-weight:700;font-size:0.88rem">Pemilik lembaga / Guru Mitra?</span><span style="display:block;font-size:0.78rem;color:var(--muted);margin-top:1px">Masuk LLK Lembaga (V2)</span></span>
         <svg class="ico" aria-hidden="true" style="width:18px;height:18px;color:var(--muted);flex-shrink:0"><use href="#i-chevron-right"/></svg>
       </a>
-      <script>try{ if(window.llkIsPlayApp&&window.llkIsPlayApp()) document.getElementById('loginGateV2').style.display='none'; }catch(e){}</script>
+      <script>try{ if(!window.llkPernahLembaga()) document.getElementById('loginGateV2').style.display='none'; }catch(e){}</script>
       <div class="llk-login-foot"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Data tersimpan aman di akun Google-mu</div>
     </div>
   </div>
@@ -8697,10 +8699,10 @@ function renderLainnya(){
     `<div class="page-title-area"><div class="page-title">Lainnya</div><div class="page-sub">Pengaturan & manajemen data</div></div>
     <div class="lainnya-wrap">
       <div id="accountSectionSlot"></div>
-      ${window.llkIsPlayApp&&window.llkIsPlayApp()?'' /* LLK Lembaga (V2) belum dirilis di aplikasi Play Store */:`<div class="menu-card">
+      ${!window.llkPernahLembaga()?'' /* LLK Lembaga (V2) disembunyikan sampai dirilis */:`<div class="menu-card">
         <div class="menu-item" onclick="location.href='v2/?dari=v1'">
           <div class="menu-icon red">${llkI('users')}</div>
-          <div class="menu-text"><div class="menu-label">Punya guru lain? LLK Lembaga (uji coba)</div><div class="menu-desc">Bagi murid ke beberapa guru (Guru Admin + Guru Mitra). Data di sini tidak berubah.</div></div>
+          <div class="menu-text"><div class="menu-label">Buka LLK Lembaga (uji coba)</div><div class="menu-desc">Kembali ke lembagamu. Data di sini tidak berubah.</div></div>
           <span class="menu-arrow">${llkI('chevron-right')}</span>
         </div>
       </div>`}
@@ -11825,6 +11827,12 @@ function formatRpPlan(n){ return 'Rp'+Number(n).toLocaleString('id-ID'); }
 /* Kartu pilihan paket. opts.minTier: tampilkan hanya paket DI ATAS tier ini
    (dipakai saat batas murid tercapai). Paket yang cukup untuk jumlah murid
    aktif saat ini diberi tanda "Cocok untukmu". */
+// Aturan pemilik (28 Des 2026): tampil di atas pilihan paket, sebelum guru membayar. Hanya web;
+// pengembalian dana pembelian di aplikasi Play mengikuti Google Play.
+function noRefundHtml(){
+  if(llkPlayIsApp()) return '';
+  return '<div class="llk-callout llk-no-refund" style="max-width:360px;margin:0 auto 18px;text-align:left;font-size:0.86rem">'+llkI('alert')+'<div><b>Pembayaran yang sudah masuk tidak bisa dikembalikan.</b> Pastikan paket yang kamu pilih sudah tepat sebelum membayar.</div></div>';
+}
 function planCardsHtml(opts){
   opts=opts||{};
   // Aplikasi Play: Google menagih HARGA PENUH produk → jangan tampilkan harga/teks diskon naik paket (itu hanya berlaku di website).
@@ -11840,7 +11848,7 @@ function planCardsHtml(opts){
     return '<s style="opacity:0.55;font-weight:600">'+formatRpPlan(p)+'</s> '+formatRpPlan(Math.round(p*(1-llkUpgradeDiscount(per))));
   };
   const promo=!pct('monthly')?'Diskon '+pct('yearly')+'% naik ke paket tahunan':pct('monthly')===pct('yearly')?'Diskon '+pct('monthly')+'% khusus naik paket':'Diskon naik paket: bulanan '+pct('monthly')+'% · tahunan '+pct('yearly')+'%';
-  return (opts.upgrade?'<div style="max-width:360px;margin:0 auto 16px;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(135deg,#a8372a,#d4566a);color:#fff;font-weight:800;font-size:0.92rem;box-shadow:var(--shadow-md)">'+llkI('sparkle','sm')+' '+promo+'</div>':'')
+  return noRefundHtml()+(opts.upgrade?'<div style="max-width:360px;margin:0 auto 16px;padding:10px 14px;border-radius:var(--r-md);background:linear-gradient(135deg,#a8372a,#d4566a);color:#fff;font-weight:800;font-size:0.92rem;box-shadow:var(--shadow-md)">'+llkI('sparkle','sm')+' '+promo+'</div>':'')
     +'<div class="llk-plan-row">'+tiers.map(function(t){
     const isFit=fit&&fit.id===t.id;
     const limitText=t.limit===Infinity?'Murid aktif <b>tanpa batas</b>':'Maks. <b>'+t.limit+' murid aktif</b>';
