@@ -19,7 +19,7 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 - Notification URL production sudah diisi (28 Des).
 - ✅ **Server sudah production** (28 Des, 19.05 WIB). Uji bayar sungguhan Rp35.000 lewat QRIS lunas, notifikasi diterima, paket Pro Basic aktif.
 - Pengaturan dashboard Midtrans production: Finish Redirect URL `https://leslesanku.com/`; urutan cara bayar QRIS, GoPay, Virtual Account.
-- **Belum**: memastikan QRIS tampil paling atas di halaman bayar (mungkin hanya berlaku di mode popup, butuh Client Key) dan kembali ke LLK setelah bayar. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
+- **Belum**: memastikan QRIS tampil paling atas di halaman bayar (mungkin hanya berlaku di mode popup, butuh Client Key) dan kembali ke LLK setelah bayar.
 - Tes: `tests/midtrans-mode.test.cjs`.
 
 ## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
@@ -83,8 +83,8 @@ Laporan pemilik: pendaftar baru menerima dua Telegram di menit yang sama (19.38 
 - Perbaikan `onUserCreate` (`functions/index.js`): cek & tulis `subscriptions/{uid}` dan `trialUsage` dalam **satu transaksi**. Kalau `subscriptions/{uid}` sudah ada → kejadian ulangan, dilewati tanpa menulis dan tanpa email/Telegram. `trialUsage` dengan `firstUid` = uid yang sama tidak dianggap "sudah pernah trial". Celah hapus-akun-lalu-daftar-lagi tetap tertutup.
 - 4 tes baru (kejadian ganda berurutan & bersamaan, trialUsage milik sendiri, notifikasi hanya sekali); keempatnya gagal di kode lama. Tes functions 85 lulus.
 - Berlaku untuk website (PWA) dan aplikasi Android (Capacitor) karena keduanya memakai Cloud Functions yang sama.
-- **Perlu deploy functions** (Cloud Shell `~/llk`: ambil kode terbaru, `cd functions && npm ci && npm test`, lalu `npx -y firebase-tools@13 deploy --only functions:onUserCreate --project llk-67a30`).
-- Akun yang sudah terkena (kairos plus, 11 Des 2026) perlu dipulihkan manual di Firestore `subscriptions/{uid}`.
+- ✅ **Sudah terpasang 28 Des 2026** (`onUserCreate`, 86 tes lulus). Dicek di Firestore (hanya membaca): dari 5 akun ber-`trialDenied`, hanya 1 yang salah ditolak (11 Des, 19.37 WIB).
+- Akun yang sudah terkena (kairos plus, 11 Des 2026) per 28 Des masih `expired`, belum dipulihkan (menunggu izin pemilik): `status` trial, `trialEndsAt` 31 hari, hapus `trialDenied`.
 - Belum diselesaikan: "Daftar lewat: tidak diketahui" untuk akun itu (aplikasi tidak melapor dalam 45 dtk); penyebabnya belum dipastikan.
 
 ## ✉️ V1: tombol Kirim progres hilang di kartu yang di-reschedule (5 Des 2026, branch `fix/sembunyikan-kirim-progres-reschedule`)
