@@ -7,6 +7,7 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 ## 📣 Web: siap untuk iklan (28 Des 2026)
 Permintaan pemilik: betulkan kekurangan sebelum iklan 1 Jan 2027. Ditayangkan satu per satu.
 1. **Login dari Instagram/Facebook/TikTok**: Google menolak login di browser bawaan aplikasi itu. `llk-luar.js` (dimuat di `index.html` & `v2/index.html`) mengenalinya (`llkInAppBrowser`) dan menampilkan petunjuk (`llkShowOpenOutside`): Android ada tombol Buka di Chrome (`intent://`), iPhone salin alamat + langkah (Instagram memblokir tombol pembuka Safari). Parameter iklan (fbclid, utm) ikut dibawa. Tidak perlu di Android LLK (login native). Tes: `tests/iklan-login.sim.cjs`. **Belum dicoba di HP asli.**
+2. **Halaman pertama**: `llk-awal.js` (dimuat hanya bila `window.llkPicking`) menggantikan layar pilih peran: manfaat, contoh tampilan (murid contoh), harga, gratis 31 hari, tanya jawab. Tombol utama masuk ke V1; Lembaga & Guru Mitra di bagian bawah, ditandai masih uji coba. Harga di situ harus sama dengan `LLK_TIERS` (dijaga tes). Tidak tampil di aplikasi Android. Tes: `tests/iklan-awal.sim.cjs`.
 
 ## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
 - Asal: ada guru yang bingung saat muridnya membayar. Tombol hijau di kartu "Perlu Bayar" kini **Sudah Bayar** (`llkPayBill`): bertanya dulu (jumlah pertemuan + nominal), lalu mencatat lunas sebesar tagihan lewat jalur `saveCustomPay` yang sudah ada. Tidak ada bentuk data baru.
