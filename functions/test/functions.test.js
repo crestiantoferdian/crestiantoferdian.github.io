@@ -89,7 +89,7 @@ Module._load = function (req, ...rest) {
   return origLoad.call(this, req, ...rest);
 };
 const fns = require('../index.js');
-const { trialKey, nextSubscription } = require('../plans.js');
+const { trialKey, nextSubscription, PLANS } = require('../plans.js');
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -248,10 +248,33 @@ test('webhook: signature salah ditolak', async () => {
   store.set('orders/O2', { uid: 'u1', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
   const req = webhookReq('O2', 75000);
   req.body.signature_key = 'palsu';
+  global.fetch = async () => ({ ok: true, json: async () => ({ status_code: '404' }) });
   const res = fakeRes();
   await fns.midtransWebhook(req, res);
   assert.strictEqual(res.code, 403);
   assert.strictEqual(store.get('subscriptions/u1'), undefined);
+});
+
+// Kunci tanda tangan Midtrans bisa berbeda dari Server Key (sejak 28 Okt 2026)
+test('webhook: signature kunci lain → status ditanyakan ke Midtrans, isi notifikasi tidak dipercaya', async () => {
+  const kirim = async (id, st) => {
+    store.set('orders/' + id, { uid: 'u2s', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
+    const req = webhookReq(id, 75000);
+    req.body.signature_key = 'kunci-lain';
+    let asked = null;
+    global.fetch = async (url, opts) => { asked = { url, auth: opts.headers.Authorization }; return { ok: true, json: async () => ({ order_id: id, ...st }) }; };
+    const res = fakeRes();
+    await fns.midtransWebhook(req, res);
+    return { res, asked };
+  };
+  const belum = await kirim('S1', { transaction_status: 'pending', gross_amount: '75000.00' });
+  assert.equal(store.get('orders/S1').status, 'pending'); // notifikasi mengaku lunas, Midtrans bilang belum
+  assert.match(belum.asked.url, /\/v2\/S1\/status$/);
+  assert.equal(belum.asked.auth, 'Basic ' + Buffer.from('SB-TEST-KEY:').toString('base64'));
+  await kirim('S2', { transaction_status: 'settlement', gross_amount: '1000.00' });
+  assert.equal(store.get('orders/S2').status, 'pending');
+  await kirim('S3', { transaction_status: 'settlement', gross_amount: '75000.00' });
+  assert.equal(store.get('orders/S3').status, 'paid');
 });
 
 test('webhook: notifikasi ganda tidak memperpanjang dua kali', async () => {
@@ -457,6 +480,7 @@ test('V2 webhook: kunci V2 terpisah dari V1 (V1 production, V2 sandbox)', async 
   store.set('orders/V1X', { uid: 'u1', plan: 'up_monthly', grossAmount: 75000, status: 'pending' });
   const req = webhookReq('V1X', 75000);
   req.body.signature_key = crypto.createHash('sha512').update('V1X' + '200' + '75000.00' + 'KUNCI-LAIN').digest('hex');
+  global.fetch = async () => ({ ok: true, json: async () => ({ status_code: '404' }) });
   const res = fakeRes();
   await fns.midtransWebhook(req, res);
   assert.strictEqual(res.code, 403);
@@ -837,4 +861,40 @@ test('playRtdn: notifikasi uji & paket lain diabaikan tanpa error', async () => 
   store.clear();
   assert.strictEqual(await fns.playRtdn({ json: { packageName: 'com.leslesanku.app', testNotification: { version: '1.0' } } }), null);
   assert.strictEqual(await fns.playRtdn({ json: { packageName: 'com.lain.app', subscriptionNotification: { purchaseToken: 'X' } } }), null);
+});
+
+// ── Beli dua kali: tidak ada pembayaran yang hangus ────────────────
+async function bayarDua(a, b, { bersamaan = false, awal = null, extraB = {} } = {}) {
+  store.clear();
+  if (awal) store.set('subscriptions/u1', awal);
+  const t0 = Date.now();
+  store.set('orders/A', { uid: 'u1', plan: a, grossAmount: PLANS[a].price, status: 'pending' });
+  store.set('orders/B', { uid: 'u1', plan: b, grossAmount: PLANS[b].price, status: 'pending', ...extraB });
+  const kirim = (id, plan) => fns.midtransWebhook(webhookReq(id, PLANS[plan].price), fakeRes());
+  if (bersamaan) await Promise.all([kirim('A', a), kirim('B', b)]); else { await kirim('A', a); await kirim('B', b); }
+  const s = store.get('subscriptions/u1');
+  return { tier: s.tier, plan: s.plan, hari: Math.round((s.subscriptionEndsAt.toMillis() - t0) / DAY * 10) / 10 };
+}
+test('beli 2x paket sama → 60 hari, berurutan maupun hampir bersamaan', async () => {
+  assert.deepStrictEqual(await bayarDua('basic_monthly', 'basic_monthly'), { tier: 'basic', plan: 'basic_monthly', hari: 60 });
+  assert.deepStrictEqual(await bayarDua('basic_monthly', 'basic_monthly', { bersamaan: true }), { tier: 'basic', plan: 'basic_monthly', hari: 60 });
+});
+test('beli bulanan lalu tahunan di paket yang sama → 395 hari', async () => {
+  assert.strictEqual((await bayarDua('up_monthly', 'up_yearly')).hari, 395);
+});
+test('beli 2x beda paket: paket tertinggi dipakai, uang paket satunya menjadi tambahan hari', async () => {
+  for (const bersamaan of [false, true]) {
+    // Basic Rp35.000 = 10,5 hari Unlimited → dibulatkan 11 hari
+    assert.deepStrictEqual(await bayarDua('basic_monthly', 'unlimited_monthly', { bersamaan }), { tier: 'unlimited', plan: 'unlimited_monthly', hari: 41 });
+    assert.deepStrictEqual(await bayarDua('unlimited_monthly', 'basic_monthly', { bersamaan }), { tier: 'unlimited', plan: 'unlimited_monthly', hari: 41 });
+  }
+  assert.deepStrictEqual(await bayarDua('unlimited_yearly', 'basic_monthly'), { tier: 'unlimited', plan: 'unlimited_yearly', hari: 378 });
+});
+test('naik paket dengan harga diskon: sisa paket lama tidak dibawa (seperti tertulis di aplikasi)', async () => {
+  assert.strictEqual((await bayarDua('basic_monthly', 'unlimited_monthly', { extraB: { discount: 'upgrade50' } })).hari, 30);
+});
+test('membeli paket rendah berulang tidak lebih murah daripada paket tinggi', () => {
+  const now = 1000 * DAY, cur = { status: 'active', tier: 'unlimited', plan: 'unlimited_monthly', subscriptionEndsMs: now + DAY };
+  const r = nextSubscription(cur, 'basic_monthly', now, { hitungNilai: true });
+  assert.ok((r.subscriptionEndsMs - cur.subscriptionEndsMs) / DAY <= Math.ceil(30 * 35000 / 100000));
 });

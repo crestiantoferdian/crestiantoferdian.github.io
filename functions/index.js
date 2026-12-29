@@ -41,6 +41,14 @@ function midtransCfg(order) {
     api: prod ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com',
   };
 }
+// Status transaksi langsung dari Midtrans; null kalau transaksi order itu tidak ada / kunci ditolak.
+async function fetchMidtransStatus(cfg, orderId) {
+  const resp = await fetch(`${cfg.api}/v2/${encodeURIComponent(orderId)}/status`, {
+    headers: { Accept: 'application/json', Authorization: midtransAuthHeader(cfg.key) },
+  });
+  const st = await resp.json().catch(() => null);
+  return st && st.transaction_status && String(st.order_id) === orderId ? st : null;
+}
 function isPaidStatus(transaction_status, fraud_status) {
   return (transaction_status === 'capture' && fraud_status === 'accept') ||
     transaction_status === 'settlement';
@@ -435,16 +443,18 @@ async function activateOrder(orderId) {
       cur && {
         status: cur.status,
         tier: cur.tier,
+        plan: cur.plan,
         subscriptionEndsMs: cur.subscriptionEndsAt ? cur.subscriptionEndsAt.toMillis() : 0,
       },
       order.plan,
-      now
+      now,
+      { hitungNilai: true, diskon: !!order.discount }
     );
     tx.set(
       subRef,
       {
         status: 'active',
-        plan: order.plan,
+        plan: next.plan,
         tier: next.tier,
         subscriptionEndsAt: admin.firestore.Timestamp.fromMillis(next.subscriptionEndsMs),
         lastOrderId: orderId,
@@ -497,13 +507,9 @@ async function activateOrder(orderId) {
  */
 exports.midtransWebhook = functions.runWith({ secrets: [FERCASH_SECRET] }).https.onRequest(async (req, res) => {
   try {
-    const { order_id, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
-
-    const sig = (key) => crypto.createHash('sha512').update(order_id + status_code + gross_amount + key).digest('hex');
-    if (sig(MIDTRANS_SERVER_KEY) !== signature_key && sig(MIDTRANS_V2_SERVER_KEY) !== signature_key) {
-      console.warn('Signature tidak cocok, notifikasi ditolak:', order_id);
-      return res.status(403).send('Invalid signature');
-    }
+    const { order_id, status_code, signature_key } = req.body || {};
+    let { gross_amount, transaction_status, fraud_status } = req.body || {};
+    if (typeof order_id !== 'string' || !order_id || order_id.includes('/')) return res.status(400).send('Bad request');
 
     const orderRef = db.collection('orders').doc(order_id);
     const orderSnap = await orderRef.get();
@@ -512,10 +518,17 @@ exports.midtransWebhook = functions.runWith({ secrets: [FERCASH_SECRET] }).https
       return res.status(404).send('Order not found');
     }
     const order = orderSnap.data();
-    // Kunci yang cocok harus kunci milik jenis order ini (V1 / V2)
-    if (sig(midtransCfg(order).key) !== signature_key) {
-      console.warn('Signature bukan dari kunci order ini, ditolak:', order_id);
-      return res.status(403).send('Invalid signature');
+    const cfg = midtransCfg(order); // kunci milik jenis order ini (V1 / V2)
+    const expected = crypto.createHash('sha512').update(order_id + status_code + gross_amount + cfg.key).digest('hex');
+    if (expected !== signature_key) {
+      // Sejak 28 Okt 2026 Midtrans menandatangani notifikasi dengan "Signature Secret Key", yang bisa
+      // berbeda dari Server Key. Isi notifikasi seperti itu TIDAK dipercaya: tanyakan langsung ke Midtrans.
+      const st = await fetchMidtransStatus(cfg, order_id);
+      if (!st) {
+        console.warn('Signature tidak cocok & transaksi tidak ada di Midtrans, ditolak:', order_id);
+        return res.status(403).send('Invalid signature');
+      }
+      ({ gross_amount, transaction_status, fraud_status } = st);
     }
     if (Number(gross_amount) !== Number(order.grossAmount)) {
       console.warn('Nominal tidak cocok dengan order, diabaikan:', order_id, gross_amount, order.grossAmount);
@@ -582,12 +595,8 @@ exports.checkMidtransPayment = functions.runWith({ secrets: [FERCASH_SECRET] }).
     if (order.createdAt && order.createdAt.toMillis() < sevenDaysAgo) continue;
     checked++;
     const cfg = midtransCfg(order);
-    const resp = await fetch(`${cfg.api}/v2/${encodeURIComponent(doc.id)}/status`, {
-      headers: { Accept: 'application/json', Authorization: midtransAuthHeader(cfg.key) },
-    });
-    const st = await resp.json().catch(() => ({}));
-    // Belum ada transaksi (pembeli belum memilih metode bayar) → lewati
-    if (!st || !st.transaction_status || String(st.order_id) !== doc.id) continue;
+    const st = await fetchMidtransStatus(cfg, doc.id);
+    if (!st) continue; // belum ada transaksi (pembeli belum memilih metode bayar) → lewati
     if (Number(st.gross_amount) !== Number(order.grossAmount)) {
       console.warn('Nominal status tidak cocok dengan order:', doc.id);
       continue;

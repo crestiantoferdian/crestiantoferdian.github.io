@@ -24,15 +24,17 @@ LAMA=$(get MIDTRANS_SERVER_KEY)
 [ -n "$LAMA" ] || { echo "BERHENTI: MIDTRANS_SERVER_KEY lama tidak ditemukan. Belum ada yang diubah."; exit 1; }
 read -rsp "Tempel Server Key PRODUCTION Midtrans lalu tekan Enter (tidak akan terlihat): " BARU; echo
 BARU=$(printf '%s' "$BARU" | tr -d '[:space:]')
+# Awalan kunci buatan baru tidak didokumentasikan Midtrans; penentunya cek langsung di bawah.
 case "$BARU" in
-  Mid-server-*) ;;
-  *) echo "BERHENTI: itu bukan Server Key production (harus diawali Mid-server-). Belum ada yang diubah."; exit 1;;
+  ""|SB-*|*client*) echo "BERHENTI: itu bukan Server Key production. Belum ada yang diubah."; exit 1;;
+  *[!A-Za-z0-9_.-]*) echo "BERHENTI: isi yang ditempel bukan kunci Midtrans. Belum ada yang diubah."; exit 1;;
 esac
 
 # Cek kunci ke Midtrans (hanya bertanya status order yang tidak ada; kunci lewat stdin, bukan argumen).
 JAWAB=$(printf 'user = "%s:"\n' "$BARU" | curl -sS -m 20 -K - -H 'Accept: application/json' https://api.midtrans.com/v2/LLK-CEK-KUNCI/status || true)
 case "$JAWAB" in
   *'"404"'*) echo "Kunci diterima Midtrans mode asli.";;
+  *'"403"'*) echo "BERHENTI: izin Core API kunci ini belum Read. Belum ada yang diubah."; exit 1;;
   *) echo "BERHENTI: kunci belum diterima Midtrans mode asli. Belum ada yang diubah."; exit 1;;
 esac
 

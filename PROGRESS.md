@@ -1,19 +1,35 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
+_Terakhir diperbarui: 29 Des 2026 (pengingat les dari Chrome mengecek absen terbaru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
-## 🔔 V1 + worker: cek absen sebelum pengingat les bunyi (28 Des 2026, branch `fitur/pengingat-cek-absen`, BELUM TAYANG)
+## 🔔 V1 + worker: cek absen sebelum pengingat les bunyi (28 Des 2026, tayang 29 Des 2026)
 - Bug 1 (Daftar Bug): pengingat Chrome tetap muncul walau murid sudah Izin di perangkat lain. Cara 2, disetujui pemilik 21 Des.
 - Web: `llkDaftarCekAbsen` mendaftarkan ID pengingat les yang sudah dititipkan (action `daftar`), termasuk yang lama, tanpa menjadwalkan ulang. Tanda `cek:1` di `llk_push_ids`. Tidak ada bentuk data baru di akun guru.
 - Worker: catatan di D1 `llk-pengingat` (binding `DB`), Cron tiap menit (`scheduled`) memeriksa pengingat ≤3 menit lagi, membaca absen tanggal itu (field mask) lalu jadwal, dan membatalkan yang Izin/Off/Alpa/Libur/Hadir/dipindah/nonaktif. Gagal baca = pengingat tetap terkirim karena tetap dititipkan di OneSignal.
 - Jadwal hanya dinilai kalau data cloud berubah setelah pengingat didaftarkan. Aturan jadwal (`lesMurid`) menyalin `getStudentsForDay`; ubah keduanya bersama (dijaga tes).
 - Kunci: secret `FIREBASE_KUNCI` dari `tools/kunci-pengingat.sh` (Cloud Shell, izin hanya `datastore.entities.get`). Halaman `/cek` di worker menunjukkan keadaan pemasangan.
 - `worker/onesignal-bridge-worker.js` di repo ini kembali jadi sumber utama (disamakan dulu dengan versi 7 Des di llk-app).
-- **Urutan tayang**: pemilik memasang kunci, D1, kode, dan Cron di Cloudflare; `/cek` semua ✅; baru gabung branch ini ke `main`.
+- Terpasang 29 Des 2026: kunci (oleh pemilik), D1, kode worker, dan Cron di Cloudflare. Worker lebih dulu, web belakangan. Mematikan: `bash tools/kunci-pengingat.sh --cabut` di Cloud Shell; pengingat kembali seperti dulu.
 - Tidak perlu di Capacitor (Android memakai pengingat lokal).
 - Tes: `tests/pengingat-cek-absen.test.mjs` (juga lulus dengan emulator Firestore), `tests/v1-cek-absen.sim.cjs`.
+
+## 📣 Web: siap untuk iklan (28 Des 2026)
+Permintaan pemilik: betulkan kekurangan sebelum iklan 1 Jan 2027. Ditayangkan satu per satu.
+1. **Login dari Instagram/Facebook/TikTok**: Google menolak login di browser bawaan aplikasi itu. `llk-luar.js` (dimuat di `index.html` & `v2/index.html`) mengenalinya (`llkInAppBrowser`) dan menampilkan petunjuk (`llkShowOpenOutside`): Android ada tombol Buka di Chrome (`intent://`), iPhone salin alamat + langkah (Instagram memblokir tombol pembuka Safari). Parameter iklan (fbclid, utm) ikut dibawa. Tidak perlu di Android LLK (login native). Tes: `tests/iklan-login.sim.cjs`. **Belum dicoba di HP asli.**
+2. **Halaman pertama**: `llk-awal.js` (dimuat hanya bila `window.llkPicking`) menggantikan layar pilih peran: manfaat, contoh tampilan (murid contoh), harga, gratis 31 hari, tanya jawab. Tombol utama masuk ke V1; Lembaga & Guru Mitra di bagian bawah, ditandai masih uji coba. Harga di situ harus sama dengan `LLK_TIERS` (dijaga tes). Tidak tampil di aplikasi Android. Tes: `tests/iklan-awal.sim.cjs`.
+3. **Ukur hasil iklan**: `llk-iklan.js` mengirim `CompleteRegistration` (akun baru web) dan `Purchase` (pesanan yang dibuat di browser itu dan dinyatakan lunas server lewat `lastOrderId`, mode asli saja) ke Pixel yang sama, lewat satu permintaan gambar tanpa skrip Meta di dalam aplikasi. Hanya bila browser punya penanda iklan (`_fbp`/`_fbc`); tanpa nama, email, nomor order, data murid; tidak di aplikasi Android. Kebijakan privasi bagian 4 ikut diperbarui. Tes: `tests/iklan-ukur.sim.cjs`. **Belum dipastikan diterima di Meta Events Manager.**
+4. **LLK Lembaga ditandai uji coba**: di halaman pertama, di menu Lainnya V1, dan di dua jendela pembayaran V2 (`ujiCobaHtml`, hilang sendiri kalau `BL.MIDTRANS_V2.production` true): pembayaran hanya simulasi, jangan kirim uang. Akses lembaga yang sudah ada tidak berubah. **Bayar tiruan (sandbox) masih bisa mengaktifkan lembaga: dibiarkan atas keputusan pemilik (28 Des).** Perbaikan servernya pernah ditulis di commit `752a6e9` lalu dikeluarkan lagi dari `functions/` supaya tidak ikut terpasang; jangan dipasang tanpa bertanya.
+5. **Bantuan**: menu Lainnya → Bantuan (`renderBantuan`, email support@leslesanku.com, alamat bisa disalin) dan kontak di layar langganan berakhir. Tes: `tests/iklan-bantuan.sim.cjs`. **Perlu dibawa ke Android.** Aturan pengembalian dana: lihat bagian "LLK Lembaga disembunyikan & aturan pembayaran".
+
+## 🙈 LLK Lembaga disembunyikan & aturan pembayaran (28 Des 2026)
+- **Keputusan pemilik**: LLK Lembaga (V2) disembunyikan dulu. **Rencana rilis: kalau LLK versi sekarang (V1) sudah 6 bulan tanpa update.** Kode, data, dan aturan database tidak dihapus.
+- Pintu masuk di halaman pertama, layar login, dan menu Lainnya hanya tampil di browser yang pernah memakai Lembaga (`llkPernahLembaga`). Di `/v2/`, pendaftaran lembaga baru ditutup (`LEMBAGA_RILIS=false` di `v2/app.js`, layar `renderBelumRilis`); anggota lama & link undangan tetap jalan. Untuk merilis: `LEMBAGA_RILIS=true` dan kembalikan pintu masuknya.
+- Dicek 28 Des (hanya baca): 5 lembaga terdaftar, masing-masing 1 anggota, semua masa aktifnya sudah lewat (terakhir 23 Nov).
+- **Uang kembali**: keputusan akhir pemilik (28 Des): "kita ikut undang-undang saja". Tulisan "tidak bisa dikembalikan" dihapus; di dekat harga kini ajakan mencoba gratis & memilih paket dengan tepat, kendala pembayaran ke Bantuan (`planHintHtml` di V1, `.aw-tip` di halaman pertama; tidak di aplikasi Play). Kompensasi 1 bulan masih "mungkin": jangan ditulis sebagai janji.
+- **Beli 2x** (PR #222): paket sama → masa bertambah. Beda paket → paket tertinggi dipakai, uang paket satunya menjadi tambahan hari senilai harganya. Naik paket dengan harga diskon: sisa lama tidak dibawa. **Terpasang di server 28 Des 2026** (`midtransWebhook`, `checkMidtransPayment`, commit `d361557`, atas izin pemilik); belum diuji dengan dua pembayaran sungguhan.
+- Tes: `tests/iklan-awal.sim.cjs`, `npm run test:belumrilis`.
 
 ## 💚 V1: tombol "Sudah Bayar" kembali di kartu Pembayaran (28 Des 2026, branch `perjelas-tombol-pembayaran`)
 - Asal: ada guru yang bingung saat muridnya membayar. Tombol hijau di kartu "Perlu Bayar" kini **Sudah Bayar** (`llkPayBill`): bertanya dulu (jumlah pertemuan + nominal), lalu mencatat lunas sebesar tagihan lewat jalur `saveCustomPay` yang sudah ada. Tidak ada bentuk data baru.
@@ -26,7 +42,11 @@ _Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
 - Halaman bayar kini **mengikuti mode server**: `llkEnsureSnap(redirectUrl)` membaca alamat pembayaran dari server lalu memuat snap.js yang cocok (`window.LLK_MIDTRANS`). Aman digabung sebelum server pindah.
 - Client Key production **belum diisi** (`LLK_MIDTRANS.production.clientKey`); selama kosong, mode asli membuka halaman bayar Midtrans langsung.
 - Server: pemilik menjalankan `bash tools/midtrans-production.sh` di Cloud Shell. Hanya 3 fungsi Midtrans yang dipasang; kunci sandbox lama dipindah ke `MIDTRANS_V2_SERVER_KEY`. Batal: `--batal`.
-- **Belum**: Notification URL production, menjalankan skrip server, uji bayar sungguhan. PR #201 (`onUserCreate`) juga belum di-deploy (terakhir 9 Nov) dan TIDAK ikut skrip ini.
+- Sejak 28 Okt 2026 Midtrans menandatangani notifikasi dengan **Signature Secret Key**, bukan Server Key, dan Server Key hanya tampil sekali saat dibuat. `midtransWebhook` kini: tanda tangan tidak cocok → status ditanyakan langsung ke Midtrans (`fetchMidtransStatus`), isi notifikasi tidak dipercaya. Izin kunci LLK-web: Snap Checkout Write, Core API Read, lainnya None.
+- Notification URL production sudah diisi (28 Des).
+- ✅ **Server sudah production** (28 Des, 19.05 WIB). Uji bayar sungguhan Rp35.000 lewat QRIS lunas, notifikasi diterima, paket Pro Basic aktif.
+- Pengaturan dashboard Midtrans production: Finish Redirect URL `https://leslesanku.com/`; urutan cara bayar QRIS, GoPay, Virtual Account.
+- **Belum**: memastikan QRIS tampil paling atas di halaman bayar (mungkin hanya berlaku di mode popup, butuh Client Key) dan kembali ke LLK setelah bayar.
 - Tes: `tests/midtrans-mode.test.cjs`.
 
 ## 🐞 V1: bug kumpulan ke-2 (26 Des 2026, branch `fix/kumpulan-2-des26`)
@@ -90,8 +110,8 @@ Laporan pemilik: pendaftar baru menerima dua Telegram di menit yang sama (19.38 
 - Perbaikan `onUserCreate` (`functions/index.js`): cek & tulis `subscriptions/{uid}` dan `trialUsage` dalam **satu transaksi**. Kalau `subscriptions/{uid}` sudah ada → kejadian ulangan, dilewati tanpa menulis dan tanpa email/Telegram. `trialUsage` dengan `firstUid` = uid yang sama tidak dianggap "sudah pernah trial". Celah hapus-akun-lalu-daftar-lagi tetap tertutup.
 - 4 tes baru (kejadian ganda berurutan & bersamaan, trialUsage milik sendiri, notifikasi hanya sekali); keempatnya gagal di kode lama. Tes functions 85 lulus.
 - Berlaku untuk website (PWA) dan aplikasi Android (Capacitor) karena keduanya memakai Cloud Functions yang sama.
-- **Perlu deploy functions** (Cloud Shell `~/llk`: ambil kode terbaru, `cd functions && npm ci && npm test`, lalu `npx -y firebase-tools@13 deploy --only functions:onUserCreate --project llk-67a30`).
-- Akun yang sudah terkena (kairos plus, 11 Des 2026) perlu dipulihkan manual di Firestore `subscriptions/{uid}`.
+- ✅ **Sudah terpasang 28 Des 2026** (`onUserCreate`, 86 tes lulus). Dicek di Firestore (hanya membaca): dari 5 akun ber-`trialDenied`, hanya 1 yang salah ditolak (11 Des, 19.37 WIB).
+- Akun yang sudah terkena (kairos plus, 11 Des 2026) per 28 Des masih `expired`, belum dipulihkan (menunggu izin pemilik): `status` trial, `trialEndsAt` 31 hari, hapus `trialDenied`.
 - Belum diselesaikan: "Daftar lewat: tidak diketahui" untuk akun itu (aplikasi tidak melapor dalam 45 dtk); penyebabnya belum dipastikan.
 
 ## ✉️ V1: tombol Kirim progres hilang di kartu yang di-reschedule (5 Des 2026, branch `fix/sembunyikan-kirim-progres-reschedule`)
