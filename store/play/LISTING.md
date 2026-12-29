@@ -82,4 +82,4 @@ Jenis data yang **dikumpulkan** (semua: *tidak dibagikan*, *wajib untuk fungsi a
 | ID perangkat atau ID lain | **ID perangkat atau ID lain** | ID langganan notifikasi push (OneSignal) untuk pengingat jadwal |
 
 Yang **tidak** dikumpulkan: lokasi, kontak HP, SMS, riwayat browser, data kesehatan, data analitik/iklan.
-**Foto progres TIDAK dicentang**: foto hanya disimpan di HP (IndexedDB) dan tidak pernah dikirim ke server — menurut aturan Google, data yang tidak meninggalkan perangkat tidak termasuk "dikumpulkan".
+**Foto dan video → Foto: DICENTANG mulai 29 Des 2026** (opsional, fungsi aplikasi, tidak dibagikan): foto progres kini disalin ke akun guru supaya tidak hilang saat ganti HP.

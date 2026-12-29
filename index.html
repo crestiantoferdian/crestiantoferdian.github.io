@@ -539,6 +539,9 @@ button:disabled{opacity:.55;cursor:default}
 .s-note-preview span{overflow:hidden;text-overflow:ellipsis}
 .att-btns{display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap;overflow:hidden;max-height:0;opacity:0;margin-top:0;
   transition:max-height var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out),margin-top var(--d2) var(--ease-out)}
+/* Petunjuk absen untuk guru baru, hilang saat kartu dibuka */
+.s-petunjuk{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:6px 12px;border-radius:999px;background:var(--card2);color:var(--red-text);font-size:0.8rem;font-weight:600}
+.s-item.expanded .s-petunjuk{display:none}
 .s-item.expanded .att-btns{max-height:96px;opacity:1;margin-top:10px}
 .s-item .past-info{max-height:0;opacity:0;overflow:hidden;transition:max-height var(--d3) var(--ease-out),opacity var(--d2) var(--ease-out)}
 .s-item.expanded .past-info{max-height:120px;opacity:1;margin-top:8px}
@@ -2242,7 +2245,11 @@ function idbGetAllPhotos(){
     });
   }).catch(function(err){ console.error('Gagal baca foto dari IndexedDB:',err); return {}; });
 }
+// Dipakai semua perubahan foto dari HP ini: simpan di HP + antrekan ke akun guru
 function idbSetPhotos(key, photosArr){
+  return idbSetPhotosLokal(key, photosArr).then(function(){ llkFotoAntre(key); });
+}
+function idbSetPhotosLokal(key, photosArr){
   return idbOpenPhotoDb().then(function(db){
     return new Promise(function(resolve,reject){
       const tx=db.transaction(LLK_PHOTO_STORE,'readwrite');
@@ -2254,6 +2261,143 @@ function idbSetPhotos(key, photosArr){
     });
   }).catch(function(err){ console.error('Gagal simpan foto ke IndexedDB:',err); });
 }
+/* ═══ FOTO PROGRES IKUT TERSIMPAN DI AKUN GURU (29 Des 2026, disetujui pemilik) ═══
+   Dulu foto hanya ada di HP, jadi hilang kalau guru ganti HP. Sekarang disalin ke Firestore,
+   di bawah backups/{uid} (aturan yang sama: hanya pemilik akun yang bisa membaca):
+     fotoDaftar/{id}   : {k:kunci catatan, n:jumlah bagian (0 = fotonya dihapus), v:versi, by:perangkat, u:waktu server}
+     fotoIsi/{id}~{i}  : {p:[foto,...]} (dipecah supaya tidak melewati batas 1 MB per dokumen)
+   Data murid/absensi (backups/{uid}/parts) TIDAK disentuh. Kalau foto di HP dan di akun sama-sama
+   berubah, keduanya digabung, tidak ada yang dibuang. Status per akun: localStorage llk_foto_{uid}. */
+const LLK_FOTO_BAGIAN=700000; // panjang teks maksimal per dokumen
+let _llkFotoJalan=false,_llkFotoLagi=false,_llkFotoT=null,_llkFotoGagal=0;
+function llkFotoStatus(uid, ubah){
+  let st; try{ st=JSON.parse(localStorage.getItem('llk_foto_'+uid)||'null'); }catch(e){}
+  st=st||{seen:0,v:'',antre:{},awal:false};
+  if(ubah){ ubah(st); try{ localStorage.setItem('llk_foto_'+uid, JSON.stringify(st)); }catch(e){} }
+  return st;
+}
+function llkFotoPerangkat(){
+  let d=localStorage.getItem('llk_foto_dev');
+  if(!d){ d=Math.random().toString(36).slice(2,12); try{ localStorage.setItem('llk_foto_dev',d); }catch(e){} }
+  return d;
+}
+function llkFotoAntre(key){
+  const uid=(currentUser&&currentUser.uid)||((getDataOwner()||{}).uid);
+  if(!uid) return; // belum login: ikut terkirim saat login pertama (st.awal)
+  llkFotoStatus(uid,function(st){ st.antre[key]=Math.random().toString(36).slice(2,8); });
+  llkFotoSync(1500);
+}
+function idbGetPhotos(key){
+  return idbOpenPhotoDb().then(function(db){ return new Promise(function(resolve,reject){
+    const q=db.transaction(LLK_PHOTO_STORE,'readonly').objectStore(LLK_PHOTO_STORE).get(key);
+    q.onsuccess=function(){ resolve(q.result||[]); }; q.onerror=function(){ reject(q.error); };
+  }); });
+}
+function llkFotoSync(delay){
+  clearTimeout(_llkFotoT);
+  _llkFotoT=setTimeout(function(){
+    if(_llkFotoJalan){ _llkFotoLagi=true; return; }
+    if(!llkFotoBoleh((currentUser||{}).uid)||!navigator.onLine) return;
+    _llkFotoJalan=true;
+    llkFotoSyncSekarang(currentUser.uid).then(function(){ _llkFotoGagal=0; },function(err){
+      console.warn('Sinkron foto progres gagal, dicoba lagi nanti:',err);
+      if(++_llkFotoGagal<=5) llkFotoSync(60000);
+    }).then(function(){ _llkFotoJalan=false; if(_llkFotoLagi){ _llkFotoLagi=false; llkFotoSync(1000); } });
+  }, delay||0);
+}
+// Hanya kalau data di HP ini memang milik akun yang sedang login
+function llkFotoBoleh(uid){
+  return !!(uid&&fbDb&&currentUser&&currentUser.uid===uid&&_cloudReadyToPush&&!_cloudPulling&&!_llkDeletingAccount&&(getDataOwner()||{}).uid===uid);
+}
+function llkFotoWaktu(p){ // jangan menunggu selamanya kalau internet putus di tengah jalan
+  return Promise.race([p,new Promise(function(_,no){ setTimeout(function(){ no(new Error('waktu habis')); },60000); })]);
+}
+async function llkFotoSyncSekarang(uid){
+  const cek=function(){ if(!llkFotoBoleh(uid)) throw new Error('akun berganti / belum siap'); };
+  const base=fbDb.collection('backups').doc(uid), daftar=base.collection('fotoDaftar'), isi=base.collection('fotoIsi');
+  const dev=llkFotoPerangkat(), sama=function(a,b){ return a.length===b.length&&a.every(function(x,i){ return x===b[i]; }); };
+  let st=llkFotoStatus(uid), berubah=false;
+  // Pertama kali untuk akun ini di HP ini: foto lama di HP ikut dikirim. Foto yang catatannya tidak
+  // ada di data akun ini (mis. sisa akun lain di HP yang sama) dilewati.
+  if(!st.awal){
+    const semua=await idbGetAllPhotos(); cek();
+    const kunci=Object.keys(semua).filter(function(k){ return semua[k]&&semua[k].length&&(attNotes[k]||(attendance[k.slice(0,10)]||{})[k.slice(11)]); });
+    st=llkFotoStatus(uid,function(s){ s.awal=true; kunci.forEach(function(k){ if(!s.antre[k]) s.antre[k]='awal'; }); });
+    if(kunci.length) toast('☁️ Foto progres sekarang ikut disimpan di akunmu, jadi aman saat ganti HP',5000);
+  }
+  // 1) Ambil perubahan dari perangkat lain
+  const mulai=st.seen; let terakhir=null;
+  for(;;){
+    let q=daftar.orderBy('u').startAt(firebase.firestore.Timestamp.fromMillis(mulai)).limit(30);
+    if(terakhir) q=daftar.orderBy('u').startAfter(terakhir).limit(30);
+    const snap=await llkFotoWaktu(q.get()); cek();
+    for(const doc of snap.docs){
+      const d=doc.data();
+      if((mulai&&d.by===dev)||d.v===st.v) continue;
+      let awan=[];
+      if(d.n){
+        const bag=await llkFotoWaktu(Promise.all(Array.from({length:d.n},function(_,i){ return isi.doc(doc.id+'~'+i).get(); })));
+        if(bag.some(function(b){ return !b.exists; })) continue; // sedang diganti perangkat lain → versi barunya menyusul
+        bag.forEach(function(b){ awan=awan.concat(b.data().p||[]); });
+      }
+      const lokal=await idbGetPhotos(d.k); cek();
+      let hasil=awan;
+      if(llkFotoStatus(uid).antre[d.k]){ // dua-duanya berubah → gabung
+        hasil=awan.concat(lokal.filter(function(x){ return awan.indexOf(x)<0; }));
+        if(sama(hasil,awan)&&lokal.length) llkFotoStatus(uid,function(s){ delete s.antre[d.k]; });
+        else if(!lokal.length) hasil=[]; // di HP ini baru saja dihapus
+      }
+      if(!sama(hasil,lokal)){
+        await idbSetPhotosLokal(d.k,hasil);
+        if(hasil.length) notePhotoCache[d.k]=hasil; else delete notePhotoCache[d.k];
+        berubah=true;
+      }
+    }
+    if(!snap.size) break;
+    terakhir=snap.docs[snap.size-1]; const td=terakhir.data();
+    st=llkFotoStatus(uid,function(s){ s.seen=td.u.toMillis(); s.v=td.v; });
+    if(snap.size<30) break;
+  }
+  if(berubah&&!document.querySelector('.overlay.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')) render();
+  // 2) Kirim perubahan dari HP ini
+  const antre=llkFotoStatus(uid).antre;
+  for(const key of Object.keys(antre)){
+    const id=encodeURIComponent(key), foto=[];
+    for(const x of await idbGetPhotos(key)) foto.push(x.length>LLK_FOTO_BAGIAN?await llkFotoKecilkan(x):x);
+    const bagian=[]; let pjg=0;
+    foto.forEach(function(x){
+      if(!bagian.length||pjg+x.length>LLK_FOTO_BAGIAN){ bagian.push([]); pjg=0; }
+      bagian[bagian.length-1].push(x); pjg+=x.length;
+    });
+    cek();
+    const lama=await llkFotoWaktu(daftar.doc(id).get()); cek();
+    const nLama=lama.exists?(lama.data().n||0):0;
+    if(bagian.length||lama.exists){
+      const b=fbDb.batch();
+      bagian.forEach(function(p,i){ b.set(isi.doc(id+'~'+i),{p:p}); });
+      for(let i=bagian.length;i<nLama;i++) b.delete(isi.doc(id+'~'+i));
+      b.set(daftar.doc(id),{k:key,n:bagian.length,v:Math.random().toString(36).slice(2,12),by:dev,u:firebase.firestore.FieldValue.serverTimestamp()});
+      await llkFotoWaktu(b.commit());
+    }
+    llkFotoStatus(uid,function(s){ if(s.antre[key]===antre[key]) delete s.antre[key]; });
+  }
+}
+function llkFotoKecilkan(src){
+  return fetch(src).then(function(r){ return r.blob(); }).then(function(bl){ return compressImageToDataURL(bl,900,0.6); });
+}
+// Hapus akun: foto di cloud ikut terhapus
+async function llkFotoHapusCloud(uid){
+  const base=fbDb.collection('backups').doc(uid);
+  for(;;){
+    const s=await base.collection('fotoDaftar').limit(50).get();
+    if(!s.size) return;
+    const b=fbDb.batch();
+    s.docs.forEach(function(d){ for(let i=0;i<(d.data().n||0);i++) b.delete(base.collection('fotoIsi').doc(d.id+'~'+i)); b.delete(d.ref); });
+    await b.commit();
+  }
+}
+window.addEventListener('online',function(){ _llkFotoGagal=0; llkFotoSync(3000); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') llkFotoSync(3000); });
 /* Dipanggil sekali di awal (dan sesudah pulih dari cloud) — pindahkan foto
    yang masih "nyangkut" di localStorage (format lama) ke IndexedDB, supaya
    localStorage jadi ringan lagi. Aman dipanggil berkali-kali (tidak merusak
@@ -2804,10 +2948,12 @@ async function togglePushNotif(){
   }
 }
 
-async function enablePushNotif(){
+// dariKartu=true: dipanggil dari kartu ajakan di tab Absensi → tetap di tab itu, tidak pindah ke Pengaturan
+async function enablePushNotif(dariKartu){
+  const selesai=function(){ if(dariKartu===true) llkAjakanSelesai(); else renderNotifSettings(); };
   if(typeof OneSignalDeferred==='undefined'){
     toast('⚠️ Push notification belum di-setup — lihat catatan di index.html');
-    renderNotifSettings();
+    selesai();
     return;
   }
   try{
@@ -2825,11 +2971,12 @@ async function enablePushNotif(){
       }else{
         toast('❌ Izin notifikasi ditolak — bisa diaktifkan lagi lewat pengaturan HP');
       }
-      renderNotifSettings();
+      selesai();
     });
   }catch(e){
     console.warn('enablePushNotif error:', e);
     toast('❌ Gagal mengaktifkan — cek console');
+    if(dariKartu===true) selesai();
   }
 }
 
@@ -2838,6 +2985,7 @@ async function enablePushNotif(){
 // flag di app. Bisa diaktifkan lagi kapan saja lewat optIn(), tanpa perlu
 // minta izin notifikasi browser dari awal lagi.
 function disablePushNotif(){
+  localStorage.setItem('llk_ajakan_pengingat','mati'); // sengaja dimatikan → jangan diajak lagi
   if(typeof OneSignalDeferred==='undefined'){
     localStorage.removeItem('llk_push_enabled');
     renderNotifSettings();
@@ -3177,6 +3325,57 @@ function onPushToggleClick(btn){
     if(document.body.contains(btn)&&btn.disabled){ toast('⚠️ Layanan notifikasi belum merespons — cek internet lalu coba lagi',4000); renderNotifSettings(); }
   },15000);
   togglePushNotif();
+}
+
+// ── AJAKAN MENYALAKAN PENGINGAT LES (29 Des 2026, permintaan pemilik) ──
+// Pengingat mati sampai guru menyalakannya sendiri di Lainnya > Pengaturan Notifikasi, dan guru baru
+// tidak tahu itu ada. Kartu ini muncul di tab Absensi kalau: sudah login, sudah ada murid berjadwal,
+// dan notifikasi di HP ini belum aktif. "Nanti saja" menyembunyikannya 7 hari; kedua kalinya selamanya.
+// Tidak muncul kalau guru sengaja mematikan notifikasi, izinnya diblokir, atau browsernya tidak mendukung.
+function llkBisaNotif(){
+  try{ if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()) return true; }catch(e){}
+  return typeof Notification!=='undefined' && Notification.permission!=='denied' && typeof OneSignalDeferred!=='undefined';
+}
+function llkAjakanPengingatHtml(){
+  if(typeof currentUser==='undefined'||!currentUser) return '';
+  if(localStorage.getItem('llk_push_enabled')||!llkBisaNotif()) return '';
+  if(!students.some(s=>!s.inactive&&s.time)) return '';
+  const st=localStorage.getItem('llk_ajakan_pengingat')||'';
+  if(st==='mati'||Number(st)>Date.now()) return '';
+  return `<div id="llkAjakanPengingat" style="margin:14px 20px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:var(--r-lg);padding:14px 16px">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:0.95rem">${llkI('bell')}Mau diingatkan sebelum les?</div>
+      <div style="font-size:0.86rem;color:var(--text2);line-height:1.5;margin:4px 0 12px">HP kamu berbunyi beberapa menit sebelum les dimulai, walau LesLesanKu sedang ditutup.</div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="llk-press llk-btn primary" style="flex:1.4;min-height:44px" onclick="llkAjakanNyalakan(this)">Nyalakan</button>
+        <button type="button" class="llk-press llk-btn secondary" style="flex:1;min-height:44px" onclick="llkAjakanNanti()">Nanti saja</button>
+      </div>
+    </div>`;
+}
+function llkAjakanNyalakan(btn){
+  if(btn.disabled) return;
+  btn.disabled=true; btn.innerHTML='<span class="llk-btn-spin light"></span>Menyalakan…';
+  setTimeout(function(){
+    if(document.body.contains(btn)&&btn.disabled){ toast('⚠️ Layanan notifikasi belum merespons — cek internet lalu coba lagi',4000); if(currentTab==='absensi') render(); }
+  },15000);
+  enablePushNotif(true);
+}
+function llkAjakanSelesai(){
+  if(localStorage.getItem('llk_push_enabled')) llkAutoSyncReminders(1500);
+  if(currentTab==='absensi') render();
+}
+function llkAjakanNanti(){
+  const pernah=!!localStorage.getItem('llk_ajakan_pengingat');
+  localStorage.setItem('llk_ajakan_pengingat', pernah?'mati':String(Date.now()+7*86400000));
+  toast('Bisa dinyalakan kapan saja di Lainnya > Pengaturan Notifikasi',4000);
+  render();
+}
+
+// Guru baru tidak tahu tombol absen muncul setelah kartu murid diketuk: tampilkan petunjuk
+// di kartu yang belum diabsen sampai guru sudah mencatat 10 absensi (29 Des 2026).
+function llkPerluPetunjukAbsen(){
+  let n=0;
+  for(const dk in attendance){ n+=Object.keys(attendance[dk]||{}).length; if(n>=10) return false; }
+  return true;
 }
 
 // Play a gentle 3-tone chime using Web Audio API (no external file needed)
@@ -3580,6 +3779,7 @@ function renderAbsensi(){
   const offC=dayS_real.filter(s=>{const ak=s._attKey||s.name;const adk=s._extraDate||dateKey;return (attendance[adk]||{})[ak]==='off';}).length;
   const belumC=jadwal-hadirC-izinC-alpaC-offC;
 
+  const petunjukAbsen=dateKey<=todayKey&&llkPerluPetunjukAbsen();
   const cardsHtml=dayS.length?dayS.map(s=>{
     const icon=getInstrumentIcon(s.instrument);
     const isVokal=(s.instrument||'').toLowerCase().includes('vok');
@@ -3675,6 +3875,7 @@ function renderAbsensi(){
         ${samedayRs?'':note.progress?`<div class="s-note-preview">${llkI('note')}<span>${escapeHtml(note.progress)}</span>${notePhotosArr(note,noteKey).length?llkI('camera')+(notePhotosArr(note,noteKey).length>1?'×'+notePhotosArr(note,noteKey).length:''):''}</div>`:(notePhotosArr(note,noteKey).length?`<div class="s-note-preview">${llkI('camera')}<span>${notePhotosArr(note,noteKey).length>1?notePhotosArr(note,noteKey).length+' foto progress':'Ada foto progress'}</span></div>`:'')}
         ${note.prSiswa&&!samedayRs?`<div class="s-note-preview" style="color:var(--plum)">${llkI('book')}<span>PR: ${escapeHtml(note.prSiswa)}</span></div>`:''}
         ${showPayWarn&&!samedayRs?`<div class="pay-warn" onclick="sendPaymentWA('${jsAttr(s.name)}')">${payWarnLabel}</div>`:''}
+        ${petunjukAbsen&&status==='belum'&&!samedayRs&&!hasActiveReschedule?`<div class="s-petunjuk">${llkI('chevron-down','sm')}Ketuk untuk absen</div>`:''}
         <div class="att-btns" onclick="event.stopPropagation()">
             ${samedayRs
               ? `<div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--muted);font-weight:600;padding:8px 10px;background:var(--off-bg);border-radius:var(--r-sm)">${llkI('lock','sm')} Jadwal dipindah ke jam ${samedayRs.time}${samedayRs.time2?'–'+samedayRs.time2:''}</div>`
@@ -3707,6 +3908,7 @@ function renderAbsensi(){
       ${offC?`<div class="stat-card s-off"><div class="stat-label">Off</div><div class="stat-num">${offC}</div></div>`:''}
       <div class="stat-card"><div class="stat-label">Belum</div><div class="stat-num" style="color:var(--text2)">${belumC}</div></div>
     </div>
+    ${llkAjakanPengingatHtml()}
     <div class="list-wrap">
       <div class="list-header">
         <div>
@@ -12991,7 +13193,7 @@ function pullFromCloud(){
   setLoginGateStatus('Mengambil data dari akunmu…');
   const baseRef=fbDb.collection('backups').doc(uid);
 
-  const markReady=function(){ _cloudPulling=false; _cloudReadyToPush=true; setLoginGateStatus(''); };
+  const markReady=function(){ _cloudPulling=false; _cloudReadyToPush=true; setLoginGateStatus(''); llkFotoSync(4000); };
 
   // Timpa data HP ini dengan data cloud (dipakai kalau HP kosong, atau HP
   // tidak punya perubahan baru sementara cloud sudah diperbarui perangkat lain)
@@ -13270,7 +13472,7 @@ function startDeleteAccount(){
     '<div style="font-size:0.9rem;color:var(--text);line-height:1.6;margin-bottom:10px">Yang akan <b>dihapus permanen</b> dan <b>tidak bisa dikembalikan</b>:</div>'+
     '<ul style="font-size:0.88rem;color:var(--text2);line-height:1.65;padding-left:20px;margin:0 0 12px">'+
       '<li>Semua data murid ('+students.length+' murid), absensi, catatan progres, PR, kurikulum & riwayat invoice</li>'+
-      '<li>Salinan data di cloud</li>'+
+      '<li>Salinan data & foto progres di cloud</li>'+
       '<li>Semua data aplikasi & foto progres di HP ini</li>'+
       '<li>Reminder notifikasi yang sudah terjadwal</li>'+
       '<li>Akun login LesLesanKu kamu (trial/langganan yang tersisa ikut hangus)</li>'+
@@ -13367,6 +13569,7 @@ async function performAccountDeletion(){
     showGlobalLoading('Menghapus data cloud…');
     const baseRef=fbDb.collection('backups').doc(uid);
     await Promise.all(CLOUD_PART_KEYS.map(function(key){ return baseRef.collection('parts').doc(key).delete(); }));
+    await llkFotoHapusCloud(uid);
     await baseRef.delete();
 
     // 4) Hapus akun login

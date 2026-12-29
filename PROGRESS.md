@@ -1,8 +1,17 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 29 Des 2026 (pengingat les dari Chrome mengecek absen terbaru)_
+_Terakhir diperbarui: 29 Des 2026 (foto progres di akun, ajakan pengingat, petunjuk absen)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 📷 V1: foto progres di akun, ajakan pengingat, petunjuk absen (29 Des 2026)
+Permintaan pemilik setelah penilaian kelayakan rilis. Ketiganya juga masuk ke Android.
+- **Foto progres** disalin otomatis ke `backups/{uid}/fotoDaftar` + `fotoIsi` (`llkFotoSync`; dipilih pemilik lewat kartu keputusan). Data murid/absensi tidak disentuh, aturan Firestore tidak berubah. Foto lama di HP ikut terkirim saat pertama dibuka; hanya yang catatannya ada di akun itu. Dua HP mengubah catatan yang sama = digabung. Hapus Akun ikut menghapusnya. **Permintaan hapus akun lewat email: hapus juga dua koleksi itu.**
+- Kebijakan privasi & halaman Hapus Akun disesuaikan. Formulir **Keamanan Data** Play Console harus menyatakan Foto dikumpulkan (lihat `store/play/LISTING.md`).
+- **Ajakan pengingat**: kartu "Mau diingatkan sebelum les?" di Absensi kalau notifikasi belum aktif (`llkAjakanPengingatHtml`). Nanti saja = 7 hari, kedua kali = selamanya; tidak muncul kalau sengaja dimatikan.
+- **Petunjuk "Ketuk untuk absen"** di kartu yang belum diabsen sampai 10 absensi tercatat.
+- **Jam HP dimundurkan**: web sudah aman sejak 28 Sep (`syncServerTime`); yang bocor hanya aplikasi Android, diperbaiki di `llk-app`.
+- Tes: `tests/v1-ajakan.sim.cjs`. Sinkron foto diuji dengan emulator Firestore + 3 HP tiruan (offline, gabung, ganti nama, foto besar, hapus akun).
 
 ## 🔔 V1 + worker: cek absen sebelum pengingat les bunyi (28 Des 2026, tayang 29 Des 2026)
 - Bug 1 (Daftar Bug): pengingat Chrome tetap muncul walau murid sudah Izin di perangkat lain. Cara 2, disetujui pemilik 21 Des.
