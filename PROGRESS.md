@@ -1,8 +1,19 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 28 Des 2026 (tombol Sudah Bayar di kartu Pembayaran)_
+_Terakhir diperbarui: 29 Des 2026 (pengingat les dari Chrome mengecek absen terbaru)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 🔔 V1 + worker: cek absen sebelum pengingat les bunyi (28 Des 2026, tayang 29 Des 2026)
+- Bug 1 (Daftar Bug): pengingat Chrome tetap muncul walau murid sudah Izin di perangkat lain. Cara 2, disetujui pemilik 21 Des.
+- Web: `llkDaftarCekAbsen` mendaftarkan ID pengingat les yang sudah dititipkan (action `daftar`), termasuk yang lama, tanpa menjadwalkan ulang. Tanda `cek:1` di `llk_push_ids`. Tidak ada bentuk data baru di akun guru.
+- Worker: catatan di D1 `llk-pengingat` (binding `DB`), Cron tiap menit (`scheduled`) memeriksa pengingat ≤3 menit lagi, membaca absen tanggal itu (field mask) lalu jadwal, dan membatalkan yang Izin/Off/Alpa/Libur/Hadir/dipindah/nonaktif. Gagal baca = pengingat tetap terkirim karena tetap dititipkan di OneSignal.
+- Jadwal hanya dinilai kalau data cloud berubah setelah pengingat didaftarkan. Aturan jadwal (`lesMurid`) menyalin `getStudentsForDay`; ubah keduanya bersama (dijaga tes).
+- Kunci: secret `FIREBASE_KUNCI` dari `tools/kunci-pengingat.sh` (Cloud Shell, izin hanya `datastore.entities.get`). Halaman `/cek` di worker menunjukkan keadaan pemasangan.
+- `worker/onesignal-bridge-worker.js` di repo ini kembali jadi sumber utama (disamakan dulu dengan versi 7 Des di llk-app).
+- Terpasang 29 Des 2026: kunci (oleh pemilik), D1, kode worker, dan Cron di Cloudflare. Worker lebih dulu, web belakangan. Mematikan: `bash tools/kunci-pengingat.sh --cabut` di Cloud Shell; pengingat kembali seperti dulu.
+- Tidak perlu di Capacitor (Android memakai pengingat lokal).
+- Tes: `tests/pengingat-cek-absen.test.mjs` (juga lulus dengan emulator Firestore), `tests/v1-cek-absen.sim.cjs`.
 
 ## 📣 Web: siap untuk iklan (28 Des 2026)
 Permintaan pemilik: betulkan kekurangan sebelum iklan 1 Jan 2027. Ditayangkan satu per satu.
