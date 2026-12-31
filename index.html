@@ -1283,7 +1283,7 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-pg-head .art>svg{width:170px;height:110px;flex-shrink:0}
 .llk-pg-head .garis svg{width:104px;height:104px;transform:rotate(-12deg)}
 .llk-pg-card .llk-pg-none{border-top:0;margin-top:0;padding-top:0}
-/* ── Menu Siswa baru (4 tombol, Izin, Progres) ── */
+/* ── Menu Siswa baru (5 tombol, Izin, Progres, Info Siswa) ── */
 :root{--pg-baru:#d9822f}
 .llk-sm-menu{display:grid;gap:12px;padding:12px 20px 24px;max-width:640px;margin:0 auto}
 .llk-sm-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:122px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);color:var(--text);font:inherit;text-align:center;cursor:pointer}
@@ -1294,6 +1294,7 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-sm-btn.izin .ic{background:var(--izin-bg);color:var(--izin)}
 .llk-sm-btn.bayar .ic{background:var(--hadir-bg);color:var(--hadir)}
 .llk-sm-btn.progres .ic{background:var(--plum-bg);color:var(--plum)}
+.llk-sm-btn.info .ic{background:var(--accent-soft);color:var(--red-text)}
 .llk-sm-btn .t{font-size:1.15rem;font-weight:700}
 .llk-sm-btn .d{font-size:0.86rem;color:var(--muted)}
 .llk-sm-btn .bdg{position:absolute;top:12px;right:12px;padding:5px 10px;border-radius:var(--r-pill);background:var(--alpa-solid);color:#fff;font-size:0.76rem;font-weight:700}
@@ -1353,7 +1354,49 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-cp-grid .llk-cp-row.on:not([disabled]){background:var(--hadir-solid);border-color:var(--hadir-solid);color:#fff}
 .llk-cp-grid .llk-cp-row.on:not([disabled]) .l{color:#fff}
 .llk-cp-info{padding:10px 12px;margin-bottom:10px;border-radius:var(--r-md);background:var(--blue-bg);color:var(--blue);font-size:0.86rem;font-weight:600;line-height:1.45}
-@media (min-width:700px){.llk-sm-menu{grid-template-columns:1fr 1fr;max-width:820px}.llk-sm-btn{min-height:190px}}
+@media (min-width:700px){.llk-sm-menu{grid-template-columns:1fr 1fr;max-width:820px}.llk-sm-btn{min-height:190px}.llk-sm-btn.info{grid-column:1/-1}}
+/* HP: kelima tombol pas satu layar tanpa digeser. --sm-top = letak menu dari atas halaman (diisi renderSiswaMenu),
+   78px = ruang menu bawah (body punya padding 92px, 14px-nya ditarik lewat margin). */
+@media (max-width:699px){
+.llk-sm-top{padding:14px 20px 0}
+.llk-sm-menu{gap:8px;padding:10px 20px 0;margin-bottom:-14px;grid-auto-rows:minmax(min-content,1fr);height:calc(100vh - var(--sm-top,150px) - 78px - env(safe-area-inset-bottom));height:calc(100dvh - var(--sm-top,150px) - 78px - env(safe-area-inset-bottom));max-height:680px}
+.llk-sm-btn{min-height:0;padding:4px 14px;gap:1px}
+.llk-sm-btn .ic{width:38px;height:38px;border-radius:13px}
+.llk-sm-btn .ic .ico{width:21px;height:21px}
+.llk-sm-btn .t{font-size:1.08rem;line-height:1.25}
+.llk-sm-btn .d{font-size:0.82rem;line-height:1.3}
+}
+/* Layar pendek (HP kecil / ada bilah alamat Chrome): ikon pindah ke kiri supaya tetap muat */
+@media (max-width:699px) and (max-height:710px){
+.llk-sm-btn{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;text-align:left}
+.llk-sm-btn .ic{grid-row:1/3;align-self:center;margin:0}
+.llk-sm-btn .t{align-self:end}.llk-sm-btn .d{align-self:start}
+.llk-sm-btn .bdg{top:50%;transform:translateY(-50%)}
+}
+/* Info Siswa */
+.llk-if-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.llk-if-tot button{padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);color:var(--text);font:inherit;text-align:center;cursor:pointer}
+.llk-if-tot b{display:block;font-size:1.7rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.llk-if-tot span{font-size:0.86rem;font-weight:600}
+.llk-if-tot .a b,.llk-if-tot .a span{color:var(--hadir-text)}
+.llk-if-tot .n b,.llk-if-tot .n span{color:var(--text2)}
+.llk-if-list{display:grid;gap:7px}
+.llk-if-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:48px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.llk-if-row .track-avatar{width:34px;height:34px;border-radius:11px;flex-shrink:0}
+.llk-if-row .n{flex:1;min-width:0;font-weight:700;font-size:0.96rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.llk-if-row .c{font-size:0.8rem;color:var(--muted);white-space:nowrap}
+.llk-if-row .c b{color:var(--hadir-text)}
+.llk-if-list.rapat{grid-template-columns:1fr 1fr}
+.llk-if-list.rapat .track-avatar{display:none}
+.llk-if-list.rapat .llk-if-row{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:46px;padding:3px 8px}
+.llk-if-list.rapat .n{flex:none;max-width:100%;font-size:0.88rem}
+.llk-if-list.rapat .menu-arrow{display:none}
+.llk-if-pill{display:inline-block;padding:3px 11px;border-radius:var(--r-pill);background:var(--paper-2);color:var(--text2);font-size:0.78rem;font-weight:700}
+.llk-if-pill.a{background:var(--hadir-bg);color:var(--hadir-text)}
+.llk-if-det .llk-wiz-sum-row{padding:7px 0}
+.llk-if-det .due{color:var(--alpa-text,var(--alpa))}
+.llk-if-pg{border-top:1px dashed var(--border);margin-top:12px;padding-top:10px}
+.llk-if-pg .dt{font-size:0.8rem;font-weight:700;color:var(--text2);margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -13728,19 +13771,20 @@ initFirebase();
 })();
 
 // ══════════════════════════════════════════════════════════════════════
-// MENU SISWA BARU (23 Des 2026) — 4 tombol: Daftar, Izin, Pembayaran, Progres
+// MENU SISWA BARU (23 Des 2026) — 5 tombol: Daftar, Izin, Pembayaran, Progres, Info Siswa (31 Des 2026)
 // ----------------------------------------------------------------------
-// siswaView: null = 4 tombol, 'izin' = cari siswa / kalender 1 siswa,
-//            'bayar' = daftar siswa + tagihan (tampilan lama), 'progres' = grafik.
+// siswaView: null = 5 tombol, 'izin' = cari siswa / kalender 1 siswa,
+//            'bayar' = daftar siswa + tagihan (tampilan lama), 'progres' = grafik,
+//            'info' = jumlah siswa per mapel → daftar nama → data 1 siswa (siswaInfo).
 // Semua pencatatan memakai fungsi yang sudah ada (openNoteModal, Pembayaran
 // Custom, openAdd). Data baru hanya s.inactivePlan (rencana nonaktif di
 // tanggal yang belum lewat); setelah harinya tiba menjadi inactive biasa.
 // ══════════════════════════════════════════════════════════════════════
-var siswaView=null, siswaIzinName=null, siswaCal=null;
-function llkSiswaReset(){ siswaView=null; siswaIzinName=null; siswaCal=null; }
-function llkSiswaDepth(){ return currentTab==='siswa'?(siswaView?1:0)+(siswaIzinName?1:0):0; }
-function llkSiswaGo(view, name){
-  siswaView=view||null; siswaIzinName=name||null;
+var siswaView=null, siswaIzinName=null, siswaCal=null, siswaInfo=null; // siswaInfo: {m:mapel, st:'aktif'|'nonaktif', n:nama, i:urutan}
+function llkSiswaReset(){ siswaView=null; siswaIzinName=null; siswaCal=null; siswaInfo=null; }
+function llkSiswaDepth(){ return currentTab==='siswa'?(siswaView?1:0)+(siswaIzinName?1:0)+(siswaInfo?(siswaInfo.n?2:1):0):0; }
+function llkSiswaGo(view, name, info){
+  siswaView=view||null; siswaIzinName=name||null; siswaInfo=info||null;
   window._profileName=null; window._profileFrom=null;
   if(siswaIzinName){
     const t=todayStr();
@@ -13751,18 +13795,23 @@ function llkSiswaGo(view, name){
   renderSiswa();
   try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); }
 }
-// Satu langkah mundur di dalam menu Siswa. false = sudah di 4 tombol.
+// Satu langkah mundur di dalam menu Siswa. false = sudah di 5 tombol.
 function llkSiswaUp(){
   if(currentTab!=='siswa'||!siswaView) return false;
-  if(siswaIzinName){ siswaIzinName=null; siswaCal=null; } else siswaView=null;
+  let y=0;
+  if(siswaIzinName){ siswaIzinName=null; siswaCal=null; }
+  else if(siswaInfo&&siswaInfo.n){ siswaInfo.n=null; y=siswaInfo.y||0; } // kembali ke posisi nama yang tadi ditekan
+  else if(siswaInfo) siswaInfo=null;
+  else siswaView=null;
   llkPageEnter(); renderSiswa();
-  try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); }
+  try{ window.scrollTo({top:y,left:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,y); }
   return true;
 }
 function renderSiswa(){
   if(siswaView==='bayar') return renderSiswaBayar();
   if(siswaView==='izin') return siswaIzinName?renderSiswaIzinCal():renderSiswaIzinList();
   if(siswaView==='progres') return renderSiswaProgres();
+  if(siswaView==='info') return renderSiswaInfo();
   renderSiswaMenu();
 }
 function llkSiswaHead(title, sub, right){
@@ -13777,15 +13826,120 @@ function llkDueShown(s){
 }
 function renderSiswaMenu(){
   const due=students.filter(s=>!s.inactive&&llkDueShown(s).isDue).length;
+  const nAktif=students.filter(s=>!s.inactive).length;
   const btn=(cls,ic,t,d,on,badge)=>'<button type="button" class="llk-sm-btn '+cls+'" onclick="'+on+'">'+(badge||'')+'<span class="ic">'+llkI(ic)+'</span><span class="t">'+t+'</span><span class="d">'+d+'</span></button>';
   document.getElementById('mainContent').innerHTML=
-    '<div class="page-title-area" style="text-align:center"><div class="page-title">Siswa</div><div class="page-sub" style="margin-left:auto;margin-right:auto">Mau melakukan apa?</div></div>'
+    '<div class="page-title-area llk-sm-top" style="text-align:center"><div class="page-title">Siswa</div><div class="page-sub" style="margin-left:auto;margin-right:auto">Mau melakukan apa?</div></div>'
     +'<div class="llk-sm-menu">'
     +btn('daftar','user-plus','Daftar','Tambah siswa baru','openAdd()')
     +btn('izin','calendar-day','Izin','Cari siswa, pilih tanggal izinnya','llkSiswaGo(\'izin\')')
     +btn('bayar','wallet','Pembayaran','Tagihan dan pembayaran siswa','llkSiswaGo(\'bayar\')',due?'<span class="bdg">'+due+' perlu bayar</span>':'')
     +btn('progres','chart','Progres','Grafik tiap kurikulum','llkSiswaGo(\'progres\')')
+    +btn('info','users','Info Siswa',nAktif+' aktif · '+(students.length-nAktif)+' nonaktif','llkSiswaGo(\'info\')')
     +'</div>';
+  const m=document.querySelector('.llk-sm-menu'); let y=0;
+  for(let e=m;e;e=e.offsetParent) y+=e.offsetTop;
+  m.style.setProperty('--sm-top',y+'px');
+}
+
+// ── INFO SISWA: jumlah per mapel → daftar nama → data 1 siswa (hanya menampilkan, tidak mengubah data) ──
+function llkInfoKey(s){ return (s.instrument||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function llkInfoGroups(){
+  const g={};
+  students.forEach(s=>{ const k=llkInfoKey(s); (g[k]=g[k]||{k,label:(s.instrument||'').trim()||'Mapel belum diisi',aktif:0,nonaktif:0})[s.inactive?'nonaktif':'aktif']++; });
+  return Object.values(g).sort((a,b)=>(b.k!=='')-(a.k!=='')||b.aktif-a.aktif||b.nonaktif-a.nonaktif||a.label.localeCompare(b.label));
+}
+function llkInfoMapel(i, st){
+  const G=i<0?null:(window._llkInfoG||[])[i]; if(i>=0&&!G) return;
+  llkSiswaGo('info',null,{m:G?G.k:'*',st:st||(G&&!G.aktif?'nonaktif':'aktif'),n:null});
+}
+function llkInfoSiswa(i){
+  const s=students[i]; if(!s||!siswaInfo) return;
+  llkSiswaGo('info',null,Object.assign({},siswaInfo,{n:s.name,i,y:window.scrollY}));
+}
+function llkAvatar(inst){ return '<span class="track-avatar'+((inst||'').toLowerCase().includes('vok')?' vocal':'')+'">'+llkSubjectIcon(inst)+'</span>'; }
+function renderSiswaInfo(){
+  if(siswaInfo&&siswaInfo.n){
+    // Nama diganti lewat Edit: urutannya tetap, jadi ikuti nama barunya
+    let s=students.find(x=>x.name===siswaInfo.n);
+    if(!s&&siswaInfo.len===students.length&&students[siswaInfo.i]){ s=students[siswaInfo.i]; siswaInfo.n=s.name; }
+    if(s){ siswaInfo.len=students.length; return renderSiswaInfoDetail(s); }
+    siswaInfo.n=null;
+  }
+  const gs=window._llkInfoG=llkInfoGroups();
+  if(siswaInfo&&siswaInfo.m!=='*'&&!gs.some(g=>g.k===siswaInfo.m)) siswaInfo=null;
+  if(siswaInfo) return renderSiswaInfoNama(gs);
+  const nA=students.filter(s=>!s.inactive).length;
+  let html=llkSiswaHead('Info Siswa', students.length+' siswa terdaftar')+'<div style="padding:10px 20px 0">';
+  if(!students.length) html+='<div class="empty">'+llkIll('students')+'<div class="empty-t">Belum ada siswa</div></div>';
+  else html+='<div class="llk-if-tot"><button type="button" class="a" onclick="llkInfoMapel(-1,\'aktif\')"><b>'+nA+'</b><span>Aktif</span></button><button type="button" class="n" onclick="llkInfoMapel(-1,\'nonaktif\')"><b>'+(students.length-nA)+'</b><span>Nonaktif</span></button></div>'
+    +'<div class="llk-if-list'+(gs.length>7?' rapat':'')+'">'+gs.map((g,i)=>'<button type="button" class="llk-if-row" onclick="llkInfoMapel('+i+')">'+llkAvatar(g.label)+'<span class="n">'+escapeHtml(g.label)+'</span><span class="c"><b>'+g.aktif+' aktif</b> · '+g.nonaktif+' nonaktif</span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('')+'</div>';
+  document.getElementById('mainContent').innerHTML=html+'</div>';
+}
+function renderSiswaInfoNama(gs){
+  const all=siswaInfo.m==='*', g=all?null:gs.find(x=>x.k===siswaInfo.m);
+  const list=students.map((s,i)=>({s,i})).filter(x=>all||llkInfoKey(x.s)===siswaInfo.m).sort((a,b)=>a.s.name.localeCompare(b.s.name));
+  const n={aktif:list.filter(x=>!x.s.inactive).length}; n.nonaktif=list.length-n.aktif;
+  const st=siswaInfo.st, shown=list.filter(x=>!!x.s.inactive===(st==='nonaktif'));
+  document.getElementById('mainContent').innerHTML=llkSiswaHead(all?'Semua Mapel':escapeHtml(g.label), list.length+' siswa · ketuk nama untuk melihat datanya')
+    +'<div style="padding:10px 20px 24px"><div class="llk-pg-seg">'+[['aktif','Aktif'],['nonaktif','Nonaktif']].map(b=>'<button type="button" aria-pressed="'+(st===b[0])+'" class="'+(st===b[0]?'on':'')+'" onclick="siswaInfo.st=\''+b[0]+'\';renderSiswa()">'+b[1]+' · '+n[b[0]]+'</button>').join('')+'</div>'
+    +(shown.length?shown.map(({s,i})=>'<button type="button" class="llk-sm-row" onclick="llkInfoSiswa('+i+')">'+llkAvatar(s.instrument)+'<span style="flex:1;min-width:0"><span class="n">'+escapeHtml(s.name)+'</span><span class="i">'
+      +escapeHtml((all&&s.instrument?s.instrument+' · ':'')+(s.inactive?(s.inactiveSince?'Nonaktif sejak '+fmtInvDate(s.inactiveSince):'Nonaktif'):llkSchedSummary(s)))+'</span></span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('')
+      :'<div class="empty">'+llkIll('students')+'<div class="empty-t">Tidak ada siswa '+st+'</div></div>')+'</div>';
+}
+// Absensi 1 siswa (les rutin + tambahan): jumlah tiap status, tanggal pertama/terakhir, catatan progres terbaru
+function llkInfoRekap(name){
+  const t=todayStr(), pre=name+'_extra_', R={hadir:0,izin:0,alpa:0,first:'',last:'',notes:[]};
+  Object.keys(attendance).sort().forEach(dk=>{ const a=attendance[dk]||{}; Object.keys(a).forEach(k=>{
+    if(k!==name&&!k.startsWith(pre)) return;
+    const st=a[k], n=attNotes[dk+'_'+k]||{};
+    if(dk<=t&&R[st]!==undefined&&['hadir','izin','alpa'].includes(st)) R[st]++; // izin yang belum lewat tidak dihitung
+    if(st==='hadir'||st==='alpa') R.first=R.first||dk;
+    if(st==='hadir'&&dk<=t) R.last=dk;
+    if(st&&st!=='belum'&&(n.progress||n.prSiswa)) R.notes.unshift({dk,p:n.progress,pr:n.prSiswa});
+  }); });
+  return R;
+}
+function llkInfoProgresHtml(s, R){
+  const top=llkStudentTopics(s), ck=s.curriculumChecked||{}, k=top.filter(t=>ck[t.id]).length, next=top.find(t=>!ck[t.id]);
+  let h='<div class="llk-sm-card" id="infoProgres"><div class="llk-sm-h">'+llkI('chart')+' Progres</div>';
+  if(top.length) h+='<div class="llk-pg-row" style="cursor:default;padding-bottom:0"><span class="top"><span class="n">'+escapeHtml(llkStudentCurrKey(s))+'</span>'+llkPgHasil({k,t:top.length})+'</span><span class="bar" aria-hidden="true"><span style="width:'+Math.round(100*k/top.length)+'%;background:var(--plum-solid)"></span></span>'
+    +(next?'<span class="i" style="margin-top:6px">Materi berikutnya: '+escapeHtml(next.label||'')+'</span>':'')+'</div>';
+  h+=R.notes.slice(0,3).map(n=>'<div class="llk-if-pg"><div class="dt">'+escapeHtml(fmtInvDate(n.dk))+'</div>'
+    +(n.p?'<div class="llk-note is-progress">'+llkI('note')+'<span>'+escapeHtml(n.p)+'</span></div>':'')+(n.pr?'<div class="llk-note is-pr">'+llkI('book')+'<span>PR: '+escapeHtml(n.pr)+'</span></div>':'')+'</div>').join('');
+  if(!top.length&&!R.notes.length) h+='<div class="llk-sm-p">Belum ada catatan progres.</div>';
+  return h+'</div>';
+}
+// Baris datanya mengikuti ringkasan "Periksa & simpan" di akhir pendaftaran (llkWizRenderSummary),
+// ditambah masuk sejak, kehadiran, status bayar, dan progres (permintaan pemilik 31 Des 2026)
+function renderSiswaInfoDetail(s){
+  const idx=students.indexOf(s), row=(k,v)=>'<div class="llk-wiz-sum-row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+  const jam=(a,b)=>(a||'')+(b?'–'+b:'');
+  const slots=[[s.day,s.time,s.time2],[s.day2,s.time2a,s.time2b],[s.day3,s.time3a,s.time3b],[s.day4,s.time4a,s.time4b]].filter(x=>x[0]).map(x=>escapeHtml(x[0]+' '+jam(x[1],x[2])));
+  const ex=(s.extraDates||[]).filter(e=>e.date).length, init=s.initialCount!=null?s.initialCount:(s.initialSessions||0);
+  const R=llkInfoRekap(s.name), t=todayStr(), masuk=[s.startDate,R.first].filter(Boolean).sort()[0]||'';
+  const akhir=s.inactive?s.inactiveSince:t; // nonaktif tanpa tanggal → lamanya tidak diketahui
+  let h='';
+  h+=row('Masuk sejak',masuk?escapeHtml(fmtInvDate(masuk)):'belum diisi');
+  if(masuk&&akhir&&masuk<=akhir) h+=row('Lama les',escapeHtml(llkSinceText(masuk,akhir)));
+  h+=row('Mata pelajaran',escapeHtml(s.instrument||'belum diisi'))
+    +row('No. WA',escapeHtml(s.phone||'belum diisi'))
+    +row('Jadwal',slots.length?slots.join('<br>'):'Tanpa jadwal rutin');
+  if(s.inactive&&s.inactiveSince) h+=row('Nonaktif sejak',escapeHtml(fmtInvDate(s.inactiveSince)));
+  else if(!s.inactive&&s.inactivePlan) h+=row('Akan nonaktif',escapeHtml(fmtInvDate(s.inactivePlan)));
+  if(ex) h+=row('Tambahan kelas',ex+' tanggal');
+  h+=row('Tarif',escapeHtml(formatRupiah(s.rate||40000))+' / sesi')
+    +row('Tagih tiap',paymentMode==='monthly'?'akhir bulan':(s.payCycle||4)+'x pertemuan')
+    +row('Waktu bayar',getPayTiming(s)==='depan'?'Bayar di depan':'Bayar di belakang');
+  if(!s.inactive){ const d=llkDueShown(s); h+=row('Pembayaran','<span'+(d.isDue?' class="due"':'')+'>'+escapeHtml(llkStripLeadEmoji(paymentStatusText(s,d)))+'</span>'); }
+  if(init) h+=row('Pertemuan awal',init+'x');
+  h+=row('Total pertemuan',countSessions(s.name)+'x');
+  if(R.last) h+=row('Terakhir hadir',escapeHtml(fmtInvDate(R.last)));
+  if(s.notes) h+=row('Catatan',escapeHtml(s.notes));
+  document.getElementById('mainContent').innerHTML=llkSiswaHead(escapeHtml(s.name),'','<span class="llk-if-pill'+(s.inactive?'':' a')+'" style="flex-shrink:0;margin-top:8px">'+(s.inactive?'Nonaktif':'Aktif')+'</span>')
+    +'<div style="padding:8px 20px 24px"><div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px;padding:0">'+[['hadir','Hadir'],['izin','Izin'],['alpa','Alpa']].map(x=>'<div class="stat-card s-'+x[0]+'"><div class="stat-label">'+x[1]+'</div><div class="stat-num">'+(R[x[0]]+(x[0]==='hadir'?(s.initialSessions||0):0))+'</div></div>').join('')+'</div>'
+    +'<div class="llk-wiz-summary llk-if-det" style="background:var(--card);margin-bottom:12px">'+h+'</div>'+llkInfoProgresHtml(s,R)
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="llk-btn secondary" onclick="openEdit('+idx+')">'+llkI('edit')+' Edit data</button><button type="button" class="llk-btn secondary" onclick="openStudentReport(\''+jsAttr(s.name)+'\')">'+llkI('calendar')+' Riwayat les</button></div></div>';
 }
 
 // ── IZIN: cari siswa ──────────────────────────────────
@@ -13935,9 +14089,9 @@ function llkStudentTopics(s){
   const key=llkStudentCurrKey(s);
   return key?(curriculumTemplates[key]||[]).filter(t=>t.type!=='header'):[];
 }
-function llkSinceText(dk){
+function llkSinceText(dk, sampai){
   if(!dk) return 'tanggal mulai belum diisi';
-  const a=new Date(dk+'T00:00:00'), b=new Date(todayStr()+'T00:00:00'), days=Math.max(0,Math.round((b-a)/86400000));
+  const a=new Date(dk+'T00:00:00'), b=new Date((sampai||todayStr())+'T00:00:00'), days=Math.max(0,Math.round((b-a)/86400000));
   let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); if(b.getDate()<a.getDate()) m--;
   if(m<1) return days<7?(days||1)+' hari':Math.floor(days/7)+' minggu';
   return m<12?m+' bulan':Math.floor(m/12)+' tahun'+(m%12?' '+(m%12)+' bulan':'');

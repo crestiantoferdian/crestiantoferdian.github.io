@@ -1,8 +1,16 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 29 Des 2026 (foto progres di akun, ajakan pengingat, petunjuk absen)_
+_Terakhir diperbarui: 31 Des 2026 (menu Info Siswa)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 👥 V1: menu Info Siswa (31 Des 2026)
+Permintaan pemilik: ada guru yang ingin tahu jumlah siswa per mapel, dari yang aktif sampai yang nonaktif.
+- Tombol kelima di menu Siswa, di bawah Progres. Di HP kelima tombol pas satu layar (`--sm-top` diisi `renderSiswaMenu`; layar pendek ≤710px memakai ikon di kiri).
+- **Info Siswa** (`renderSiswaInfo`): jumlah aktif/nonaktif, lalu per mapel (ejaan huruf besar/kecil digabung) → daftar nama Aktif/Nonaktif → data siswa.
+- **Data siswa** (`renderSiswaInfoDetail`): isi ringkasan pendaftaran + masuk sejak, lama les, hadir/izin/alpa, status bayar, terakhir hadir, dan kartu Progres (kurikulum + 3 catatan terakhir). Masuk sejak = yang lebih awal antara Mulai Les dan absensi pertama, sama dengan grafik Progres.
+- Hanya menampilkan data, tidak ada bentuk data baru. Belum di Android (1 dari 5).
+- Tes: `tests/v1-info-siswa.sim.cjs`.
 
 ## 📷 V1: foto progres di akun, ajakan pengingat, petunjuk absen (29 Des 2026)
 Permintaan pemilik setelah penilaian kelayakan rilis. Ketiganya juga masuk ke Android.
