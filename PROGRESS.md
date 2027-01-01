@@ -1,8 +1,17 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 1 Jan 2027 (layar proses setelah bayar)_
+_Terakhir diperbarui: 1 Jan 2027 (pilihan mapel & kurikulum)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## 🎼 V1: pilihan mapel & kurikulum (1 Jan 2027)
+Permintaan pemilik: "Gitar Clasik" dan "Gitar klasik" jadi dua mapel karena mapel diketik bebas. Alur mapel dan kurikulum disetujui pemilik di chat.
+- **Pertama kali buka** (sudah login, data akun selesai dimuat, belum punya siswa): kartu "Kamu mengajar apa saja?" di Absensi (`llkMapelAwalHtml`), lalu "Buat kurikulum?" dengan tombol utama Lewati dulu. Keduanya bisa dilewati.
+- **Form murid**: mapel dipilih, mengetik hanya lewat "Mapel lain". Nama mirip ditanya "Maksudnya …?" (`llkMapelCek`, `llkMapelMirip`). Beda huruf besar/spasi langsung memakai ejaan yang ada. "Pilih kurikulum" hanya muncul kalau sudah ada kurikulum, dan bisa Lewati.
+- **Info Siswa**: saran Gabungkan untuk mapel mirip, dan tombol Atur mapel (ganti nama, gabung, tambah, hapus yang tanpa siswa). Hanya `s.instrument` yang berubah; kurikulum yang tadinya ikut nama mapel dikunci di `s.curriculumSubject` (`llkMapelTerapkan`), jadi kurikulum & centang tetap. Cadangan darurat dibuat sebelum menggabung.
+- **Menu Kurikulum**: bagian "Mapel tanpa kurikulum (tidak wajib)". Kurikulumnya baru dibuat saat topik pertama ditambahkan.
+- Data tambahan: pengaturan `llk_mapel` (daftar pilihan guru, `[]` = dilewati) dan `llk_mapel_beda`, ikut cadangan & sinkron; nilai `-` di `curriculumSubject` = sengaja tanpa kurikulum (versi lama membacanya sebagai otomatis).
+- Tes: `tests/v1-mapel.sim.cjs`.
 
 ## 🩹 V1: foto profil rusak & tema akun lama (1 Jan 2027)
 Ditemukan dari foto HP pemilik sebelum rilis publik Android.

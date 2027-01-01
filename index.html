@@ -1373,6 +1373,17 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-sm-btn .t{align-self:end}.llk-sm-btn .d{align-self:start}
 .llk-sm-btn .bdg{top:50%;transform:translateY(-50%)}
 }
+/* Pilihan mapel (form murid, pertanyaan awal, gabungkan) */
+.llk-mp{display:flex;flex-wrap:wrap;gap:8px}
+.llk-mp button{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:42px;padding:7px 14px;border:1.5px solid var(--border);border-radius:var(--r-pill);background:var(--card);color:var(--text);font:inherit;font-size:0.9rem;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.llk-mp button.on{border-color:var(--red);background:var(--accent-soft);color:var(--red-text)}
+.llk-mp button.lain{border-style:dashed;color:var(--text2)}
+.llk-mp button .ico{width:16px;height:16px;flex-shrink:0}
+.llk-mp-add{display:flex;gap:8px;margin-top:10px}
+.llk-mp-add input{flex:1;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.llk-mp-mirip{margin:0 0 12px;padding:12px 14px;border-radius:var(--r-lg);background:var(--amber-bg);color:var(--text);font-size:0.88rem;line-height:1.5}
+.llk-mp-mirip .b{display:flex;gap:8px;margin-top:10px}
+.llk-mp-mirip .b .llk-btn{flex:1;min-height:42px}
 /* Info Siswa */
 .llk-if-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .llk-if-tot button{padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);color:var(--text);font:inherit;text-align:center;cursor:pointer}
@@ -1688,13 +1699,14 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
     <div class="llk-wiz-page" data-page="1">
       <div class="llk-wiz-ptitle">Data murid</div>
       <div class="llk-wiz-psub">Siapa muridnya dan apa yang diajarkan.</div>
-    <div class="mrow" id="tut-step-name">
+    <div id="tut-step-name">
       <div class="mfield"><label>Nama *</label><input id="f_name" type="text" placeholder="cth: Alya Putri"/></div>
-      <div class="mfield"><label>Mata Pelajaran</label><input id="f_inst" type="text" placeholder="cth: Piano, Matematika, Bahasa Inggris"/></div>
+      <div class="mfield"><label for="f_inst">Mata Pelajaran</label><div class="llk-mp" id="llkMapelPick"></div><input id="f_inst" type="text" maxlength="60" placeholder="cth: Piano, Matematika, Bahasa Inggris" oninput="llkKurForm()"/></div>
     </div>
     <div class="mfield" style="margin-top:2px" id="tut-step-curriculum">
-      <label><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg> Kurikulum</label>
-      <select id="f_curriculum">
+      <label><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg> Pilih kurikulum</label>
+      <div id="llkKurPick"></div>
+      <select id="f_curriculum" style="display:none" aria-hidden="true" tabindex="-1">
         <option value="">Otomatis (ikut Mata Pelajaran di atas)</option>
       </select>
     </div>
@@ -3608,6 +3620,7 @@ try{ render(); }catch(e){ _llkRenderUlang=true; console.warn('render awal diulan
 //    yang tidak menambah riwayat sendiri (Reschedule, Absen/Catatan, dll).
 // Kedalaman riwayat disimpan di state.d (dibungkus di LLK_HIST di atas).
 const LLK_BACK_LAYERS=[ // urutan: yang paling atas dulu
+  ['mapelTanyaOverlay',el=>el.remove()],
   ['genericConfirmOverlay',el=>{ el.classList.remove('open'); window._genericConfirmCallback=null; }],
   ['resetConfirmOverlay',el=>{ el.classList.remove('open'); window._pendingReset=null; }],
   ['deleteConfirmOverlay',()=>closeDeleteConfirm()],
@@ -3619,6 +3632,7 @@ const LLK_BACK_LAYERS=[ // urutan: yang paling atas dulu
   ['invoiceOverlay',el=>{ el.remove(); _currentInvoice=null; _currentInvoiceCanvas=null; _currentInvoiceCopy=null; }],
   ['uangMasukOverlay',el=>el.remove()],
   ['pgLinkOverlay',el=>el.remove()],
+  ['mapelOverlay',el=>el.remove()],
   ['rescheduleOverlay',()=>closeRescheduleModal()],
   ['noteOverlay',()=>closeNoteModal()],
   ['curriculumOverlay',()=>closeCurrModal()],
@@ -3943,6 +3957,7 @@ function renderAbsensi(){
         <button onclick="goToCalendar()" class="llk-icon-btn" aria-label="Buka kalender" title="Kalender" style="position:absolute;top:18px;right:20px">${llkI('calendar-day')}</button>
         <div class="page-title">Absensi Harian</div><div class="page-sub">Tandai siswa yang hadir. Catat progres di setiap pertemuan.</div>
       </div>`+
+    (typeof llkMapelAwalHtml==='function'?llkMapelAwalHtml():'')+
     dayBarHtml()+
     `<div class="stats-row"${offC?' style="grid-template-columns:repeat(5,1fr)"':''}>
       <div class="stat-card s-hadir"><div class="stat-label">Hadir</div><div class="stat-num">${hadirC}</div></div>
@@ -6367,11 +6382,11 @@ function siswaCardHtml(s,total,cycle,isDue){
 function renderSiswaBayar(){
   const searchQ=(window.siswaSearch||'').toLowerCase();
   const filterInst=window.siswaFilter||'';
-  const instruments=[...new Set(students.map(s=>s.instrument).filter(Boolean))].sort();
+  const instruments=llkInfoGroups().filter(g=>g.k).map(g=>g.label).sort((a,b)=>a.localeCompare(b));
 
   let filtered=students.filter(s=>{
     const matchName=!searchQ||s.name.toLowerCase().includes(searchQ);
-    const matchInst=!filterInst||s.instrument===filterInst;
+    const matchInst=!filterInst||llkInfoKey(s)===llkMapelKey(filterInst);
     return matchName&&matchInst;
   }).sort((a,b)=>a.name.localeCompare(b.name));
 
@@ -6639,7 +6654,7 @@ function renderSiswaList(){
   const filterInst=window.siswaFilter||'';
   let filtered=students.filter(s=>{
     const matchName=!searchQ||s.name.toLowerCase().includes(searchQ);
-    const matchInst=!filterInst||s.instrument===filterInst;
+    const matchInst=!filterInst||llkInfoKey(s)===llkMapelKey(filterInst);
     return matchName&&matchInst;
   }).sort((a,b)=>a.name.localeCompare(b.name));
 
@@ -6894,9 +6909,7 @@ function renderStudentProfile(name, period){
   // Prioritas: kalau tutor pilih manual di form (s.curriculumSubject), pakai itu.
   // Kalau nggak dipilih (kosong/"Otomatis"), baru cocokkan otomatis lewat
   // teks Mata Pelajaran seperti sebelumnya.
-  const currKey = (s.curriculumSubject && curriculumTemplates[s.curriculumSubject])
-    ? s.curriculumSubject
-    : findCurriculumSubjectKey(s.instrument);
+  const currKey = llkStudentCurrKey(s);
   const currList = currKey ? (curriculumTemplates[currKey]||[]) : [];
   const curriculumCard = (!currList.length) ? '' : (function(){
     const checked = s.curriculumChecked||{};
@@ -8378,7 +8391,7 @@ function populateCurriculumSelect(selectedValue){
   const sel=document.getElementById('f_curriculum');
   if(!sel) return;
   const subjects=Object.keys(curriculumTemplates).sort((a,b)=>a.localeCompare(b));
-  sel.innerHTML='<option value="">Otomatis (ikut Mata Pelajaran di atas)</option>'
+  sel.innerHTML='<option value="">Otomatis (ikut Mata Pelajaran di atas)</option><option value="-">Tanpa kurikulum</option>'
     +subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join('');
   sel.value=selectedValue||'';
 }
@@ -8406,11 +8419,12 @@ function renderMateriKurikulumPage(){
     `<div class="page-title-area">
       <div class="hist-back" onclick="closeMateriSection()"><span>${llkI('chevron-left')}</span><div class="hist-back-label">Materi</div></div>
       <div class="page-title">Kurikulum</div>
-      <div class="page-sub">Kelola topik per mata pelajaran. Muncul otomatis di halaman Track siswa sesuai kolom "Mata Pelajaran"-nya.</div>
+      <div class="page-sub">Kelola topik per mata pelajaran. Kalau namanya sama dengan mapel siswa, materinya tersambung otomatis.</div>
     </div>
     <div style="padding:10px 20px 24px">
       <button onclick="openAddCurriculumSubjectModal()" class="llk-btn primary block" style="margin-bottom:18px">${llkI('plus')} Tambah Mata Pelajaran</button>
-      ${subjects.length?'<div class="llk-stagger">'+items+'</div>':'<div class="empty">'+llkIll('notebook')+'<div class="empty-t">Belum ada kurikulum</div><div class="empty-d">Nama mata pelajaran harus persis sama dengan isian kolom "Mata Pelajaran" di data siswa (misal: Piano, Vokal, Matematika).</div></div>'}
+      ${subjects.length?'<div class="llk-stagger">'+items+'</div>':'<div class="empty">'+llkIll('notebook')+'<div class="empty-t">Belum ada kurikulum</div><div class="empty-d">Tidak wajib diisi. Bisa dibuat kapan saja kalau sudah sempat.</div></div>'}
+      ${llkMapelTanpaKurHtml()}
     </div>`;
 }
 
@@ -9143,7 +9157,8 @@ const BACKUP_SETTINGS_KEYS=[
   'llk_tpl_session','llk_tpl_monthly','llk_progress_dest','llk_progress_fields','llk_tpl_progress',
   'llk_tpl_admin','llk_pay_timing','llk_pay_info','llk_tpl_prepaid_session','llk_tpl_prepaid_monthly',
   'llk_theme','llk_push_lead_minutes','llk_notif_pr_time','llk_rem_jadwal','llk_rem_progres','llk_rem_laporan','llk_rem_pr',
-  'llk_inv_show_price','llk_inv_show_izin','llk_inv_show_izinNote','llk_inv_show_off'
+  'llk_inv_show_price','llk_inv_show_izin','llk_inv_show_izinNote','llk_inv_show_off',
+  'llk_mapel','llk_mapel_beda'
 ];
 function collectSettingsData(){
   const out={};
@@ -9736,6 +9751,7 @@ function llkWizInit(mode, page){
   const ex=document.getElementById('extra-body-form'), exA=document.getElementById('extra-arrow-form');
   if(ex){ llkExtraToggle(false); }
   llkPayAdjInit();
+  llkMapelForm(true);
   llkWizGo(page||1,{force:true});
 }
 // ── SESUAIKAN PERTEMUAN (Edit Murid › Bayar) ──
@@ -9839,7 +9855,7 @@ function llkWizGo(n, opts){
   n=Math.max(1,Math.min(4,n|0));
   // Tambah Murid: maju ke halaman berikutnya harus lolos cek halaman sebelumnya
   if(!opts.force && _llkWizMode==='add' && n>_llkWizPage){
-    for(let i=_llkWizPage;i<n;i++){ if(!llkWizValid(i)){ if(i!==_llkWizPage) llkWizGo(i,{force:true}); return; } }
+    for(let i=_llkWizPage;i<n;i++){ if(!llkWizValid(i)){ if(i!==_llkWizPage) llkWizGo(i,{force:true}); return; } if(i===1&&!llkMapelCek(()=>llkWizGo(n,opts))) return; }
   }
   _llkWizPage=n;
   document.querySelectorAll('#studentModal .llk-wiz-page').forEach(pg=>pg.classList.toggle('on', parseInt(pg.dataset.page,10)===n));
@@ -9968,8 +9984,8 @@ function llkWizRenderSummary(){
    Menyorot tiap bagian form satu-satu dan menjelaskan fungsinya, khusus
    untuk pengguna yang baru pertama kali buka form Tambah Murid. */
 const TUTORIAL_ADD_STUDENT_STEPS=[
-  {id:'tut-step-name', title:'1. Nama & Mata Pelajaran', desc:'Isi nama muridnya, dan apa yang diajarkan — bisa musik (Piano, Vokal), pelajaran sekolah (Matematika), atau apa saja sesuai les yang kamu ajar.'},
-  {id:'tut-step-curriculum', title:'2. Kurikulum (opsional)', desc:'Kalau kamu sudah bikin kurikulum/silabus di tab Materi, pilih di sini supaya materi & PR otomatis tersambung ke murid ini. Kalau belum ada, biarkan "Otomatis" saja.'},
+  {id:'tut-step-name', title:'1. Nama & Mata Pelajaran', desc:'Isi nama muridnya, lalu pilih apa yang diajarkan. Kalau mapelnya belum ada di pilihan, ketik sendiri: bisa musik (Piano, Vokal), pelajaran sekolah (Matematika), atau apa saja sesuai les yang kamu ajar.'},
+  {id:'tut-step-curriculum', title:'2. Kurikulum (opsional)', desc:'Kurikulum adalah daftar materi yang dicentang saat murid sudah bisa. Kalau sudah punya, pilih di sini. Kalau belum, lewati dulu saja: bisa dibuat kapan saja di tab Materi.'},
   {id:'tut-step-phone', title:'3. No. HP/WA & Catatan', desc:'Nomor ini dipakai buat kirim pengingat pembayaran & laporan progres langsung ke WhatsApp orang tua/murid. Catatan bisa diisi hal-hal tambahan, misal alamat atau kondisi khusus.'},
   {id:'tut-step-jadwal', title:'4. Jadwal Rutin Mingguan', desc:'Ini jadwal les tetapnya — pilih hari & jam mulai/selesai. Jadwal ini yang bikin muridnya muncul otomatis di tab Absensi tiap hari itu. Kalau les-nya lebih dari 1x seminggu, tekan "Tambah Jadwal Hari Lain" untuk menambah hari/jam lain.'},
   {id:'tut-step-extra', title:'5. Jadwal Tambahan (opsional)', desc:'Buat jadwal TIDAK rutin, misal les tambahan sebelum ujian/lomba di tanggal-tanggal tertentu — beda dari jadwal mingguan biasa di atas.'},
@@ -10307,6 +10323,7 @@ function migrateStudentDataOnRename(oldName, newName){
 }
 
 function doSave(){
+  if(document.getElementById('f_name').value.trim()&&!llkMapelCek(doSave)) return; // mapel mirip yang sudah ada → tanya dulu
   const s={
     name:document.getElementById('f_name').value.trim(),
     instrument:document.getElementById('f_inst').value.trim(),
@@ -13330,7 +13347,7 @@ function pullFromCloud(){
   setLoginGateStatus('Mengambil data dari akunmu…');
   const baseRef=fbDb.collection('backups').doc(uid);
 
-  const markReady=function(){ _cloudPulling=false; _cloudReadyToPush=true; setLoginGateStatus(''); llkFotoSync(4000); };
+  const markReady=function(){ _cloudPulling=false; _cloudReadyToPush=true; setLoginGateStatus(''); llkFotoSync(4000); if(currentTab==='absensi'&&!students.length) render(); };
 
   // Timpa data HP ini dengan data cloud (dipakai kalau HP kosong, atau HP
   // tidak punya perubahan baru sementara cloud sudah diperbarui perangkat lain)
@@ -13943,6 +13960,246 @@ function renderSiswaMenu(){
   m.style.setProperty('--sm-top',y+'px');
 }
 
+// ── PILIHAN MAPEL (1 Jan 2027) ─────────────────────────────────────────
+// Mapel dulu diketik bebas, jadi "Gitar Clasik" dan "Gitar klasik" jadi dua mapel. Sekarang guru memilih.
+// llk_mapel = daftar mapel pilihan guru (JSON, '[]' = pertanyaan awal dilewati); ikut cadangan & sinkron sebagai pengaturan.
+// Daftar yang tampil = llk_mapel + mapel yang dipakai siswa, jadi guru lama langsung punya daftarnya.
+// llk_mapel_beda = pasangan nama mirip yang menurut guru memang berbeda ("a|b").
+var LLK_MAPEL_UMUM=['Piano','Gitar','Vokal','Drum','Biola','Keyboard','Matematika','Bahasa Inggris','Calistung','Mengaji','IPA','Fisika','Kimia','Coding'];
+function llkMapelRapi(t){ return String(t||'').trim().replace(/\s+/g,' '); }
+function llkMapelKey(t){ return llkMapelRapi(t).toLowerCase(); }
+function llkMapelBaca(k){ try{ const a=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]; }catch(e){ return []; } }
+function llkMapelTulis(k,a){ localStorage.setItem(k,JSON.stringify(a)); markLocalDirty(); scheduleCloudSync(); }
+function llkMapelList(){ // [{k,label,aktif,nonaktif}] — yang paling banyak siswanya di depan
+  const out=llkInfoGroups().filter(g=>g.k), ada=new Set(out.map(g=>g.k));
+  llkMapelBaca('llk_mapel').forEach(m=>{ const k=llkMapelKey(m); if(!ada.has(k)){ ada.add(k); out.push({k,label:llkMapelRapi(m),aktif:0,nonaktif:0}); } });
+  return out;
+}
+// Ejaan disamakan dulu (c/k, v/f, huruf dobel, nama Inggris yang umum), lalu dihitung beda hurufnya per kata
+const LLK_MAPEL_ALIAS={guitar:'gitar',violin:'biola',math:'matematika',english:'inggris',drums:'drum',physics:'fisika',chemistry:'kimia',biology:'biologi'};
+function llkMapelEja(t){
+  return llkMapelKey(t).replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).map(w=>(LLK_MAPEL_ALIAS[w]||w).replace(/ph/g,'f').replace(/[cq]/g,'k').replace(/v/g,'f').replace(/y/g,'i').replace(/(\D)\1+/gu,'$1'));
+}
+function llkMapelJarak(a,b){
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[b.length];
+}
+function llkMapelMirip(a,b){
+  const x=llkMapelEja(a), y=llkMapelEja(b), X=x.join(''), Y=y.join('');
+  if(!X||!Y) return false;
+  if(X===Y) return true;
+  if(X.replace(/\D/g,'')!==Y.replace(/\D/g,'')) return false; // "Kelas 4" dan "Kelas 5" memang beda
+  const ok=(m,n)=>{ const l=Math.min(m.length,n.length); return m===n||llkMapelJarak(m,n)<=(l<=3?0:l<8?1:2); };
+  return x.length===y.length?x.every((w,i)=>ok(w,y[i])):llkMapelJarak(X,Y)<=(Math.min(X.length,Y.length)<8?0:1);
+}
+function llkMapelPasang(a,b){ return [llkMapelKey(a),llkMapelKey(b)].sort().join('|'); }
+function llkMapelTandaiBeda(a,b){ const p=llkMapelPasang(a,b), L=llkMapelBaca('llk_mapel_beda'); if(!L.includes(p)) llkMapelTulis('llk_mapel_beda',L.concat(p)); }
+function llkMapelCariMirip(t, kecuali){
+  const k=llkMapelKey(t), beda=llkMapelBaca('llk_mapel_beda'); if(!k) return null;
+  return llkMapelList().find(g=>g.k!==k&&g.k!==kecuali&&!beda.includes(llkMapelPasang(g.k,k))&&llkMapelMirip(g.k,k))||null;
+}
+// ── Form murid: pilih mapel, mengetik hanya untuk mapel yang belum ada ──
+// Nilainya tetap di #f_inst, jadi cara menyimpan data murid tidak berubah.
+let _llkMapelKetik=false, _llkMapelYakin='';
+function llkMapelForm(buka){
+  const box=document.getElementById('llkMapelPick'), inp=document.getElementById('f_inst'); if(!box||!inp) return;
+  const L=window._llkMapelF=llkMapelList(), k=llkMapelKey(inp.value);
+  if(buka){ _llkMapelKetik=!L.length||(!!k&&!L.some(g=>g.k===k)); _llkMapelYakin=''; }
+  box.style.display=L.length?'':'none';
+  box.innerHTML=L.map((g,i)=>{ const on=!_llkMapelKetik&&g.k===k; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="llkMapelPilih('+i+')">'+escapeHtml(g.label)+'</button>'; }).join('')
+    +'<button type="button" class="lain'+(_llkMapelKetik?' on':'')+'" aria-pressed="'+_llkMapelKetik+'" onclick="llkMapelLain()">'+llkI('plus')+'Mapel lain</button>';
+  inp.style.display=_llkMapelKetik?'':'none';
+  if(buka) _llkKurLain=false;
+  llkKurForm();
+}
+function llkMapelPilih(i){
+  const g=(window._llkMapelF||[])[i], inp=document.getElementById('f_inst'); if(!g) return;
+  inp.value=!_llkMapelKetik&&llkMapelKey(inp.value)===g.k?'':g.label; // ketuk lagi = batal pilih
+  _llkMapelKetik=false; llkKurGantiMapel(); llkMapelForm();
+}
+function llkMapelLain(){
+  const inp=document.getElementById('f_inst');
+  if(!_llkMapelKetik){ _llkMapelKetik=true; inp.value=''; llkKurGantiMapel(); llkMapelForm(); }
+  inp.focus();
+}
+// true = boleh lanjut. Nama yang mirip mapel lain ditanyakan dulu, lalu `lanjut` dijalankan setelah dijawab.
+function llkMapelCek(lanjut){
+  const inp=document.getElementById('f_inst'), t=llkMapelRapi(inp.value), k=llkMapelKey(t), old=editIdx!==null?students[editIdx]:null, ok=old?llkMapelKey(old.instrument):'';
+  if(!k||(old&&k===ok)) return true; // kosong, atau mapelnya tidak diubah
+  const sama=llkMapelList().find(g=>g.k===k);
+  inp.value=sama?sama.label:t;
+  if(!sama&&_llkMapelYakin!==k){
+    const g=llkMapelCariMirip(t,ok);
+    if(g){
+      llkMapelTanya('Maksudnya '+g.label+'?','Kamu menulis <b>'+escapeHtml(t)+'</b>. Mapel <b>'+escapeHtml(g.label)+'</b> sudah ada.','Ya, '+g.label,'Bukan, mapel baru',
+        ()=>{ inp.value=g.label; _llkMapelKetik=false; llkMapelForm(); lanjut(); },
+        ()=>{ _llkMapelYakin=k; llkMapelTandaiBeda(t,g.k); lanjut(); });
+      return false;
+    }
+  }
+  // Edit Murid, hanya membetulkan ejaan: kurikulum siswa yang tersambung otomatis tetap yang lama
+  const sel=document.getElementById('f_curriculum');
+  if(old&&sel&&!sel.value&&llkMapelMirip(ok,k)){ const kur=llkStudentCurrKey(old); if(kur&&findCurriculumSubjectKey(inp.value)!==kur) sel.value=kur; }
+  return true;
+}
+// ── Form murid: kurikulum mengikuti mapel yang dipilih (alur disetujui pemilik 1 Jan 2027) ──
+// Mapelnya sudah punya kurikulum → "Pilih kurikulum" (bisa Lewati). Belum punya → tidak ditanya apa-apa.
+// Nilainya di #f_curriculum: '' = otomatis ikut nama mapel, '-' = sengaja tanpa kurikulum.
+var _llkKurLain=false;
+function llkKurGantiMapel(){ _llkKurLain=false; if(editIdx===null) document.getElementById('f_curriculum').value=''; }
+function llkKurCocok(k){ // kurikulum untuk mapel ini: namanya memuat nama mapel, atau dipakai siswa lain di mapel yang sama
+  const S=new Set(); if(!k) return S;
+  Object.keys(curriculumTemplates).forEach(c=>{ if((' '+llkMapelKey(c)+' ').includes(' '+k+' ')) S.add(c); });
+  students.forEach(s=>{ if(llkInfoKey(s)===k){ const c=llkStudentCurrKey(s); if(c) S.add(c); } });
+  return S;
+}
+function llkKurForm(){
+  const box=document.getElementById('llkKurPick'), sel=document.getElementById('f_curriculum'); if(!box||!sel) return;
+  const label=document.getElementById('f_inst').value, auto=findCurriculumSubjectKey(label), semua=Object.keys(curriculumTemplates).sort((a,b)=>a.localeCompare(b)), cocok=llkKurCocok(llkMapelKey(label));
+  if(curriculumTemplates[sel.value]) cocok.add(sel.value);
+  const L=window._llkKurL=semua.filter(c=>_llkKurLain||cocok.has(c)), aktif=sel.value==='-'?'':(sel.value||auto||'');
+  document.getElementById('tut-step-curriculum').style.display=semua.length?'':'none';
+  const chip=(on,cls,fn,txt)=>'<button type="button" class="'+cls+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="'+fn+'">'+txt+'</button>';
+  const lain=semua.length>L.length?chip(false,'lain','_llkKurLain=true;llkKurForm()',L.length?'Kurikulum lain':'Pakai kurikulum yang ada'):'';
+  box.innerHTML='<div class="llk-mp">'+L.map((c,i)=>{ const n=(curriculumTemplates[c]||[]).filter(t=>t.type!=='header').length; return chip(c===aktif,'','llkKurPilih('+i+')',escapeHtml(c)+'<span style="font-weight:500;color:var(--muted);font-size:0.8rem">'+n+' materi</span>'); }).join('')
+    +(L.length?chip(aktif==='','','llkKurPilih(-1)','Lewati'):'')+lain+'</div>';
+}
+function llkKurPilih(i){
+  const sel=document.getElementById('f_curriculum'), auto=findCurriculumSubjectKey(document.getElementById('f_inst').value), c=i<0?'':window._llkKurL[i];
+  sel.value=c?(c===auto?'':c):(auto?'-':''); llkKurForm();
+}
+function llkMapelTanya(judul, isi, ya, tidak, onYa, onTidak){
+  let o=document.getElementById('mapelTanyaOverlay'); if(o) o.remove();
+  o=document.createElement('div'); o.id='mapelTanyaOverlay'; o.className='overlay open'; o.style.zIndex='10001';
+  o.innerHTML='<div class="modal" role="dialog" aria-label="'+escapeHtml(judul)+'" style="max-width:400px;text-align:center"><div class="llk-dialog-ic info">'+llkI('help')+'</div><div class="modal-title" style="justify-content:center;margin-bottom:8px">'+escapeHtml(judul)+'</div><div style="font-size:0.92rem;color:var(--text2);margin-bottom:18px;line-height:1.6">'+isi+'</div>'
+    +'<div style="display:grid;gap:8px"><button type="button" class="llk-btn primary block ya">'+escapeHtml(ya)+'</button><button type="button" class="llk-btn secondary block tidak">'+escapeHtml(tidak)+'</button></div></div>';
+  o.querySelector('.ya').onclick=()=>{ o.remove(); onYa(); };
+  o.querySelector('.tidak').onclick=()=>{ o.remove(); onTidak(); };
+  o.addEventListener('click',e=>{ if(e.target===o) o.remove(); });
+  document.body.appendChild(o);
+}
+// ── Pertama kali buka: "Kamu mengajar apa saja?" lalu tawaran isi kurikulum. Dua-duanya bisa dilewati. ──
+var _llkMapelAwal=null; // {step, pick:[], lain:[], teks}
+function llkMapelAwalHtml(){
+  const kartu=(j,d,b)=>'<div id="llkMapelAwal" class="llk-sm-card" style="margin:14px 20px"><div class="llk-sm-h" style="font-size:1.08rem">'+j+'</div><div class="llk-sm-p" style="margin:4px 0 12px">'+d+'</div>'+b+'</div>';
+  const A=_llkMapelAwal;
+  if(A&&A.step===2){
+    if(!A.pick.length||!currentUser){ _llkMapelAwal=null; return ''; }
+    return kartu('Buat kurikulum?','Kurikulum adalah daftar materi yang dicentang saat siswa sudah bisa. Membuatnya butuh waktu, jadi boleh nanti.',
+      '<button type="button" class="llk-btn primary block" onclick="llkMapelAwalTutup()">Lewati dulu</button><div style="text-align:center;margin-top:8px"><button type="button" class="llk-btn soft sm" onclick="llkMapelAwalKur()">Buat sekarang</button></div>');
+  }
+  if(!currentUser||!_cloudReadyToPush||students.length||localStorage.getItem('llk_mapel')!==null) return '';
+  const S=A||(_llkMapelAwal={step:1,pick:[],lain:[],teks:''});
+  return kartu('Kamu mengajar apa saja?','Pilih satu atau lebih. Nanti saat mendaftarkan siswa tinggal memilih, tidak perlu mengetik lagi.',
+    '<div class="llk-mp">'+LLK_MAPEL_UMUM.concat(S.lain).map((m,i)=>{ const on=S.pick.includes(m); return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="llkMapelAwalKetuk('+i+')">'+(on?llkI('check'):'')+escapeHtml(m)+'</button>'; }).join('')+'</div>'
+    +'<div class="llk-mp-add"><input id="mapelAwalInp" type="text" maxlength="60" aria-label="Mapel lain" placeholder="Mapel lain" value="'+escapeHtml(S.teks)+'" oninput="_llkMapelAwal.teks=this.value" onkeydown="if(event.key===\'Enter\')llkMapelAwalTambah()"/><button type="button" class="llk-btn secondary" onclick="llkMapelAwalTambah()">Tambah</button></div>'
+    +'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="llk-btn secondary" style="flex:1" onclick="llkMapelAwalSimpan(true)">Lewati</button><button type="button" class="llk-btn primary" style="flex:1.6" onclick="llkMapelAwalSimpan()">Simpan'+(S.pick.length?' ('+S.pick.length+')':'')+'</button></div>');
+}
+function llkMapelAwalKetuk(i){
+  const S=_llkMapelAwal, m=LLK_MAPEL_UMUM.concat(S.lain)[i];
+  S.pick=S.pick.includes(m)?S.pick.filter(x=>x!==m):S.pick.concat(m); render();
+}
+function llkMapelAwalTambah(){ // false = menunggu jawaban / kosong
+  const S=_llkMapelAwal, t=llkMapelRapi(S.teks); if(!t) return false;
+  const semua=LLK_MAPEL_UMUM.concat(S.lain), pilih=m=>{ if(!S.pick.includes(m)) S.pick.push(m); S.teks=''; render(); };
+  const sama=semua.find(m=>llkMapelKey(m)===llkMapelKey(t)); if(sama){ pilih(sama); return true; }
+  const baru=()=>{ S.lain.push(t); pilih(t); }, g=semua.find(m=>llkMapelMirip(m,t));
+  if(!g){ baru(); return true; }
+  llkMapelTanya('Maksudnya '+g+'?','Kamu menulis <b>'+escapeHtml(t)+'</b>.','Ya, '+g,'Bukan, mapel baru',()=>pilih(g),()=>{ llkMapelTandaiBeda(t,g); baru(); });
+  return false;
+}
+function llkMapelAwalSimpan(lewati){
+  const S=_llkMapelAwal;
+  if(!lewati){
+    if(llkMapelRapi(S.teks)&&!llkMapelAwalTambah()) return;
+    if(!S.pick.length){ toast('⚠️ Pilih minimal 1 mapel, atau tekan Lewati'); return; }
+  }
+  llkMapelTulis('llk_mapel',lewati?[]:S.pick);
+  if(lewati) _llkMapelAwal=null; else S.step=2;
+  render();
+  toast(lewati?'Bisa diisi saat mendaftarkan siswa':'✅ Mapel tersimpan');
+}
+function llkMapelAwalTutup(){ _llkMapelAwal=null; render(); toast('Bisa diisi kapan saja di Materi > Kurikulum',4000); }
+function llkMapelAwalKur(){ const P=_llkMapelAwal.pick; _llkMapelAwal=null; llkMapelIsiKur(P.length===1?P[0]:null); }
+function llkMapelIsiKur(m){ if(currentTab!=='links') setTab('links'); openMateriSection('kurikulum'); if(m) renderCurriculumSubjectPage(m); }
+// Menu Kurikulum: mapel yang belum punya materi. Kurikulumnya baru dibuat saat topik pertama ditambahkan.
+function llkMapelTanpaKurHtml(){
+  const L=window._llkMapelK=llkMapelList().filter(g=>!findCurriculumSubjectKey(g.label)&&(!(g.aktif+g.nonaktif)||students.some(s=>!s.inactive&&llkInfoKey(s)===g.k&&!llkStudentCurrKey(s))));
+  if(!L.length) return '';
+  return '<div id="mapelTanpaKur" style="margin-top:20px"><div class="llk-section-label">Mapel tanpa kurikulum (tidak wajib)</div>'+L.map((g,i)=>'<button type="button" class="llk-if-row" style="margin-bottom:8px" onclick="llkMapelIsiKur(_llkMapelK['+i+'].label)">'+llkAvatar(g.label)+'<span class="n">'+escapeHtml(g.label)+'</span><span class="c">Isi materi</span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('')+'</div>';
+}
+// ── Info Siswa: mapel dobel & Atur mapel ──
+function llkMapelMiripHtml(){
+  const L=llkMapelList(), beda=llkMapelBaca('llk_mapel_beda');
+  for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++) if(!beda.includes(llkMapelPasang(L[i].k,L[j].k))&&llkMapelMirip(L[i].k,L[j].k)){
+    window._llkMapelD=[L[i],L[j]];
+    return '<div class="llk-mp-mirip" id="mapelMirip"><b>'+escapeHtml(L[i].label)+'</b> dan <b>'+escapeHtml(L[j].label)+'</b> sepertinya mapel yang sama.<div class="b"><button type="button" class="llk-btn secondary" onclick="llkMapelTandaiBeda(_llkMapelD[0].k,_llkMapelD[1].k);renderSiswa()">Memang beda</button><button type="button" class="llk-btn primary" onclick="llkMapelAtur(_llkMapelD.map(g=>g.k))">Gabungkan</button></div></div>';
+  }
+  return '';
+}
+function llkMapelAtur(pilih){
+  if(typeof requireLoginOrBlock==='function'&&!requireLoginOrBlock()) return;
+  let o=document.getElementById('mapelOverlay'); if(o) o.remove();
+  const L=window._llkMapelA=llkMapelList(); pilih=pilih||[];
+  o=document.createElement('div'); o.id='mapelOverlay'; o.className='overlay open'; o.style.zIndex='9990';
+  o.innerHTML='<div class="modal" role="dialog" aria-label="Atur mapel"><div class="modal-handle"></div><div class="modal-title">'+llkI('edit')+' Atur mapel</div><div class="modal-sub">Centang 1 mapel untuk mengganti namanya, atau beberapa mapel untuk digabung.</div>'
+    +L.map((g,i)=>{ const n=g.aktif+g.nonaktif; return '<div style="display:flex;align-items:center;gap:8px"><label class="llk-pg-chk" style="flex:1;min-width:0"><input type="checkbox" value="'+i+'"'+(pilih.includes(g.k)?' checked':'')+' onchange="llkMapelAturUbah()"/><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+escapeHtml(g.label)+'</span><span style="color:var(--muted);font-size:0.82rem;flex-shrink:0">'+(n?n+' siswa':'belum ada siswa')+'</span></label>'
+      +(n?'':'<button type="button" class="llk-icon-btn sm" aria-label="Hapus '+escapeHtml(g.label)+'" style="color:var(--alpa)" onclick="llkMapelHapus('+i+')">'+llkI('trash')+'</button>')+'</div>'; }).join('')
+    +'<div class="llk-mp-add"><input id="mapelBaru" type="text" maxlength="60" aria-label="Mapel baru" placeholder="Tambah mapel baru"/><button type="button" class="llk-btn secondary" onclick="llkMapelTambah()">Tambah</button></div>'
+    +'<div id="mapelHasil" style="display:none;margin-top:16px"><div class="mfield" style="margin-bottom:6px"><label for="mapelNama">Nama yang dipakai</label><input id="mapelNama" type="text" maxlength="60"/></div><div class="llk-hint" id="mapelHint"></div></div>'
+    +'<div class="mactions"><button type="button" class="mbtn mbtn-cancel" onclick="llkMapelAturTutup()">Tutup</button><button type="button" class="mbtn mbtn-save" id="mapelOk" style="display:none" onclick="llkMapelGabung()"></button></div></div>';
+  o.addEventListener('click',e=>{ if(e.target===o) llkMapelAturTutup(); });
+  document.body.appendChild(o); llkMapelAturUbah();
+}
+function llkMapelAturTutup(){ const o=document.getElementById('mapelOverlay'); if(o) o.remove(); }
+function llkMapelDicentang(){ return [...document.querySelectorAll('#mapelOverlay input[type=checkbox]:checked')].map(x=>window._llkMapelA[+x.value]); }
+// Saran nama: siswanya paling banyak; kalau sama banyak, ejaan yang tidak perlu dibetulkan. Awal kata dibesarkan.
+function llkMapelSaran(P){
+  const n=g=>g.aktif+g.nonaktif, baku=g=>llkMapelEja(g.label).join(' ')===g.k?1:0;
+  const g=P.slice().sort((a,b)=>n(b)-n(a)||baku(b)-baku(a))[0];
+  return P.length>1?g.label.replace(/(^|\s)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase()):g.label;
+}
+function llkMapelAturUbah(){
+  const P=llkMapelDicentang(), ok=document.getElementById('mapelOk'), n=P.reduce((a,g)=>a+g.aktif+g.nonaktif,0);
+  document.getElementById('mapelHasil').style.display=ok.style.display=P.length?'':'none';
+  if(!P.length) return;
+  document.getElementById('mapelNama').value=llkMapelSaran(P);
+  document.getElementById('mapelHint').textContent=(P.length>1?n+' siswa akan memakai nama ini.':n+' siswa memakai mapel ini.')+' Absensi, pembayaran, kurikulum, dan centang materinya tetap.';
+  ok.textContent=P.length>1?'Gabungkan':'Ganti nama';
+}
+function llkMapelTambah(){
+  const t=llkMapelRapi(document.getElementById('mapelBaru').value), L=window._llkMapelA; if(!t) return;
+  if(L.some(g=>g.k===llkMapelKey(t))){ toast('Mapel ini sudah ada'); return; }
+  const simpan=()=>{ llkMapelTulis('llk_mapel',llkMapelBaca('llk_mapel').concat(t)); llkMapelAtur(); renderSiswa(); toast('✅ '+t+' ditambahkan'); }, g=llkMapelCariMirip(t);
+  if(!g) return simpan();
+  llkMapelTanya('Maksudnya '+g.label+'?','Kamu menulis <b>'+escapeHtml(t)+'</b>. Mapel <b>'+escapeHtml(g.label)+'</b> sudah ada.','Ya, '+g.label,'Bukan, mapel baru',()=>{ document.getElementById('mapelBaru').value=''; },()=>{ llkMapelTandaiBeda(t,g.k); simpan(); });
+}
+function llkMapelHapus(i){ // hanya untuk mapel tanpa siswa
+  const g=window._llkMapelA[i]; llkMapelTulis('llk_mapel',llkMapelBaca('llk_mapel').filter(m=>llkMapelKey(m)!==g.k)); llkMapelAtur(); renderSiswa();
+}
+// Ganti nama / gabung: hanya s.instrument yang berubah. Kurikulum yang tadinya tersambung lewat nama mapel
+// dikunci di s.curriculumSubject supaya siswa tetap memakai kurikulum & centang yang sama.
+function llkMapelTerapkan(keys, nama){
+  let n=0;
+  students.forEach(s=>{
+    if(!keys.includes(llkInfoKey(s))) return;
+    const kur=llkStudentCurrKey(s); s.instrument=nama; n++;
+    if(kur&&llkStudentCurrKey(s)!==kur) s.curriculumSubject=kur;
+  });
+  const lama=llkMapelBaca('llk_mapel'), sisa=lama.filter(m=>!keys.includes(llkMapelKey(m))&&llkMapelKey(m)!==llkMapelKey(nama));
+  if(localStorage.getItem('llk_mapel')!==null) localStorage.setItem('llk_mapel',JSON.stringify(sisa.length<lama.length?sisa.concat(nama):lama));
+  save(); return n;
+}
+function llkMapelGabung(){
+  const P=llkMapelDicentang(), nama=llkMapelRapi(document.getElementById('mapelNama').value), nk=llkMapelKey(nama);
+  if(!P.length) return; if(!nk){ toast('⚠️ Nama mapel wajib diisi'); return; }
+  const keys=P.map(g=>g.k), lain=window._llkMapelA.find(g=>g.k===nk&&!keys.includes(nk));
+  const jalan=()=>{ saveEmergencyBackup(); const n=llkMapelTerapkan(keys.concat(lain?[nk]:[]),nama); window.siswaFilter=''; llkMapelAturTutup(); renderSiswa(); toast('✅ '+(P.length>1||lain?'Digabung jadi ':'Nama diganti jadi ')+nama+' · '+n+' siswa'); };
+  if(P.length===1&&!lain){ jalan(); return; }
+  llkMapelTanya('Gabungkan jadi '+nama+'?',P.concat(lain||[]).map(g=>'<b>'+escapeHtml(g.label)+'</b> ('+(g.aktif+g.nonaktif)+' siswa)').join('<br>')+'<br><br>Setelah digabung, mapelnya tidak bisa dipisah lagi sekaligus. Data les siswa tidak berubah.','Ya, gabungkan','Batal',jalan,()=>{});
+}
+
 // ── INFO SISWA: jumlah per mapel → daftar nama → data 1 siswa (hanya menampilkan, tidak mengubah data) ──
 function llkInfoKey(s){ return (s.instrument||'').trim().replace(/\s+/g,' ').toLowerCase(); }
 function llkInfoGroups(){
@@ -13971,7 +14228,7 @@ function renderSiswaInfo(){
   if(siswaInfo&&siswaInfo.m!=='*'&&!gs.some(g=>g.k===siswaInfo.m)) siswaInfo=null;
   if(siswaInfo) return renderSiswaInfoNama(gs);
   const nA=students.filter(s=>!s.inactive).length;
-  let html=llkSiswaHead('Info Siswa', students.length+' siswa terdaftar')+'<div style="padding:10px 20px 0">';
+  let html=llkSiswaHead('Info Siswa', students.length+' siswa terdaftar',students.length?'<button type="button" class="llk-btn secondary sm" style="flex-shrink:0;margin-top:6px" onclick="llkMapelAtur()">'+llkI('edit')+' Atur mapel</button>':'')+'<div style="padding:10px 20px 0">'+llkMapelMiripHtml();
   if(!students.length) html+='<div class="empty">'+llkIll('students')+'<div class="empty-t">Belum ada siswa</div></div>';
   else html+='<div class="llk-if-tot"><button type="button" class="a" onclick="llkInfoMapel(-1,\'aktif\')"><b>'+nA+'</b><span>Aktif</span></button><button type="button" class="n" onclick="llkInfoMapel(-1,\'nonaktif\')"><b>'+(students.length-nA)+'</b><span>Nonaktif</span></button></div>'
     +'<div class="llk-if-list'+(gs.length>7?' rapat':'')+'">'+gs.map((g,i)=>'<button type="button" class="llk-if-row" onclick="llkInfoMapel('+i+')">'+llkAvatar(g.label)+'<span class="n">'+escapeHtml(g.label)+'</span><span class="c"><b>'+g.aktif+' aktif</b> · '+g.nonaktif+' nonaktif</span><span class="menu-arrow">'+llkI('chevron-right')+'</span></button>').join('')+'</div>';
@@ -14185,7 +14442,7 @@ function llkApplyInactivePlans(){
 const LLK_PG_SORT={banyak:'Progres paling banyak',sedikit:'Progres paling sedikit',lama:'Pendaftaran paling lama',baru:'Pendaftaran paling baru',hadir:'Hadir paling banyak'};
 function llkPgGet(k,d){ try{ return localStorage.getItem('llk_pg_'+k)||d; }catch(e){ return d; } }
 function llkPgSet(k,v){ try{ localStorage.setItem('llk_pg_'+k,v); }catch(e){} renderSiswa(); }
-function llkStudentCurrKey(s){ return (s.curriculumSubject&&curriculumTemplates[s.curriculumSubject])?s.curriculumSubject:findCurriculumSubjectKey(s.instrument); }
+function llkStudentCurrKey(s){ if(s.curriculumSubject==='-') return null; return (s.curriculumSubject&&curriculumTemplates[s.curriculumSubject])?s.curriculumSubject:findCurriculumSubjectKey(s.instrument); }
 function llkStudentTopics(s){
   const key=llkStudentCurrKey(s);
   return key?(curriculumTemplates[key]||[]).filter(t=>t.type!=='header'):[];
