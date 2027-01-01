@@ -4,13 +4,18 @@ _Terakhir diperbarui: 1 Jan 2027 (layar proses setelah bayar)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 🩹 V1: foto profil rusak & tema akun lama (1 Jan 2027)
+Ditemukan dari foto HP pemilik sebelum rilis publik Android.
+- **Foto profil gagal dimuat** di menu Lainnya menampilkan gambar rusak. Kini huruf awal nama yang terlihat (`llkAvatarHtml`), dan foto diminta dengan `no-referrer`.
+- **Tema setelah ganti akun**: tema akun sebelumnya tetap tampil sampai LLK dibuka ulang, karena pengaturan dari cloud disimpan tanpa dipasang. Kini dipasang di `restoreSettingsData`. Tidak ada data yang berubah.
+- Tes: `tests/v1-akun.sim.cjs`.
+
 ## ⏳ V1: layar proses setelah bayar (1 Jan 2027)
 Permintaan pemilik: sepulang dari halaman bayar Midtrans, layar "Trial 31 Hari Kamu Sudah Selesai" masih tampil tanpa tanda loading.
 - Pesanan dicatat di browser sebelum ke Midtrans (`llkBayarCatat`, kunci `llk_bayar_web`). Saat kembali, `llkBayarKembali` menutup paywall dengan layar penuh sampai pesanan itu aktif (`lastOrderId`), sambil bertanya ke `checkMidtransPayment`.
 - Lunas: 15 detik = "Masih diproses", 45 detik = Cek Lagi + Bantuan. Tertunda = "Menunggu pembayaran". Menekan Kembali tanpa bayar = dicek sebentar, lalu pilihan paket lagi.
 - `transaction_status` di alamat hanya memilih tulisan; yang mengaktifkan paket tetap server. Tidak jalan di aplikasi Play (Android punya layarnya sendiri, llk-app PR #23).
 - Belum dicoba dengan pembayaran sungguhan (pemilik tidak mau diminta uji bayar lagi).
-- **Android berhenti di 2.0.32 sampai rilis publik** (pemilik, 1 Jan 2027): perbaikan berikutnya dicatat saja, lalu dimasukkan sekaligus setelah rilis.
 - Tes: `tests/v1-setelah-bayar.sim.cjs`.
 
 ## 👥 V1: menu Info Siswa (31 Des 2026)

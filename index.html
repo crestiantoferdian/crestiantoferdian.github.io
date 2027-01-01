@@ -9158,6 +9158,8 @@ function restoreSettingsData(obj){
   Object.entries(obj).forEach(([k,v])=>{
     if(BACKUP_SETTINGS_KEYS.includes(k)) localStorage.setItem(k,v);
   });
+  // Tema ikut dipasang sekarang juga. Dulu setelah ganti akun, tema akun sebelumnya masih tampil sampai LLK dibuka ulang.
+  llkApplyTheme(llkGetTheme());
 }
 
 // Pulihkan cadangan darurat yang otomatis dibuat sesaat sebelum data lokal
@@ -13486,6 +13488,13 @@ function llkReportSignupSource(user){
       .catch(function(e){ console.warn('reportSignupSource:',e&&e.message); });
   }catch(e){}
 }
+/* Foto profil Google, dengan huruf awal nama di belakangnya: kalau fotonya gagal dimuat (mis. alamatnya sudah
+   tidak berlaku), yang terlihat hurufnya, bukan gambar rusak. no-referrer: Google kadang menolak permintaan dari situs lain. */
+function llkAvatarHtml(u){
+  const huruf=String(u.displayName||u.email||'U').trim().charAt(0).toUpperCase()||'U';
+  return '<div style="position:relative;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden">'+escapeHtml(huruf)
+    +(u.photoURL?'<img src="'+escapeHtml(u.photoURL)+'" referrerpolicy="no-referrer" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">':'')+'</div>';
+}
 function renderAccountSection(){
   const el=document.getElementById('accountSectionSlot');
   if(!el) return;
@@ -13521,7 +13530,7 @@ function renderAccountSection(){
     }
     el.innerHTML=
       '<div style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:0">'+
-        (currentUser.photoURL?'<img src="'+currentUser.photoURL+'" style="width:44px;height:44px;border-radius:50%;flex-shrink:0" alt="">':'<div style="width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">'+(currentUser.displayName||'U').charAt(0)+'</div>')+
+        llkAvatarHtml(currentUser)+
         '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escapeHtml(currentUser.displayName||'')+'</div>'+
         '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;margin-top:2px"><span style="font-size:0.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%">'+escapeHtml(currentUser.email||'')+'</span>'+badgeHtml+upgradeBtnHtml+'</div>'+
         (_subBadgeInfo&&_subBadgeInfo.endsMs&&!_subBadgeInfo.isTester?'<div style="font-size:0.78rem;color:var(--text2);margin-top:4px">'+(_subBadgeInfo.label==='TRIAL'?'Trial':'Langganan')+' berakhir <b>'+llkFmtDateMs(_subBadgeInfo.endsMs)+'</b></div>':'')+
