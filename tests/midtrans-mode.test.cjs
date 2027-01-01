@@ -9,7 +9,7 @@ assert(a > 0 && b > a && c > 0, 'blok Midtrans tidak ditemukan');
 const P = 'https://app.midtrans.com/snap/v4/redirection/T', S = 'https://app.sandbox.midtrans.com/snap/v4/redirection/T';
 
 function env(o) {
-  const log = { loaded: [], paid: [], status: [] }; let scripts = [];
+  const log = { loaded: [], paid: [], status: [], catat: [] }; let scripts = [];
   const win = {};
   const ctx = {
     window: win, location: { href: 'awal' }, console: { warn() {}, error() {} }, Promise, String,
@@ -20,9 +20,9 @@ function env(o) {
       head: { appendChild(sc) { scripts.push(sc); log.loaded.push([sc.src, sc.attrs['data-client-key']]);
         setImmediate(() => { if (o.block) return sc.onerror(); const src = sc.src; win.snap = { pay: (t) => log.paid.push([src, t]) }; sc.onload(); }); } },
     },
-    firebase: { functions: () => ({ httpsCallable: () => async () => ({ data: { token: 'T', redirectUrl: o.url } }) }) },
+    firebase: { functions: () => ({ httpsCallable: () => async () => ({ data: { token: 'T', redirectUrl: o.url, orderId: 'LLK-1' } }) }) },
     llkPlayIsApp: () => false, llkShowPayLoading() {}, llkHidePayLoading() {}, llkHidePayLoadingWhenSnapReady() {},
-    llkUnlockPageScroll() {}, setPaywallStatus: (m) => log.status.push(m), toast() {}, cekStatusPembayaran() {},
+    llkUnlockPageScroll() {}, setPaywallStatus: (m) => log.status.push(m), toast() {}, cekStatusPembayaran() {}, llkBayarCatat: (id) => log.catat.push(id),
   };
   vm.createContext(ctx);
   vm.runInContext(cfgSrc + '\nlet _llkPayBusy=false;\n' + html.slice(a, b) + html.slice(c, d), ctx);
@@ -38,7 +38,7 @@ let n = 0; const ok = (m) => console.log('OK  ' + (++n) + ' ' + m);
   assert.deepStrictEqual(e.log.loaded, [['https://app.midtrans.com/snap/snap.js', 'Mid-client-ASLI']]);
   assert.strictEqual(e.log.paid.length, 1); ok('server mode asli → jendela bayar asli dengan Client Key asli');
   e = env({ url: P }); e.ctx.window.LLK_MIDTRANS.production.clientKey = ''; await e.beli();
-  assert.strictEqual(e.log.loaded.length, 0); assert.strictEqual(e.ctx.location.href, P); ok('Client Key asli belum diisi → buka halaman bayar Midtrans asli langsung');
+  assert.strictEqual(e.log.loaded.length, 0); assert.strictEqual(e.ctx.location.href, P); assert.deepStrictEqual(e.log.catat, ['LLK-1']); ok('Client Key asli belum diisi → buka halaman bayar Midtrans asli langsung');
   e = env({ url: S, prodKey: 'K' }); await e.beli(); e.o.url = P; await e.beli();
   assert.deepStrictEqual(e.log.paid.map((x) => x[0]), ['https://app.sandbox.midtrans.com/snap/snap.js', 'https://app.midtrans.com/snap/snap.js']); ok('server berganti mode saat halaman masih terbuka → halaman ikut berganti');
   e = env({ url: P, prodKey: 'K', block: true }); await e.beli();

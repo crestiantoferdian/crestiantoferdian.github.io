@@ -1537,18 +1537,18 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
   50%{ transform:scale(1.06); opacity:.8; }
 }
 @keyframes llkRingSpin{ to{ transform:rotate(360deg); } }
-#llkPayLoad{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+:is(#llkPayLoad,#llkPayProses){position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
   background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,0.95),rgba(255,255,255,0) 55%),linear-gradient(160deg,#fff4f6 0%,#ffe1e8 45%,#ffd0dc 100%);
   font-family:inherit;color:#5a2333;opacity:0;transition:opacity .25s ease;touch-action:none}
-#llkPayLoad.show{opacity:1}
-#llkPayLoad .pl-ring{position:relative;width:86px;height:86px}
-#llkPayLoad .pl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid rgba(214,92,122,0.18);border-top-color:#c2185b;border-right-color:#e57399;animation:llkPlSpin .9s linear infinite}
-#llkPayLoad .pl-ring img{position:absolute;inset:16px;width:54px;height:54px;object-fit:contain;animation:llkPlPulse 1.4s ease-in-out infinite}
-#llkPayLoad .pl-t{font-weight:800;font-size:1.05rem}
-#llkPayLoad .pl-d{font-size:0.84rem;color:#7a4a56;max-width:300px;line-height:1.5}
-#llkPayLoad .pl-bar{width:200px;height:6px;border-radius:3px;background:rgba(214,92,122,0.18);overflow:hidden}
-#llkPayLoad .pl-bar span{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#e57399,#c2185b);animation:llkPlBar 1.2s ease-in-out infinite}
-#llkPayLoad .pl-safe{display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;color:#1f7a45;background:rgba(255,255,255,0.7);border-radius:999px;padding:5px 12px}
+:is(#llkPayLoad,#llkPayProses).show{opacity:1}
+:is(#llkPayLoad,#llkPayProses) .pl-ring{position:relative;width:86px;height:86px}
+:is(#llkPayLoad,#llkPayProses) .pl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid rgba(214,92,122,0.18);border-top-color:#c2185b;border-right-color:#e57399;animation:llkPlSpin .9s linear infinite}
+:is(#llkPayLoad,#llkPayProses) .pl-ring img{position:absolute;inset:16px;width:54px;height:54px;object-fit:contain;animation:llkPlPulse 1.4s ease-in-out infinite}
+:is(#llkPayLoad,#llkPayProses) .pl-t{font-weight:800;font-size:1.05rem}
+:is(#llkPayLoad,#llkPayProses) .pl-d{font-size:0.84rem;color:#7a4a56;max-width:300px;line-height:1.5}
+:is(#llkPayLoad,#llkPayProses) .pl-bar{width:200px;height:6px;border-radius:3px;background:rgba(214,92,122,0.18);overflow:hidden}
+:is(#llkPayLoad,#llkPayProses) .pl-bar span{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#e57399,#c2185b);animation:llkPlBar 1.2s ease-in-out infinite}
+:is(#llkPayLoad,#llkPayProses) .pl-safe{display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;color:#1f7a45;background:rgba(255,255,255,0.7);border-radius:999px;padding:5px 12px}
 @keyframes llkPlSpin{to{transform:rotate(360deg)}}
 @keyframes llkPlPulse{0%,100%{transform:scale(0.92)}50%{transform:scale(1.05)}}
 @keyframes llkPlBar{0%{margin-left:-40%}100%{margin-left:100%}}
@@ -12693,22 +12693,20 @@ async function mulaiLangganan(plan){
       // Jendela Midtrans tidak bisa dimuat → buka halaman pembayaran Midtrans langsung.
       // Setelah bayar, kembali ke aplikasi: langganan dicek otomatis saat paywall tampil
       // (atau tekan "Cek status pembayaran").
-      if(result.data&&result.data.redirectUrl){ llkHidePayLoading(); setPaywallStatus('Membuka halaman pembayaran Midtrans…'); location.href=result.data.redirectUrl; return; }
+      if(result.data&&result.data.redirectUrl){ llkHidePayLoading(); setPaywallStatus('Membuka halaman pembayaran Midtrans…'); llkBayarCatat(result.data.orderId); location.href=result.data.redirectUrl; return; }
       throw new Error('jendela Midtrans tidak termuat (cek internet)');
     }
     const goRedirect=function(){
       if(!(result.data&&result.data.redirectUrl)) return false;
       llkHidePayLoading(); setPaywallStatus('Membuka halaman pembayaran Midtrans…');
-      location.href=result.data.redirectUrl; return true;
+      llkBayarCatat(result.data.orderId); location.href=result.data.redirectUrl; return true;
     };
     llkHidePayLoadingWhenSnapReady(); // loading tetap tampil sampai halaman Midtrans termuat + 1 detik
     const snapCb={
       onSuccess:function(){
         llkHidePayLoading(); setTimeout(llkUnlockPageScroll,500);
-        setPaywallStatus('✅ Pembayaran berhasil! Mengaktifkan langganan…');
-        toast('✅ Pembayaran berhasil! Invoice sudah dikirim ke email — cek folder Spam kalau belum kelihatan.',5000);
-        // Cadangan kalau notifikasi Midtrans ke server terlambat/gagal
-        setTimeout(function(){ cekStatusPembayaran(true); },4000);
+        setPaywallStatus('');
+        llkBayarProses(result.data.orderId,currentUser.uid,'lunas',false); // menutup paywall sampai paket aktif
       },
       onPending:function(){
         llkHidePayLoading(); setTimeout(llkUnlockPageScroll,500);
@@ -12734,6 +12732,100 @@ async function mulaiLangganan(plan){
     toast('⚠️ Gagal memulai pembayaran, coba lagi.'+why,6000);
   }
 }
+
+/* ── Layar proses setelah bayar di web (1 Jan 2027) ─────────────────────────────────
+   Dulu sepulang dari halaman bayar Midtrans, layar "Trial 31 Hari Kamu Sudah Selesai" masih tampil tanpa
+   tanda apa pun sampai server selesai. Kini pesanan dicatat di browser ini sebelum berangkat (llkBayarCatat);
+   saat kembali, layar penuh menutupi paywall sampai pesanan ITU aktif (lastOrderId di dokumen langganan).
+   Status di alamat (transaction_status dari Midtrans) hanya memilih tulisan; yang mengaktifkan tetap server.
+   Tidak pernah jalan di aplikasi Play: di sana pesanan Midtrans tidak dibuat. */
+const LLK_BAYAR_KEY='llk_bayar_web';
+let _llkBayarJob=null;
+function llkBayarCatat(orderId){ try{ if(orderId&&currentUser) localStorage.setItem(LLK_BAYAR_KEY,JSON.stringify({id:orderId,uid:currentUser.uid,at:Date.now()})); }catch(e){} }
+function llkBayarLayar(view){
+  let el=document.getElementById('llkPayProses');
+  if(!el){
+    el=document.createElement('div'); el.id='llkPayProses'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
+    const block=function(e){ e.preventDefault(); e.stopPropagation(); };
+    el.addEventListener('touchmove',block,{passive:false}); el.addEventListener('wheel',block,{passive:false});
+    document.body.appendChild(el);
+  }
+  const putar='<div class="pl-ring"><img src="logo-llk.png" alt=""/></div>', bar='<div class="pl-bar"><span></span></div>';
+  const tanda='<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:#fff;color:#a8560f;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800">!</div>';
+  const isi=function(judul,teks){ return '<div class="pl-t">'+judul+'</div><div class="pl-d" style="font-size:0.92rem">'+teks+'</div>'; };
+  const btn='width:100%;max-width:280px;min-height:48px;padding:12px 14px;border-radius:14px;font:inherit;font-weight:700;font-size:0.94rem;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;';
+  const tombol='<button type="button" style="'+btn+'border:0;background:#2b2420;color:#fff" onclick="llkBayarCekLagi()">Cek Lagi</button>'
+    +'<a style="'+btn+'border:1px solid #e0b9c4;background:#fff;color:#2b2420" href="mailto:support@leslesanku.com?subject=Bantuan%20pembayaran%20LesLesanKu">Hubungi Bantuan</a>'
+    +'<button type="button" style="'+btn+'border:0;background:transparent;color:#7a4a56" onclick="llkBayarTutup()">Tutup</button>';
+  el.dataset.view=view;
+  el.innerHTML={
+    lunas:putar+isi('Mengaktifkan paketmu…','Pembayaranmu sudah diterima. Mohon tunggu sebentar, jangan tutup halaman ini.')+bar,
+    lama:putar+isi('Masih diproses…','Ini lebih lama dari biasanya. Pembayaranmu sudah diterima, <b>jangan bayar lagi</b>.')+bar,
+    cek:putar+isi('Mengecek pembayaranmu…','Mohon tunggu sebentar.')+bar,
+    gagal:tanda+isi('Paketmu belum aktif','Pembayaranmu sudah diterima, tetapi paketnya belum bisa diaktifkan. <b>Jangan bayar lagi.</b> Periksa internetmu, lalu tekan Cek Lagi.')+tombol,
+    tunggu:tanda+isi('Menunggu pembayaran','Pembayaranmu belum kami terima. Kalau sudah bayar, <b>jangan bayar lagi</b>: tunggu 1–2 menit, lalu tekan Cek Lagi.')+tombol
+  }[view];
+  el.classList.add('show');
+}
+function llkBayarTutup(){
+  _llkBayarJob=null;
+  const el=document.getElementById('llkPayProses'); if(el) el.remove();
+}
+function llkBayarSelesai(){
+  try{ localStorage.removeItem(LLK_BAYAR_KEY); }catch(e){}
+  llkBayarTutup();
+  toast('✅ Pembayaran berhasil, paket kamu sudah aktif! Invoice dikirim ke email, cek folder Spam kalau belum kelihatan.',6000);
+}
+function llkBayarAktif(id){ try{ return !!(_lastSubDoc&&_lastSubDoc.exists&&_lastSubDoc.data().lastOrderId===id); }catch(e){ return false; } }
+/* status: 'lunas' | 'tunggu' | '' (pulang tanpa keterangan, mis. menekan tombol Kembali).
+   tekan=true: pengguna menekan Cek Lagi, jadi hasilnya selalu ditampilkan. */
+async function llkBayarProses(id,uid,status,tekan){
+  const job={id:id,uid:uid,status:status}; _llkBayarJob=job;
+  llkBayarLayar(status==='lunas'&&!tekan?'lunas':'cek');
+  const t0=Date.now(), batas=status==='lunas'&&!tekan?45000:15000;
+  let sibuk=false, terakhir=0, dijawab=0;
+  const jeda=function(ms){ return new Promise(function(ok){ setTimeout(ok,ms); }); };
+  while(Date.now()-t0<batas){
+    await jeda(200);
+    if(_llkBayarJob!==job) return; // ditutup, atau diganti pengecekan lain
+    if(_authResolved&&(!currentUser||currentUser.uid!==uid)){ llkBayarTutup(); return; } // belum login / akun lain
+    if(llkBayarAktif(id)){ llkBayarSelesai(); return; }
+    if(currentUser&&!sibuk&&(!terakhir||Date.now()-terakhir>5000)){
+      sibuk=true; terakhir=Date.now();
+      // Cadangan kalau notifikasi Midtrans ke server terlambat: minta server bertanya langsung ke Midtrans
+      firebase.functions().httpsCallable('checkMidtransPayment')({}).catch(function(e){ console.warn('Cek pembayaran gagal:',e); })
+        .then(function(){ sibuk=false; dijawab=dijawab||Date.now(); });
+    }
+    // Kembali tanpa membayar: server sudah menjawab dan pesanan tidak aktif → tampilkan pilihan paket lagi
+    if(!status&&!tekan&&dijawab&&Date.now()-dijawab>1500){ llkBayarTutup(); return; }
+    if(tekan&&dijawab&&Date.now()-dijawab>3000) break;
+    if(status==='lunas'&&!tekan&&Date.now()-t0>15000&&document.getElementById('llkPayProses').dataset.view==='lunas') llkBayarLayar('lama');
+  }
+  if(!status&&!tekan){ llkBayarTutup(); return; }
+  llkBayarLayar(status==='lunas'?'gagal':'tunggu');
+  // Layar tetap terbuka: begitu kabar langganan aktif sampai, tutup sendiri
+  while(_llkBayarJob===job){ await jeda(1000); if(_llkBayarJob===job&&llkBayarAktif(id)) llkBayarSelesai(); }
+}
+function llkBayarCekLagi(){ const j=_llkBayarJob; if(j) llkBayarProses(j.id,j.uid,j.status,true); }
+function llkBayarKembali(){
+  if(window.llkPicking||llkPlayIsApp()) return;
+  let p=null, st='', oid='';
+  try{
+    const u=new URL(location.href); st=u.searchParams.get('transaction_status')||''; oid=u.searchParams.get('order_id')||'';
+    if(st||oid){ // rapikan alamat; muat ulang tidak mengulang layar ini
+      ['order_id','status_code','transaction_status','merchant_id'].forEach(function(k){ u.searchParams.delete(k); });
+      history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+    }
+    p=JSON.parse(localStorage.getItem(LLK_BAYAR_KEY)||'null');
+  }catch(e){}
+  if(!p||!p.id||!p.uid||(oid&&oid!==p.id)) return;
+  const umur=Date.now()-p.at, status=/^(settlement|capture)$/.test(st)?'lunas':st==='pending'?'tunggu':'';
+  if(umur>(status?24*3600000:30*60000)||/^(deny|cancel|expire|failure)$/.test(st)){ try{ localStorage.removeItem(LLK_BAYAR_KEY); }catch(e){} return; }
+  llkBayarProses(p.id,p.uid,status,false);
+}
+llkBayarKembali();
+// Tombol Kembali browser bisa menampilkan halaman lama tanpa memuat ulang
+window.addEventListener('pageshow',function(e){ if(e.persisted) llkBayarKembali(); });
 
 function setLoginGateStatus(msg){
   const el=document.getElementById('loginGateStatus');
