@@ -70,7 +70,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
     '<main><div class="aw aw-hero"><div><h1>Absensi, progres, dan tagihan les dalam satu aplikasi</h1>'+
       '<p class="aw-lead">LesLesanKu dibuat untuk guru les privat. Jadwal, catatan murid, dan pembayaran tersimpan rapi di HP dan laptopmu.</p>'+
       '<button class="aw-cta" id="lpLepas" data-mulai>Coba Gratis 31 Hari</button>'+
-      '<p class="aw-note">Semua fitur terbuka, tanpa kartu. Cukup login dengan akun Google.</p></div>'+
+      '<p class="aw-note">Semua fitur terbuka, tanpa bayar apa pun. Cukup login dengan akun Google.</p></div>'+
       '<div class="aw-shots"><img src="screenshots/awal-absensi.webp" width="540" height="1052" alt="Halaman absensi: daftar murid hari ini dengan tanda hadir dan catatan progres"/><img src="screenshots/awal-pembayaran.webp" width="540" height="1052" alt="Halaman pembayaran: murid yang perlu bayar dengan tombol Tagih dan Sudah Bayar"/></div></div>'+
     '<section class="aw"><h2>Yang bisa kamu kerjakan</h2><ul class="aw-list">'+
       poin('Absen sekali ketuk','Hadir, izin, atau alpa. Daftar murid muncul sesuai jadwal hari itu.')+

@@ -4,6 +4,11 @@ _Terakhir diperbarui: 1 Jan 2027 (pilihan mapel & kurikulum)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## ✏️ V1: "tanpa kartu" jadi "tanpa bayar apa pun" (1 Jan 2027)
+Pemilik bingung dengan "tanpa kartu" (maksudnya kartu kredit/ATM) dan memilih kalimat "Coba gratis 31 hari, tanpa bayar apa pun".
+- Diganti di kartu "Coba Gratis 31 Hari" (layar Selamat Datang, `index.html`) dan halaman pertama (`llk-awal.js`). Masa coba dan cara bayar tidak berubah.
+- Android: dicatat untuk pembaruan berikutnya, ditambah tulisan yang sama di atas tombol login.
+
 ## 🎼 V1: pilihan mapel & kurikulum (1 Jan 2027)
 Permintaan pemilik: "Gitar Clasik" dan "Gitar klasik" jadi dua mapel karena mapel diketik bebas. Alur mapel dan kurikulum disetujui pemilik di chat.
 - **Pertama kali buka** (sudah login, data akun selesai dimuat, belum punya siswa): kartu "Kamu mengajar apa saja?" di Absensi (`llkMapelAwalHtml`), lalu "Buat kurikulum?" dengan tombol utama Lewati dulu. Keduanya bisa dilewati.
