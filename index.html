@@ -3703,7 +3703,10 @@ window.addEventListener('popstate',function(e){
   // 3. Tab lain → kembali ke Absensi
   if(currentTab!=='absensi'){ llkSetTabNoHist('absensi'); return; }
 
-  // 4. Di Absensi tanpa jendela terbuka → sekali lagi untuk keluar
+  // 4. Sedang lihat-lihat tanpa login (web) → halaman awal
+  if(_llkGuestMode&&!currentUser&&llkKeHalamanAwal(true)) return;
+
+  // 5. Di Absensi tanpa jendela terbuka → sekali lagi untuk keluar
   _backPressedOnce=true;
   toast('Tekan sekali lagi untuk keluar');
   clearTimeout(_backTimer);
@@ -11687,7 +11690,11 @@ function llkKeHalamanAwal(paksa){
     localStorage.setItem('llk_v1_keluar','1');
     if(paksa) ['llk_v1_tab','llk_login_alih'].forEach(function(k){ sessionStorage.removeItem(k); });
     if(sessionStorage.getItem('llk_v1_tab')==='1'||localStorage.getItem('llk_v1_keluar')!=='1') return false;
-    location.reload(); return true;
+    // Buang dulu riwayat sisa supaya Back di halaman awal langsung keluar, bukan terasa macet
+    const d=(history.state&&history.state.d)||0;
+    if(d>0){ const ulang=function(){ location.reload(); }; window.addEventListener('popstate',ulang,{once:true}); setTimeout(ulang,600); history.go(-d); }
+    else location.reload();
+    return true;
   }catch(e){ return false; }
 }
 

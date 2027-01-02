@@ -8,7 +8,7 @@ _Terakhir diperbarui: 2 Jan 2027 (tombol download di halaman pertama)_
 Foto HP pemilik: leslesanku.com menampilkan kartu login, bukan halaman awal, karena browser itu pernah login.
 - Logout, atau Firebase menjawab belum login saat halaman dibuka, menandai `llk_v1_keluar` → halaman awal tampil lagi. Login menghapus tandanya. Data di HP tidak disentuh.
 - Tab yang memilih Masuk tetap di kartu login saat dimuat ulang (15 menit), tetapi membuka alamatnya lagi = halaman awal. Kembali dari login Google (redirect) dan dari Midtrans (`order_id`) tetap ke V1.
-- Tombol kembali di kartu login membuka halaman awal lagi (`llkLoginBack`); `llk-awal.js` menambah satu riwayat saat Masuk / Coba Gratis ditekan.
+- Tombol kembali di kartu login, atau di Absensi saat "Lihat-lihat dulu", membuka halaman awal lagi (`llkLoginBack`); `llk-awal.js` menambah satu riwayat saat Masuk / Coba Gratis ditekan.
 - Tidak berlaku di aplikasi terpasang (PWA) dan Android. Tes: `tests/iklan-logout.sim.cjs`.
 
 ## ⬇️ Halaman pertama: tombol download & contoh mapel umum (2 Jan 2027)
