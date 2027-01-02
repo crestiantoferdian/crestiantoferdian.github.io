@@ -7,7 +7,7 @@ const PORT=process.env.PORT||8765;
  const mk=(n,inst,o={})=>Object.assign({name:n,day:'Jumat',time:'16:00',time2:'16:45',instrument:inst,payCycle:4,rate:75000,payTiming:'belakang',startDate:'2026-01-05',phone:'',extraDates:[],reschedules:[]},o);
  const buat=async(o={})=>{ const ctx=await b.newContext({viewport:{width:o.w||390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}); await ctx.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.clock.setFixedTime(new Date('2027-01-01T10:00:00'));
-  await p.addInitScript(o=>{ if(sessionStorage.getItem('sd'))return; sessionStorage.setItem('sd','1'); sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v2_choice','lepas'); localStorage.setItem('llk_tutorial_add_student_done','1');
+  await p.addInitScript(o=>{ if(sessionStorage.getItem('sd'))return; sessionStorage.setItem('sd','1'); sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v1_login','1'); localStorage.setItem('llk_v2_choice','lepas'); localStorage.setItem('llk_tutorial_add_student_done','1');
    localStorage.setItem('rms4_s',JSON.stringify(o.S||[])); localStorage.setItem('rms4_curriculum',JSON.stringify(o.K||{})); localStorage.setItem('rms4_a',JSON.stringify(o.A||{})); for(const k in (o.ls||{})) localStorage.setItem(k,o.ls[k]); },o);
   await p.goto('http://localhost:'+PORT+'/index.html'); await p.waitForTimeout(1000);
   await p.evaluate(o=>{ document.querySelectorAll('.overlay.open').forEach(x=>x.classList.remove('open')); window.requireLoginOrBlock=()=>true; window.isStudentLimitReached=()=>false; window.scheduleCloudSync=()=>{};

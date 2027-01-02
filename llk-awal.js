@@ -149,7 +149,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
     }
     el.querySelectorAll('[data-mulai]').forEach(function(b){ b.onclick=function(){
       masuk('lepas','./?v1=1',function(){
-        try{ sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v2_choice','lepas'); }catch(e){}
+        try{ sessionStorage.setItem('llk_v1_tab','1'); sessionStorage.setItem('llk_v1_tab_at',Date.now()); localStorage.setItem('llk_v2_choice','lepas'); }catch(e){}
         location.reload();
       });
     }; });

@@ -11,7 +11,7 @@ const PORT=process.env.PORT||8765, URL0='http://localhost:'+PORT+'/index.html';
   const ctx=await b.newContext({viewport:{width:412,height:915},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
   const p=await ctx.newPage(); p.setDefaultTimeout(5000); p.on('pageerror',e=>errs.push(e.message)); await p.clock.install({time:new Date('2027-01-02T10:00:00')});
-  await p.addInitScript(([umur,catat,play])=>{ if(sessionStorage.getItem('sd'))return; sessionStorage.setItem('sd','1'); sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v2_choice','lepas'); if(play)sessionStorage.setItem('llk_play_app','1');
+  await p.addInitScript(([umur,catat,play])=>{ if(sessionStorage.getItem('sd'))return; sessionStorage.setItem('sd','1'); sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v1_login','1'); localStorage.setItem('llk_v2_choice','lepas'); if(play)sessionStorage.setItem('llk_play_app','1');
    if(catat) localStorage.setItem('llk_bayar_web',JSON.stringify({id:'LLK-1',uid:'u1',at:Date.now()-umur})); },[o.umur||60000,o.catat!==false,!!o.play]);
   await p.goto(URL0+query); await p.clock.runFor(300);
   const awal=await p.evaluate(()=>{const e=document.getElementById('llkPayProses');return e?e.dataset.view:null;});

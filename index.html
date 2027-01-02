@@ -11,6 +11,8 @@
 // TIDAK ditampilkan: aplikasi terpasang (PWA/Play Store), tab yang sudah masuk V1
 // (?v1=1, diingat per tab supaya login & muat ulang tidak terlempar), browser yang
 // pernah login V1 (llk_v1_login) atau sudah punya data murid V1 (rms4_s).
+// Yang sudah LOGOUT (llk_v1_keluar) melihat halaman ini lagi; data di HP-nya tidak disentuh.
+// Tab yang belum login hanya diingat 15 menit, dan tidak kalau alamatnya dibuka/diketik ulang.
 // Alamat langsung: leslesanku.com/v1 → login V1, leslesanku.com/v2 → LLK Lembaga.
 // Aplikasi Play Store (TWA) dibuka dengan referrer android-app:// — diingat per sesi
 // (sessionStorage, tidak bocor ke Chrome biasa) supaya fitur yang belum siap bisa disembunyikan.
@@ -25,7 +27,7 @@ window.llkIsPlayApp=function(){ try{ return sessionStorage.getItem('llk_play_app
     try{ var q0=location.search.replace(/([?&])src=play(&|$)/,function(m,a,b){ return b?a:''; }); history.replaceState(history.state,'',location.pathname+(q0==='?'?'':q0)+location.hash); }catch(e){}
   }
   if(/[?&]v1=1/.test(location.search)){
-    sessionStorage.setItem('llk_v1_tab','1'); localStorage.setItem('llk_v2_choice','lepas');
+    sessionStorage.setItem('llk_v1_tab','1'); sessionStorage.setItem('llk_v1_tab_at',Date.now()); localStorage.setItem('llk_v2_choice','lepas');
     // Rapikan alamat: buang "?v1=1" (parameter lain tetap) supaya yang terlihat leslesanku.com saja
     try{ var q=location.search.replace(/([?&])v1=1(&|$)/,function(m,a,b){ return b?a:''; }); history.replaceState(history.state,'',location.pathname+(q==='?'?'':q)+location.hash); }catch(e){}
     return;
@@ -33,9 +35,18 @@ window.llkIsPlayApp=function(){ try{ return sessionStorage.getItem('llk_play_app
   if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches) return;
   if(navigator.standalone||document.referrer.indexOf('android-app://')===0) return;
   if(sessionStorage.getItem('llk_play_app')==='1') return; // aplikasi Play Store: langsung login V1
-  if(sessionStorage.getItem('llk_v1_tab')==='1') return;
-  if(localStorage.getItem('llk_v1_login')==='1') return;
-  var st=localStorage.getItem('rms4_s'); if(st&&st!=='[]'&&st!=='null') return;
+  // Kembali dari halaman bayar Midtrans: selalu ke V1 (layar proses pembayaran), bukan halaman awal
+  window.llkDariBayar=/[?&]order_id=/.test(location.search)&&!!localStorage.getItem('llk_bayar_web'); if(window.llkDariBayar) return;
+  var keluar=localStorage.getItem('llk_v1_keluar')==='1', masuk=localStorage.getItem('llk_v1_login')==='1'&&!keluar;
+  if(sessionStorage.getItem('llk_v1_tab')==='1'){
+    if(masuk) return;
+    var umur=function(k){ return Date.now()-(Number(sessionStorage.getItem(k))||0); }, nav=(performance.getEntriesByType('navigation')||[])[0];
+    if(umur('llk_login_alih')<6e5) return; // baru kembali dari halaman login Google
+    if(umur('llk_v1_tab_at')<9e5&&!(nav&&nav.type==='navigate')) return;
+    sessionStorage.removeItem('llk_v1_tab');
+  }
+  if(masuk) return;
+  var st=localStorage.getItem('rms4_s'); if(!keluar&&st&&st!=='[]'&&st!=='null') return;
   window.llkPicking=true; // tampilkan halaman pilih peran di alamat ini juga (tanpa pindah ke v2/)
   document.documentElement.className+=' llk-pick';
 }catch(e){}})();
@@ -11655,6 +11666,17 @@ window.addEventListener('storage', function(e){
   try{ const o=JSON.parse(e.newValue); if(o&&o.uid&&o.uid!==_llkTabUid) llkMarkTabStale(); }catch(err){}
 });
 
+// Belum login di browser biasa → tandai supaya leslesanku.com menampilkan halaman awal (llk-awal.js).
+// true = halaman sedang dimuat ulang ke halaman awal. Tidak berlaku di aplikasi terpasang / Play Store.
+function llkKeHalamanAwal(){
+  try{
+    if(window.llkDariBayar||window.llkIsPlayApp()||(window.LLKNative&&window.LLKNative.isNative)||navigator.standalone||matchMedia('(display-mode: standalone)').matches) return false;
+    localStorage.setItem('llk_v1_keluar','1');
+    if(sessionStorage.getItem('llk_v1_tab')==='1'||localStorage.getItem('llk_v1_keluar')!=='1') return false;
+    location.reload(); return true;
+  }catch(e){ return false; }
+}
+
 function initFirebase(){
   if(FIREBASE_CONFIG.apiKey.startsWith('GANTI_DENGAN')){
     // Belum di-setup — sembunyikan gate, app tetap jalan 100% lokal seperti sebelumnya.
@@ -11696,8 +11718,10 @@ function initFirebase(){
     if(!_authResolved) showLoginForm();
   }, 6000);
 
+  let pertama=true; // jawaban pertama saat halaman dibuka; logout sesudahnya tidak memuat ulang halaman
   fbAuth.onAuthStateChanged(function(user){
     _authResolved=true;
+    const awal=pertama; pertama=false;
     if(window.llkPicking) return; // halaman pilih peran sedang tampil: V1 belum dipakai di sini
     if(_llkTabStale) return;
     // Akun berganti dari tab/jendela LAIN di browser yang sama (login Google dipakai
@@ -11711,7 +11735,7 @@ function initFirebase(){
     currentUser=user;
     _cloudReadyToPush=false; // reset tiap kali status login berubah — harus tarik/putuskan dulu sebelum boleh kirim
     if(user){
-      try{ localStorage.setItem('llk_v1_login','1'); }catch(e){} // browser ini memakai V1 → leslesanku.com langsung ke V1
+      try{ localStorage.setItem('llk_v1_login','1'); localStorage.removeItem('llk_v1_keluar'); }catch(e){} // browser ini memakai V1 → leslesanku.com langsung ke V1
       llkReportSignupSource(user);
       hideLoginGate();
       pullFromCloud();
@@ -11723,6 +11747,7 @@ function initFirebase(){
         toast(getGreetingID()+(firstName?', '+firstName+'! 👋':'! 👋'));
       },600);
     } else {
+      if(awal&&llkKeHalamanAwal()) return;
       showLoginForm();
       hidePaywall();
       const tb=document.getElementById('trialBanner'); if(tb) tb.style.display='none';
@@ -12912,6 +12937,7 @@ function loginWithGoogle(){
     }
     if(err.code==='auth/popup-blocked' || err.code==='auth/operation-not-supported-in-this-environment'){
       showLoginBusy('Mengalihkan ke halaman login Google…');
+      try{ ['llk_login_alih','llk_v1_tab_at'].forEach(function(k){ sessionStorage.setItem(k,Date.now()); }); sessionStorage.setItem('llk_v1_tab','1'); }catch(e){}
       fbAuth.signInWithRedirect(provider).catch(function(err2){
         console.error('signInWithRedirect juga gagal:',err2);
         showLoginForm();
@@ -12949,6 +12975,7 @@ function logoutFirebase(skipDirtyCheck){
   _llkTabUid=null; // logout dari tab ini: login akun lain di tab ini sah
   fbAuth.signOut().then(function(){
     currentUser=null;
+    try{ localStorage.setItem('llk_v1_keluar','1'); ['llk_v1_tab','llk_login_alih'].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){} // dibuka lagi nanti → halaman awal
     if(_subUnsub){ _subUnsub(); _subUnsub=null; }
     toast('👋 Berhasil logout. Data di HP ini tetap ada.');
     renderAccountSection();
