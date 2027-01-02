@@ -29,6 +29,15 @@ const PORT=process.env.PORT||8765, ORI='http://localhost:'+PORT;
  ok('data terstruktur sah & memuat LLK',await p.evaluate(()=>{ const d=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)); return ['WebSite','Organization','WebApplication'].every(t=>d.some(x=>x['@type']===t&&x.alternateName.includes('LLK'))); }));
  ok('tidak menulis uang tidak bisa kembali',!/dikembalikan|uang kembali/i.test(await p.evaluate(()=>document.getElementById('llkPick').textContent)));
  await p.context().close();
+ // Tombol download: Universal = pasang dari browser, Play Store = tautan
+ p=await buka(360,'/');
+ ok('dua tombol download',await p.evaluate(()=>[...document.querySelectorAll('.aw-unduh>*')].map(e=>e.textContent.trim()).join('|')==='Download untuk Universal|Download untuk Play Store'&&document.getElementById('lpPlay').href==='https://play.google.com/store/apps/details?id=com.leslesanku.app'));
+ await p.evaluate(()=>{ window.dipasang=0; window.tawarkan=()=>{ const e=new Event('beforeinstallprompt',{cancelable:true}); e.prompt=()=>{ dipasang++; return Promise.resolve({outcome:'accepted'}); }; dispatchEvent(e); }; tawarkan(); });
+ await p.click('#lpPasang'); ok('Universal membuka tawaran pasang',await p.evaluate(()=>dipasang===1&&document.getElementById('lpPasangInfo').hidden));
+ await p.click('#lpPasang'); await p.waitForTimeout(300); await p.evaluate(()=>tawarkan()); await p.waitForTimeout(1600); ok('tawaran yang terlambat tetap dipakai',await p.evaluate(()=>dipasang===2&&document.getElementById('lpPasangInfo').hidden));
+ await p.click('#lpPasang'); await p.waitForTimeout(1700); ok('tanpa tawaran: langkah manual',await p.evaluate(()=>{ const i=document.getElementById('lpPasangInfo'); return !i.hidden&&/Instal/.test(i.textContent); }));
+ await p.evaluate(()=>dispatchEvent(new Event('appinstalled'))); ok('sesudah terpasang diberi tahu',/sudah terpasang/.test(await p.innerText('#lpPasangInfo'))); ok('tombol download: tanpa error',p.errs.length===0,p.errs);
+ await p.context().close();
  // Halaman untuk pencarian Google: harga sama, tidak melebar, tautan & gambar hidup
  p=await buka(360,'/aplikasi-guru-les.html'); const g=await p.evaluate(()=>({h:[...document.querySelectorAll('#harga li')].map(e=>e.innerText),lebar:document.documentElement.scrollWidth<=innerWidth,img:[...document.images].every(i=>i.complete&&i.naturalWidth>0)}));
  ok('halaman guru les: harga sama',g.h.length===h.tier.length&&h.tier.every((t,i)=>g.h[i].includes(t.n)&&g.h[i].includes(t.b+' /bulan')&&(t.max?g.h[i].includes('sampai '+t.max+' murid'):g.h[i].includes('tanpa batas'))),g);
