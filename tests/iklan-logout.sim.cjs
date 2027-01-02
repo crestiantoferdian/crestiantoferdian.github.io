@@ -37,6 +37,13 @@ const ORI='http://localhost:'+(process.env.PORT||8765);
  async()=>{ const p=await buka({llk_v1_login:'1'}); await p.click('.aw-link'); await p.waitForTimeout(1800); await p.evaluate(()=>{ window.ujiPopup='blokir'; }); await p.click('#loginGateBtn'); await p.waitForTimeout(300);
   await lagi(p); ok('kembali dari login Google (pindah halaman): langsung masuk',!(await awal(p))&&await p.evaluate(()=>!!currentUser)); await tutup(p); },
  async()=>{ const p=await buka({llk_v1_login:'1',rms4_s:murid},{llk_play_app:'1'}); ok('aplikasi Android: tetap kartu login',!(await awal(p))&&await login(p)&&await p.evaluate(()=>localStorage.getItem('llk_v1_keluar')===null)); await tutup(p); },
+ async()=>{ const p=await buka(); const kembali=async()=>{ await p.evaluate(()=>History.prototype.back.call(history)); await p.waitForTimeout(1500); };
+  for(const ke of ['pertama','kedua']){ await p.click('#lpLepas'); await p.waitForTimeout(1800); ok('kartu login '+ke,await login(p)); await kembali(); ok('Back di kartu login ('+ke+'): halaman awal',await awal(p)&&p.url()===ORI+'/',p.url()); }
+  await p.click('.aw-link'); await p.waitForTimeout(1800); await p.reload(); await p.waitForTimeout(1300); await p.click('.llk-login-title'); await kembali(); ok('Back sesudah muat ulang & mengetuk kartu: halaman awal',await awal(p));
+  await p.click('.aw-link'); await p.waitForTimeout(1800); await p.click('#loginGateSkipBtn'); await p.waitForTimeout(500); await p.evaluate(()=>requireLoginOrBlock()); await p.waitForTimeout(200); await p.click('.llk-login-title'); await kembali(); ok('Back saat lihat-lihat: kartu login tertutup saja',!(await awal(p))&&!(await login(p))); await tutup(p); },
+ async()=>{ const p=await buka(); await p.click('.aw-link'); await p.waitForTimeout(1800); await p.click('#loginGateBtn'); await p.waitForTimeout(700); await p.evaluate(()=>History.prototype.back.call(history)); await p.waitForTimeout(700);
+  ok('Back sesudah login: tetap di aplikasi',!(await awal(p))&&await p.evaluate(()=>!!currentUser&&document.getElementById('toast').textContent.includes('sekali lagi'))); await tutup(p); },
+ async()=>{ const p=await buka({},{llk_play_app:'1'}); await p.click('.llk-login-title'); await p.waitForTimeout(100); await p.evaluate(()=>History.prototype.back.call(history)); await p.waitForTimeout(700); ok('Back di aplikasi Android: seperti semula',!(await awal(p))&&await login(p)); await tutup(p); },
  ];
  await Promise.all(uji.map(f=>f()));
  await b.close(); console.log(bad?bad+' GAGAL':'SEMUA LULUS'); process.exit(bad?1:0);

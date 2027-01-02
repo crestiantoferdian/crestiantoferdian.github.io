@@ -42,7 +42,9 @@ window.llkIsPlayApp=function(){ try{ return sessionStorage.getItem('llk_play_app
     if(masuk) return;
     var umur=function(k){ return Date.now()-(Number(sessionStorage.getItem(k))||0); }, nav=(performance.getEntriesByType('navigation')||[])[0];
     if(umur('llk_login_alih')<6e5) return; // baru kembali dari halaman login Google
-    if(umur('llk_v1_tab_at')<9e5&&!(nav&&nav.type==='navigate')) return;
+    // Tombol kembali sampai ke riwayat halaman awal (d=0) = tampilkan halaman awal lagi
+    var kembali=nav&&nav.type==='back_forward'&&!(history.state&&history.state.d>0);
+    if(umur('llk_v1_tab_at')<9e5&&!kembali&&!(nav&&nav.type==='navigate')) return;
     sessionStorage.removeItem('llk_v1_tab');
   }
   if(masuk) return;
@@ -3672,10 +3674,12 @@ document.addEventListener('click',function(){ setTimeout(llkEnsureBackDepth,0); 
 
 let _backPressedOnce=false, _backTimer=null;
 window.addEventListener('popstate',function(e){
+  if(window.llkPicking) return;
   // Back yang dipanggil kode sendiri (tutup lembar lewat tombol, dll): sudah ditangani
   if(window._llkProgPop>0){ window._llkProgPop--; window._llkSkipPop=false; return; }
   if(window._llkSkipPop){ window._llkSkipPop=false; return; }
   if(window.llkClockOnPop&&window.llkClockOnPop()) return;
+  if(typeof llkLoginBack==='function'&&llkLoginBack()) return;
 
   // 1. Tutup jendela teratas
   const open=llkOpenBackLayers();
@@ -11666,12 +11670,22 @@ window.addEventListener('storage', function(e){
   try{ const o=JSON.parse(e.newValue); if(o&&o.uid&&o.uid!==_llkTabUid) llkMarkTabStale(); }catch(err){}
 });
 
+// Back di kartu login: kembali lihat-lihat, atau ke halaman awal. true = sudah ditangani.
+function llkLoginBack(){
+  const g=document.getElementById('loginGate'), f=document.getElementById('loginGateFormWrap'), c=document.getElementById('loginGateCancelBtn');
+  if(currentUser||!g||g.style.display==='none'||g.classList.contains('llk-hide')) return false;
+  if(_llkGuestMode){ hideLoginGate(); return true; }
+  if(f.style.display==='none'&&c.style.display==='none') return false; // sesi masih diperiksa / sedang masuk
+  return llkKeHalamanAwal(true);
+}
 // Belum login di browser biasa → tandai supaya leslesanku.com menampilkan halaman awal (llk-awal.js).
 // true = halaman sedang dimuat ulang ke halaman awal. Tidak berlaku di aplikasi terpasang / Play Store.
-function llkKeHalamanAwal(){
+// paksa = pengguna sendiri menekan Kembali di kartu login (tab yang memilih Masuk ikut dilupakan).
+function llkKeHalamanAwal(paksa){
   try{
     if(window.llkDariBayar||window.llkIsPlayApp()||(window.LLKNative&&window.LLKNative.isNative)||navigator.standalone||matchMedia('(display-mode: standalone)').matches) return false;
     localStorage.setItem('llk_v1_keluar','1');
+    if(paksa) ['llk_v1_tab','llk_login_alih'].forEach(function(k){ sessionStorage.removeItem(k); });
     if(sessionStorage.getItem('llk_v1_tab')==='1'||localStorage.getItem('llk_v1_keluar')!=='1') return false;
     location.reload(); return true;
   }catch(e){ return false; }
