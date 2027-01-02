@@ -1,8 +1,15 @@
 # 📘 Progres Project LesLesanKu (LLK)
 
-_Terakhir diperbarui: 1 Jan 2027 (pilihan mapel & kurikulum)_
+_Terakhir diperbarui: 2 Jan 2027 (tombol download di halaman pertama)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
+
+## ⬇️ Halaman pertama: tombol download & contoh mapel umum (2 Jan 2027)
+Permintaan pemilik, gambarnya disetujui dulu di chat. Khusus web (`llk-awal.js`), tidak perlu di Android.
+- **Download untuk Universal** (gambar Chrome): memasang web LLK lewat `beforeinstallprompt`; kalau browser tidak menawarkannya, muncul langkah manual sesuai browser (`caraPasang`). Di browser bawaan Instagram dll. diarahkan ke Chrome/Safari dulu.
+- **Download untuk Play Store** (robot Android): membuka halaman LLK di Play Store. Tombol "Coba Gratis 31 Hari" tetap ke web supaya pembayaran lewat Midtrans (permintaan pemilik, 1 Jan).
+- Gambar contoh `screenshots/awal-*.webp` memakai Matematika, Bahasa Inggris, dan Bahasa Arab, bukan musik lagi. Ikon besarnya (bendera Inggris, huruf ع) hanya ada di gambar contoh, bukan di aplikasi.
+- Tes: `tests/iklan-awal.sim.cjs`.
 
 ## ✏️ V1: "tanpa kartu" jadi "tanpa bayar apa pun" (1 Jan 2027)
 Pemilik bingung dengan "tanpa kartu" (maksudnya kartu kredit/ATM) dan memilih kalimat "Coba gratis 31 hari, tanpa bayar apa pun".
