@@ -25,8 +25,14 @@ const PORT=process.env.PORT||8765, ORI='http://localhost:'+PORT;
  h.tier.forEach((t,i)=>{ const s=h.tampil[i]||''; ok('harga '+t.n,s.includes(t.n)&&s.includes(t.b+' /bulan')&&(t.t?s.includes(t.t+' /tahun'):!s.includes('/tahun'))&&(t.max?s.includes('Sampai '+t.max+' murid'):s.includes('tanpa batas')),[s,t]); });
  ok('LLK Lembaga tidak tampil',!/lembaga|guru mitra/i.test(await p.innerText('#llkPick')));
  ok('ajakan memilih paket di dekat harga',/^Coba gratis 31 hari dulu dan pilih paket dengan tepat\. Kalau ada kendala pembayaran, hubungi Bantuan\.$/.test(await p.innerText('#llkPick .aw-tip')));
+ ok('nama LLK dijelaskan (untuk pencarian Google)',/LesLesanKu \(LLK\)/.test(await p.innerText('#llkPick .aw-lead'))&&/Apa itu LLK\?/.test(await p.innerText('#llkPick')));
+ ok('data terstruktur sah & memuat LLK',await p.evaluate(()=>{ const d=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)); return ['WebSite','Organization','WebApplication'].every(t=>d.some(x=>x['@type']===t&&x.alternateName.includes('LLK'))); }));
  ok('tidak menulis uang tidak bisa kembali',!/dikembalikan|uang kembali/i.test(await p.evaluate(()=>document.getElementById('llkPick').textContent)));
  await p.context().close();
+ // Halaman untuk pencarian Google: harga sama, tidak melebar, tautan & gambar hidup
+ p=await buka(360,'/aplikasi-guru-les.html'); const g=await p.evaluate(()=>({h:[...document.querySelectorAll('#harga li')].map(e=>e.innerText),lebar:document.documentElement.scrollWidth<=innerWidth,img:[...document.images].every(i=>i.complete&&i.naturalWidth>0)}));
+ ok('halaman guru les: harga sama',g.h.length===h.tier.length&&h.tier.every((t,i)=>g.h[i].includes(t.n)&&g.h[i].includes(t.b+' /bulan')&&(t.max?g.h[i].includes('sampai '+t.max+' murid'):g.h[i].includes('tanpa batas'))),g);
+ ok('halaman guru les: tidak melebar & gambar termuat',g.lebar&&g.img,g); await p.context().close();
  p=await buka(360,'/'); await p.click('.aw-link'); await p.waitForTimeout(1800); ok('Masuk → halaman login V1',!(await p.$('#llkPick'))); await p.context().close();
  // LLK Lembaga: pintu masuk hanya di browser yang pernah memakainya
  for(const [n,init,ada] of [['pengunjung baru',()=>{},false],['anggota lembaga',()=>localStorage.setItem('llk_v2_anggota','mitra'),true],['pernah di lembaga, lalu Guru Lepas',()=>{localStorage.setItem('llk_v2_anggota','lembaga');localStorage.setItem('llk_v2_choice','lepas');},true],['aplikasi Android',()=>{sessionStorage.setItem('llk_play_app','1');localStorage.setItem('llk_v2_anggota','lembaga');},false]]){

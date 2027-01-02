@@ -68,7 +68,7 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
     var tanya=function(q,a){ return '<details><summary>'+q+'</summary><p>'+a+'</p></details>'; };
     el.innerHTML='<div class="aw aw-top"><img src="logo-leslesanku.png" alt="LLK, LesLesanKu"/><button class="aw-link" data-mulai>Masuk</button></div>'+
     '<main><div class="aw aw-hero"><div><h1>Absensi, progres, dan tagihan les dalam satu aplikasi</h1>'+
-      '<p class="aw-lead">LesLesanKu dibuat untuk guru les privat. Jadwal, catatan murid, dan pembayaran tersimpan rapi di HP dan laptopmu.</p>'+
+      '<p class="aw-lead">LesLesanKu (LLK) adalah aplikasi untuk guru les privat. Jadwal, catatan murid, dan pembayaran tersimpan rapi di HP dan laptopmu.</p>'+
       '<button class="aw-cta" id="lpLepas" data-mulai>Coba Gratis 31 Hari</button>'+
       '<p class="aw-note">Semua fitur terbuka, tanpa bayar apa pun. Cukup login dengan akun Google.</p></div>'+
       '<div class="aw-shots"><img src="screenshots/awal-absensi.webp" width="540" height="1052" alt="Halaman absensi: daftar murid hari ini dengan tanda hadir dan catatan progres"/><img src="screenshots/awal-pembayaran.webp" width="540" height="1052" alt="Halaman pembayaran: murid yang perlu bayar dengan tombol Tagih dan Sudah Bayar"/></div></div>'+
@@ -86,13 +86,14 @@ html.llk-pick,html.llk-pick body{background:#f6f1e9!important;height:auto!import
       plan('Pro Unlimited','Murid tanpa batas','Rp100.000','Rp1.000.000')+
       '</div><p class="aw-note">Fitur semua paket sama. Yang berbeda hanya jumlah murid aktif.</p><p class="aw-tip">Coba gratis 31 hari dulu dan pilih paket dengan tepat. Kalau ada kendala pembayaran, hubungi <a href="mailto:support@leslesanku.com?subject=Bantuan%20LesLesanKu">Bantuan</a>.</p></section>'+
     '<section class="aw"><h2>Pertanyaan yang sering muncul</h2>'+
+      tanya('Apa itu LLK?','LLK adalah singkatan dari LesLesanKu, dibaca "Les Lesan Ku". Aplikasi ini membantu guru les mencatat jadwal, absensi, progres murid, dan pembayaran. Alamat resminya leslesanku.com.')+
       tanya('Apakah saya langsung ditagih setelah 31 hari?','Tidak. Kamu memilih sendiri mau lanjut atau tidak. Pembayaran di website tidak diperpanjang otomatis.')+
       tanya('Bagaimana cara membayarnya?','Lewat QRIS, GoPay, atau transfer Virtual Account.')+
       tanya('Kalau berhenti, apakah data murid hilang?','Tidak. Datamu tetap tersimpan di akunmu dan bisa dibuka lagi saat berlangganan. Kamu juga bisa menghapusnya kapan saja.')+
       tanya('Apakah bisa dipakai untuk semua mata pelajaran?','Bisa. Musik, bahasa, matematika, dan pelajaran lain bisa kamu tulis sendiri.')+
       '<button class="aw-cta" data-mulai style="margin-top:26px">Coba Gratis 31 Hari</button></section>'+
     (lama?'<section class="aw"><h2>LLK Lembaga</h2><div class="aw-org"><button id="lpLembagaku"><b>Buka lembagaku</b><span>Browser ini pernah masuk ke LLK Lembaga</span></button></div></section>':'')+'</main>'+
-    '<footer class="aw aw-foot"><div class="aw-foot-in">Butuh bantuan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a><br><a href="privacy-policy.html">Kebijakan Privasi</a> · © 2026 FerTune Studio</div></footer>';
+    '<footer class="aw aw-foot"><div class="aw-foot-in">Butuh bantuan? Tulis ke <a href="mailto:support@leslesanku.com">support@leslesanku.com</a><br><a href="aplikasi-guru-les.html">Tentang LLK, aplikasi guru les</a> · <a href="https://play.google.com/store/apps/details?id=com.leslesanku.app">LLK di Play Store</a> · <a href="https://www.youtube.com/@leslesanku">YouTube</a><br><a href="privacy-policy.html">Kebijakan Privasi</a> · © 2026 FerTune Studio</div></footer>';
     document.body.insertBefore(el,document.body.firstChild);
     // Dibuka dari dalam Instagram/Facebook/TikTok: login Google ditolak di sana → arahkan ke Chrome/Safari dulu (llk-luar.js).
     // Parameter iklan (fbclid, utm) ikut dibawa supaya asal pengunjung tetap terbaca.
