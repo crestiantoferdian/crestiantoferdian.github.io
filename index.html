@@ -4296,7 +4296,25 @@ function getStudentsForDay(dayName, dateKey, includeInactive){
         const edDay=new Date(ed.date+'T00:00:00').getDay();
         const edDayName=DAYS[DAYS_JS.indexOf(edDay)];
         if(edDayName===dayName&&ed.date===dateKey){
-          if(ed.movedTo&&ed.movedTo.date){
+          if(ed.movedTo&&ed.movedTo.date===ed.date){
+            // Pindah jam di HARI YANG SAMA: kartu asal & tujuan memakai kunci absen yang sama, jadi
+            // kartu asal cukup info "Diganti ke jam …" (sama seperti jadwal rutin), tidak dihitung lagi.
+            result.push(Object.assign({},s,{
+              time:ed.time||s.time,
+              time2:ed.time?(ed.time2||''):(s.time2||''),
+              _originalIdx:originalIdx,
+              _isRescheduled:false,
+              _isExtra:true,
+              _extraIdx:ei,
+              _extraTotal:s.extraDates.length,
+              _extraNote:ed.note||s.extraNote||'Tambahan Kelas',
+              _attKey:extraAttKey,
+              _extraDate:ed.date,
+              _hasActiveReschedule:false,
+              _sameday_reschedule:{date:ed.movedTo.date,time:ed.movedTo.time||ed.time||s.time||'',time2:ed.movedTo.time?(ed.movedTo.time2||''):(ed.time2||s.time2||'')},
+              _rsInfo:null
+            }));
+          } else if(ed.movedTo&&ed.movedTo.date){
             // Sudah dipindah — tampilkan kartu asal dengan indikator "Pindah ke..." (persis seperti reschedule biasa)
             const d=new Date(ed.movedTo.date+'T00:00:00');
             const dn=['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getDay()];

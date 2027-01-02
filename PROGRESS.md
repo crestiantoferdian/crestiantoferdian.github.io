@@ -4,6 +4,12 @@ _Terakhir diperbarui: 2 Jan 2027 (tombol download di halaman pertama)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 2 Jan 2027: Tambahan Kelas pindah jam di hari yang sama tidak tampil dobel (BELUM TAYANG, menunggu izin pemilik)
+Laporan pemilik: 2 les "Mengisi Liburan" Ardiah dipindah 08:30→15:30 dan 09:15→16:15 di tanggal yang sama; di Kirim muncul 4 baris.
+- Kartu asal dan tujuan memakai kunci absen yang sama (`nama_extra_id` + tanggal yang sama), jadi kartu asal ikut terbaca Hadir. Ringkasan Absensi, rincian Kalender, tabel Kirim, dan salinan Sheets ikut dobel. Tagihan, penghasilan, dan total Track dari dulu benar (dihitung dari `attendance`).
+- `getStudentsForDay`: kartu asalnya sekarang `_sameday_reschedule` ("Diganti ke jam …"), sama seperti jadwal rutin. Hanya tampilan, data tidak diubah. Pindah ke hari lain dan jadwal rutin tidak terkena.
+- Diperlukan juga di Android (kode yang sama). Tes: `tests/v1-tambahan-pindah-jam.sim.cjs`.
+
 ## 2 Jan 2027: pengingat "kirim progres" hanya untuk siswa Hadir (TAYANG, izin pemilik)
 - Dulu `llkDesiredReminders` memasukkan semua siswa berjadwal hari itu (Izin, Off, Alpa, Libur, belum diabsen) ke notifikasi "… +9 lagi · kirim progres".
 - Sekarang memakai `llkBelumKirimProgres(tanggal)`: Hadir, punya WA/Sheet, belum dikirim, satu nama satu kali. Kosong = tidak ada notifikasi dan titipan lama dibatalkan.
