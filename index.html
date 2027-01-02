@@ -1277,6 +1277,12 @@ input.llk-time,.mfield input.llk-time:focus{cursor:pointer;caret-color:transpare
 .llk-miss-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm,10px);background:var(--card)}
 .llk-miss-row b{display:block;font-size:0.95rem;color:var(--text)}
 .llk-miss-row span{font-size:0.8rem;color:var(--text2)}
+.llk-miss-day{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 0}
+.llk-miss-day b{font-size:0.92rem;color:var(--text)}
+.llk-miss-day span{font-size:0.8rem;color:var(--text2);font-weight:500}
+.llk-miss-off{flex-shrink:0;border:1.5px solid var(--off-solid);border-radius:999px;padding:7px 14px;background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:0.82rem;cursor:pointer}
+.llk-miss-done{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--r-sm,10px);background:var(--off-bg);font-size:0.85rem;color:var(--text)}
+@media(min-width:768px){#missOverlay .modal>.mbtn-cancel{margin-bottom:20px}}
 .llk-miss-go{flex-shrink:0;border:0;border-radius:999px;padding:8px 16px;background:var(--hadir-solid);color:#fff;font:inherit;font-weight:700;font-size:0.85rem;cursor:pointer}
 /* Nama + jadwal sebaris di kalender Izin (turun ke bawah kalau tidak muat) */
 .llk-nama-jadwal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
@@ -14841,7 +14847,7 @@ function llkPgLinkSave(){
         var adk = s._extraDate || dk, key = s._attKey || s.name;
         var st = (attendance[adk] || {})[key];
         if (st && st !== 'belum') return;
-        out.push({ name: s.displayName || s.name, dk: adk, time: s.time || '', time2: s.time2 || '' });
+        out.push({ name: s.displayName || s.name, key: key, dk: adk, time: s.time || '', time2: s.time2 || '' });
       });
     }
     out.sort(function(a, b){ return a.dk === b.dk ? (a.time || '').localeCompare(b.time || '') : (a.dk < b.dk ? 1 : -1); });
@@ -14859,31 +14865,89 @@ function llkPgLinkSave(){
     return b.length > 1 ? b.slice(0, -1).join(', ') + ' dan ' + b[b.length - 1] : b[0];
   }
 
-  window.llkCloseMissed = function(){ var o = document.getElementById('missOverlay'); if (o) o.remove(); };
+  // ── Tandai Libur satu tanggal langsung dari jendela ini (2 Jan 2027, disetujui pemilik) ──
+  // Hanya les yang BELUM diabsen di tanggal itu yang menjadi Off "Libur" (bentuk data sama dengan
+  // Tandai Libur di Kalender). `done` menyimpan keadaan sebelumnya supaya bisa diurungkan persis.
+  var done = {}, sig = '', watch = null;
+  window.llkMissLibur = function(dk){
+    var undo = [];
+    llkMissedSessions().forEach(function(x){
+      if (x.dk !== dk) return;
+      var nk = dk + '_' + x.key, old = attNotes[nk];
+      undo.push({ key: x.key, note: old ? Object.assign({}, old) : null, meta: !!attMeta[nk] });
+      if (!attendance[dk]) attendance[dk] = {};
+      attendance[dk][x.key] = 'off';
+      attNotes[nk] = Object.assign({ progress: '', prSiswa: '', prGuru: '' }, old || {}, { reason: '', kind: 'libur' });
+      if (!attMeta[nk] && x.time) attMeta[nk] = { time: x.time, time2: x.time2 };
+      try { localStorage.setItem('llk_ts_' + nk, Date.now().toString()); } catch(e){}
+    });
+    if (!undo.length) return;
+    done[dk] = (done[dk] || []).concat(undo);
+    save(); render(); drawMissed();
+  };
+  window.llkMissUndo = function(dk){
+    (done[dk] || []).forEach(function(u){
+      var nk = dk + '_' + u.key, n = attNotes[nk] || {};
+      if ((attendance[dk] || {})[u.key] !== 'off' || n.kind !== 'libur') return; // sudah diubah di tempat lain
+      delete attendance[dk][u.key];
+      if (!Object.keys(attendance[dk]).length) delete attendance[dk];
+      if (u.note) attNotes[nk] = u.note; else delete attNotes[nk];
+      if (!u.meta) delete attMeta[nk];
+      try { localStorage.removeItem('llk_ts_' + nk); } catch(e){}
+    });
+    delete done[dk];
+    save(); render(); drawMissed();
+  };
+
+  window.llkCloseMissed = function(){
+    var o = document.getElementById('missOverlay'); if (o) o.remove();
+    clearInterval(watch); watch = null; done = {};
+  };
   window.llkGoMissed = function(dk){
     llkCloseMissed();
     if (typeof goToCalendarDate === 'function') goToCalendarDate(dk);
   };
 
+  function listSig(list){ return list.map(function(x){ return x.dk + '|' + x.key + '|' + x.time; }).join(','); }
+  function drawMissed(){
+    var o = document.getElementById('missOverlay'); if (!o) return;
+    var list = llkMissedSessions(), days = {};
+    sig = listSig(list);
+    list.forEach(function(x){ (days[x.dk] = days[x.dk] || []).push(x); });
+    var dks = Object.keys(days).concat(Object.keys(done).filter(function(dk){ return !days[dk]; })).sort().reverse();
+    if (!dks.length) { llkCloseMissed(); return; }
+    var old = o.querySelector('.llk-miss-list'), top = old ? old.scrollTop : 0;
+    o.innerHTML = '<div class="modal" style="max-width:400px" role="dialog" aria-labelledby="missTitle">'
+      + '<div class="modal-title" id="missTitle" style="margin-bottom:6px">Ada absensi yang terlewat 📝</div>'
+      + '<div style="font-size:0.9rem;color:var(--text2);line-height:1.55">' + (list.length
+          ? 'Les ' + namesText(list) + ' sudah selesai, tapi kehadirannya belum dicatat. Yuk isi sekarang, atau tekan <b>Tandai Libur</b> kalau hari itu memang libur.'
+          : 'Semua absensi sudah tercatat.') + '</div>'
+      + '<div class="llk-miss-list">'
+      + dks.map(function(dk){
+          if (!days[dk]) return '<div class="llk-miss-done"><div><b>' + esc(shortDate(dk)) + '</b> · ' + done[dk].length + ' les ditandai Libur</div>'
+            + '<button type="button" class="llk-miss-off" onclick="llkMissUndo(\'' + dk + '\')">Urungkan</button></div>';
+          return '<div class="llk-miss-day"><div><b>' + esc(shortDate(dk)) + '</b> <span>· ' + days[dk].length + ' les</span></div>'
+            + '<button type="button" class="llk-miss-off" onclick="llkMissLibur(\'' + dk + '\')">Tandai Libur</button></div>'
+            + days[dk].map(function(x){
+                return '<div class="llk-miss-row"><div style="min-width:0"><b>' + esc(x.name) + '</b>' + (x.time ? '<span>' + esc(x.time + (x.time2 ? '–' + x.time2 : '')) + '</span>' : '') + '</div>'
+                  + '<button type="button" class="llk-miss-go" onclick="llkGoMissed(\'' + x.dk + '\')">Isi</button></div>';
+              }).join('');
+        }).join('')
+      + '</div>'
+      + '<button type="button" class="mbtn mbtn-cancel" style="width:100%" onclick="llkCloseMissed()">' + (list.length ? 'Nanti saja' : 'Selesai') + '</button>'
+      + '</div>';
+    o.querySelector('.llk-miss-list').scrollTop = top;
+  }
   window.llkShowMissed = function(){
-    var list = llkMissedSessions();
-    if (!list.length) return false;
+    if (!llkMissedSessions().length) return false;
     llkCloseMissed();
     var o = document.createElement('div');
     o.id = 'missOverlay'; o.className = 'overlay open'; o.style.zIndex = '9990';
-    o.innerHTML = '<div class="modal" style="max-width:400px" role="dialog" aria-labelledby="missTitle">'
-      + '<div class="modal-title" id="missTitle" style="margin-bottom:6px">Ada absensi yang terlewat 📝</div>'
-      + '<div style="font-size:0.9rem;color:var(--text2);line-height:1.55">Les ' + namesText(list) + ' sudah selesai, tapi kehadirannya belum dicatat. Yuk isi sekarang selagi masih ingat, supaya riwayat dan penghasilanmu tetap akurat.</div>'
-      + '<div class="llk-miss-list">'
-      + list.map(function(x){
-          return '<div class="llk-miss-row"><div style="min-width:0"><b>' + esc(x.name) + '</b><span>' + esc(shortDate(x.dk)) + (x.time ? ' · ' + esc(x.time + (x.time2 ? '–' + x.time2 : '')) : '') + '</span></div>'
-            + '<button type="button" class="llk-miss-go" onclick="llkGoMissed(\'' + x.dk + '\')">Isi</button></div>';
-        }).join('')
-      + '</div>'
-      + '<button type="button" class="mbtn mbtn-cancel" style="width:100%" onclick="llkCloseMissed()">Nanti saja</button>'
-      + '</div>';
     o.addEventListener('click', function(e){ if (e.target === o) llkCloseMissed(); });
     document.body.appendChild(o);
+    drawMissed();
+    // Data berubah saat jendela terbuka (mis. Izin dari perangkat lain baru dimuat) → daftar ikut diperbarui
+    watch = setInterval(function(){ if (listSig(llkMissedSessions()) !== sig) drawMissed(); }, 2000);
     return true;
   };
 
@@ -14891,11 +14955,13 @@ function llkPgLinkSave(){
   // menumpuk di atas jendela lain (paywall, update, dll).
   var tries = 0;
   var iv = setInterval(function(){
+    // Tunggu data akun selesai diperiksa/dimuat dari cloud. Kalau tidak, daftar dibuat dari data lama di
+    // perangkat ini, dan murid yang sudah Izin di perangkat lain ikut muncul (laporan pemilik, 2 Jan 2027).
+    if (typeof currentUser === 'undefined' || !currentUser) return;
+    if (!_cloudReadyToPush || _cloudPulling) return;
     tries++;
     if (tries > 40) { clearInterval(iv); return; }
-    if (typeof currentUser === 'undefined' || !currentUser) return;
     if (!students || !students.length) return;
-    if (tries < 3) return; // beri waktu data cloud tertarik
     if (document.querySelector('.overlay.open')) return;
     clearInterval(iv);
     try { llkShowMissed(); } catch(e){ console.warn('llkShowMissed', e); }

@@ -4,6 +4,12 @@ _Terakhir diperbarui: 2 Jan 2027 (tombol download di halaman pertama)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 📝 Absensi terlewat: Tandai Libur & tunggu data cloud (2 Jan 2027)
+Laporan pemilik: 1 Januari (libur) dan murid yang katanya sudah Izin muncul di jendela "Ada absensi yang terlewat".
+- LLK tidak mengenal tanggal merah. Daftar kini dikelompokkan per tanggal, tiap tanggal ada **Tandai Libur** (sekali tekan, bisa **Urungkan**). Hanya les yang belum diabsen yang menjadi Off jenis `libur`; bentuk data sama dengan Tandai Libur di Kalender.
+- Jendela baru muncul setelah data cloud selesai diperiksa (`_cloudReadyToPush`), dan isinya ikut berubah kalau data berubah. Dulu muncul ±5 detik setelah dibuka memakai data lama perangkat. Saat offline jendela tidak muncul.
+- Diperlukan juga di Android (kode yang sama). Tes: `tests/v1-absen-terlewat.sim.cjs`.
+
 ## 🚪 Halaman awal untuk yang sudah logout (2 Jan 2027)
 Foto HP pemilik: leslesanku.com menampilkan kartu login, bukan halaman awal, karena browser itu pernah login.
 - Logout, atau Firebase menjawab belum login saat halaman dibuka, menandai `llk_v1_keluar` → halaman awal tampil lagi. Login menghapus tandanya. Data di HP tidak disentuh.
