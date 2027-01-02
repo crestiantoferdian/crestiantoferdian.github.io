@@ -865,6 +865,7 @@ button:disabled{opacity:.55;cursor:default}
 .llk-rem-txt .t{font-weight:700;font-size:0.95rem;line-height:1.3}
 .llk-rem-txt .d{font-size:0.8rem;color:var(--muted);line-height:1.4;margin-top:1px}
 .llk-rem-ctl{display:flex;align-items:center;gap:10px;margin-top:12px;padding-left:52px}
+.llk-rem-ctl:empty{display:none}
 .llk-rem-lbl{font-size:0.8rem;font-weight:600;color:var(--text2);flex-shrink:0}
 .llk-rem-ctl select,.llk-rem-ctl input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:16px}
 .llk-rem.off .llk-rem-ctl{opacity:0.45;pointer-events:none}
@@ -9181,7 +9182,7 @@ const BACKUP_SETTINGS_KEYS=[
   'llk_notif_sheet_time','llk_notif_kirim_time','llk_income_hidden','llk_payment_mode',
   'llk_tpl_session','llk_tpl_monthly','llk_progress_dest','llk_progress_fields','llk_tpl_progress',
   'llk_tpl_admin','llk_pay_timing','llk_pay_info','llk_tpl_prepaid_session','llk_tpl_prepaid_monthly',
-  'llk_theme','llk_push_lead_minutes','llk_notif_pr_time','llk_rem_jadwal','llk_rem_progres','llk_rem_laporan','llk_rem_pr',
+  'llk_theme','llk_push_lead_minutes','llk_notif_pr_time','llk_rem_jadwal','llk_rem_progres','llk_rem_laporan','llk_rem_pr','llk_rem_absen','llk_rem_absen_sejak',
   'llk_inv_show_price','llk_inv_show_izin','llk_inv_show_izinNote','llk_inv_show_off',
   'llk_mapel','llk_mapel_beda'
 ];
@@ -10751,6 +10752,15 @@ function renderNotifSettings(){
         ${row('pr','book','plum','Cek PR guru','Kalau masih ada PR guru yang belum selesai',timeCtl('pr'))}
       </div>
 
+      <div class="llk-section-label" style="margin-top:14px">${llkI('calendar')}Saat LesLesanKu dibuka</div>
+      <div class="llk-rem-list">
+        <div class="llk-rem${llkAbsenRemOn()?'':' off'}" id="llkRem-absen">
+          <div class="llk-rem-head"><span class="menu-icon red">${llkI('calendar')}</span><div class="llk-rem-txt"><div class="t">Absensi yang terlewat</div><div class="d">Tampilkan daftar les yang sudah lewat tapi belum diabsen</div></div>
+            <button type="button" class="llk-switch${llkAbsenRemOn()?' on':''}" role="switch" aria-checked="${llkAbsenRemOn()}" aria-label="Nyalakan pengingat absensi terlewat" onclick="llkToggleAbsenRem(this)"><i></i></button></div>
+          <div class="llk-rem-ctl" id="llkRemAbsenInfo">${llkAbsenRemInfo()}</div>
+        </div>
+      </div>
+
       <div class="llk-callout ok" style="margin-top:12px;font-size:0.82rem;line-height:1.55">${llkI('check-circle')}<div><b>Otomatis — tidak perlu menekan apa pun.</b> Pengingat untuk 7 hari ke depan dijadwalkan sendiri setiap kali LesLesanKu dibuka atau datanya berubah, jadi tetap masuk walau aplikasi jarang dibuka.<div id="llkSyncInfo" style="color:var(--muted);margin-top:4px">${llkSyncInfoText()}</div></div></div>
       <button id="reminderScheduleBtn" class="llk-press llk-btn secondary block" onclick="runReminderSchedule('button')" style="min-height:44px;height:auto;margin-top:10px">
         ${llkI('eye')} Lihat Jadwal Pengingat
@@ -10762,6 +10772,24 @@ function renderNotifSettings(){
       </button>
       <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;line-height:1.5;text-align:center">Contoh notifikasi akan masuk ke HP ini dalam ±15 detik.</div>
     </div>`;
+}
+// Pengingat absensi terlewat (permintaan pemilik, 2 Jan 2027): MATI sampai guru menyalakannya sendiri.
+// Yang diingatkan hanya les sejak tanggal tombol PERTAMA KALI dinyalakan (tanggal itu tetap walau dimatikan lalu dinyalakan lagi).
+function llkAbsenRemOn(){ return localStorage.getItem('llk_rem_absen')==='1'&&!!llkAbsenRemSince(); }
+function llkAbsenRemSince(){ const v=localStorage.getItem('llk_rem_absen_sejak')||''; return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''; }
+function llkAbsenRemInfo(){
+  const v=llkAbsenRemSince();
+  return v?'<span class="llk-rem-lbl">Menghitung les sejak '+new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'</span>':'';
+}
+function llkToggleAbsenRem(btn){
+  const on=!llkAbsenRemOn();
+  if(on&&!llkAbsenRemSince()) localStorage.setItem('llk_rem_absen_sejak', todayStr());
+  localStorage.setItem('llk_rem_absen', on?'1':'0');
+  btn.classList.toggle('on',on); btn.setAttribute('aria-checked',on);
+  const box=document.getElementById('llkRem-absen'); if(box) box.classList.toggle('off',!on);
+  const info=document.getElementById('llkRemAbsenInfo'); if(info) info.innerHTML=llkAbsenRemInfo();
+  save(); // ikut tersinkron ke cloud (pengaturan)
+  toast((on?'✅ Pengingat absensi terlewat dinyalakan':'🔕 Pengingat absensi terlewat dimatikan'));
 }
 function llkToggleRem(k, btn){
   const on=!llkRemOn(k);
@@ -14830,10 +14858,10 @@ function llkPgLinkSave(){
       if (!start || b < start) start = b;
     });
     if (!start) return [];
-    // Permintaan pemilik (21 Des 2026): hanya les mulai 1 Desember 2026 (fitur ini mulai dipakai);
-    // jadwal lama sebelum itu tidak diungkit lagi.
-    var MIN_START = '2026-12-01';
-    if (start < MIN_START) start = MIN_START;
+    // Permintaan pemilik (2 Jan 2027): hanya les sejak tombol pengingatnya pertama kali dinyalakan.
+    var since = llkAbsenRemSince();
+    if (!since) return [];
+    if (start < since) start = since;
     var out = [];
     for (var dk = start; dk < today; dk = llkDkAdd(dk, 1)){
       var d = new Date(dk + 'T00:00:00');
@@ -14959,6 +14987,7 @@ function llkPgLinkSave(){
     // perangkat ini, dan murid yang sudah Izin di perangkat lain ikut muncul (laporan pemilik, 2 Jan 2027).
     if (typeof currentUser === 'undefined' || !currentUser) return;
     if (!_cloudReadyToPush || _cloudPulling) return;
+    if (!llkAbsenRemOn()) { clearInterval(iv); return; } // bawaannya mati: Lainnya > Pengaturan Notifikasi
     tries++;
     if (tries > 40) { clearInterval(iv); return; }
     if (!students || !students.length) return;

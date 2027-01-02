@@ -14,8 +14,20 @@ await p.addInitScript(()=>{if(localStorage.getItem('rms4_s'))return;sessionStora
 await p.goto('http://localhost:8765/index.html');await p.clock.runFor(2000);
 const ada=()=>p.locator('#missOverlay').count(), baris=()=>p.locator('.llk-miss-row').count(), absen=()=>p.evaluate(()=>JSON.stringify([attendance,attNotes,attMeta]));
 // Login, tetapi data cloud belum selesai dimuat → jendela belum boleh muncul
-await p.evaluate(()=>{currentUser={uid:'uji',getIdToken:async()=>'t'};document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));if(typeof hideLoginGate==='function')hideLoginGate();});
+const login=()=>p.evaluate(()=>{currentUser={uid:'uji',getIdToken:async()=>'t'};document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));if(typeof hideLoginGate==='function')hideLoginGate();});await login();
 await p.clock.runFor(90000);assert.equal(await ada(),0,'muncul sebelum data siap');
+// Data siap, tetapi pengingat bawaannya MATI → tetap tidak muncul
+await p.evaluate(()=>{_cloudReadyToPush=true;scheduleCloudSync=function(){};});await p.clock.runFor(90000);assert.equal(await ada(),0,'muncul padahal mati');
+// Menyalakan di Pengaturan Notifikasi → tanggalnya tercatat, les lama tidak diungkit, tetap saat dimatikan lalu dinyalakan lagi
+await p.evaluate(()=>{llkSetTabNoHist('lainnya');renderNotifSettings();});
+const sak=p.locator('#llkRem-absen .llk-switch');assert.equal(await sak.getAttribute('aria-checked'),'false');
+const gp=async n=>{if(process.env.GAMBAR){await p.locator('#llkRem-absen').evaluate(e=>e.scrollIntoView({block:'center'}));await p.clock.runFor(6000);await p.waitForTimeout(1200);await p.screenshot({path:`${process.env.GAMBAR}/${nama}-pengaturan-${n}.png`});}};
+await gp('1-mati');await sak.click();await p.clock.runFor(300);assert.equal(await p.evaluate(()=>localStorage.getItem('llk_rem_absen_sejak')),'2027-01-02');
+assert.equal(await p.evaluate(()=>llkMissedSessions().length),0);assert.ok(await p.evaluate(()=>{const d=collectSettingsData();return d.llk_rem_absen==='1'&&d.llk_rem_absen_sejak==='2027-01-02';}));
+await gp('2-nyala');await p.clock.runFor(10000);assert.equal(await ada(),0);await sak.click();assert.equal(await p.evaluate(()=>llkAbsenRemOn()),false);
+await p.evaluate(()=>localStorage.setItem('llk_rem_absen_sejak','2026-12-25'));await sak.click();assert.equal(await p.evaluate(()=>localStorage.getItem('llk_rem_absen_sejak')),'2026-12-25');
+// LLK dibuka lagi dengan pengingat menyala sejak 25 Des; cloud belum selesai → ditahan
+await p.reload();await p.clock.runFor(2000);await login();await p.clock.runFor(10000);assert.equal(await ada(),0);
 // Data terbaru (Eka sudah Izin di perangkat lain) masuk, baru muncul
 await p.evaluate(()=>{attendance['2026-12-30']={Eka:'izin'};_cloudReadyToPush=true;scheduleCloudSync=function(){};});
 await p.clock.runFor(3500);assert.equal(await ada(),1);
