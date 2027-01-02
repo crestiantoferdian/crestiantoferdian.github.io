@@ -4,6 +4,11 @@ _Terakhir diperbarui: 2 Jan 2027 (tombol download di halaman pertama)_
 
 - (21 Des sore) Jendela absensi terlewat hanya menghitung les mulai **1 Des 2026** (sebelumnya bisa sampai Mei → puluhan murid). Branch `fix/absen-terlewat-des`.
 
+## 2 Jan 2027: pengingat "kirim progres" hanya untuk siswa Hadir (MENUNGGU IZIN TAYANG)
+- Dulu `llkDesiredReminders` memasukkan semua siswa berjadwal hari itu (Izin, Off, Alpa, Libur, belum diabsen) ke notifikasi "… +9 lagi · kirim progres".
+- Sekarang memakai `llkBelumKirimProgres(tanggal)`: Hadir, punya WA/Sheet, belum dikirim, satu nama satu kali. Kosong = tidak ada notifikasi dan titipan lama dibatalkan.
+- Diperlukan juga di Android (kode yang sama). Tes: `tests/v1-progres-izin.sim.cjs`.
+
 ## 📝 Absensi terlewat: Tandai Libur & tunggu data cloud (2 Jan 2027)
 Laporan pemilik: 1 Januari (libur) dan murid yang katanya sudah Izin muncul di jendela "Ada absensi yang terlewat".
 - **Bawaannya MATI untuk semua guru** (permintaan pemilik: muncul setiap masuk terlihat tidak profesional). Dinyalakan di Lainnya > Pengaturan Notifikasi > Absensi yang terlewat (`llk_rem_absen`). Yang dihitung hanya les sejak tanggal tombol pertama kali dinyalakan (`llk_rem_absen_sejak`, tetap walau dimatikan lalu dinyalakan lagi); menggantikan batas 1 Des 2026. Keduanya ikut tersimpan di akun.

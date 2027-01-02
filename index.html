@@ -2797,21 +2797,11 @@ function checkSheetSentReminder(dateKey, todayName){
   const threshold=new Date(now.getFullYear(),now.getMonth(),now.getDate(),rh,rm);
   if(now<threshold) return;
 
-  const belumKirim=[];
-  const scheduled=getStudentsForDay(todayName, dateKey);
-  scheduled.forEach(s=>{
-    if(!llkHasContact(s)) return;
-    const attKey=s._attKey||s.name;
-    const attDateKey=s._extraDate||dateKey;
-    const status=(attendance[attDateKey]||{})[attKey];
-    if(status!=='hadir') return; // hanya ingatkan untuk yang sudah HADIR
-    const sentKey='sheet_sent_'+attDateKey+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_');
-    if(!localStorage.getItem(sentKey)) belumKirim.push(s.name);
-  });
+  const belumKirim=llkBelumKirimProgres(dateKey); // hanya yang sudah HADIR
 
   if(belumKirim.length){
     llkMarkRemShown(remKey);
-    const names=belumKirim.length<=2?belumKirim.join(', '):belumKirim.slice(0,2).join(', ')+` +${belumKirim.length-2} lagi`;
+    const names=llkNamaRingkas(belumKirim);
     showNotif(`📝 ${names} · kirim progres`,`Progres ${names} belum terkirim — buka tab Kirim, cuma sebentar kok 😊`);
   }
 }
@@ -2862,17 +2852,19 @@ function llkRemOn(k){ const v=localStorage.getItem('llk_rem_'+k); return v===nul
 function llkRemTime(k){ return localStorage.getItem(LLK_REM_TIME_KEY[k])||LLK_REM_TIME_DEFAULT[k]; }
 function llkHasContact(s){ return !!((s.phone&&String(s.phone).replace(/\D/g,''))||(s.sheetLink&&String(s.sheetLink).trim())); }
 function llkShortText(t,n){ t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>n?t.slice(0,n-1)+'…':t; }
-// Semua sesi hari ini sudah ditandai & semua yang hadir (punya kontak) sudah dikirimi progres
-function llkProgresDone(dateKey){
-  const dayName=dayNameFromDate(dateKey);
-  const list=getStudentsForDay(dayName, dateKey).filter(s=>!s._sameday_reschedule&&!s._hasActiveReschedule);
-  return list.every(s=>{
-    const st=(attendance[s._extraDate||dateKey]||{})[s._attKey||s.name];
-    if(!st||st==='belum') return false;
-    if(st!=='hadir'||!llkHasContact(s)) return true;
-    return !!localStorage.getItem('sheet_sent_'+(s._extraDate||dateKey)+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_'));
-  });
+// Nama siswa yang HADIR di tanggal itu, punya kontak, dan progresnya belum dikirim (2 Jan 2027).
+// Izin / Off / Alpa / Libur / belum diabsen / jadwal asal yang sudah dipindah tidak ikut.
+// Siswa dengan dua les di tanggal yang sama dihitung satu kali.
+function llkBelumKirimProgres(dateKey){
+  const names=getStudentsForDay(dayNameFromDate(dateKey), dateKey).filter(s=>{
+    if(llkIsMovedAwayCard(s,dateKey)||!llkHasContact(s)) return false;
+    const dk=s._extraDate||dateKey;
+    if((attendance[dk]||{})[s._attKey||s.name]!=='hadir') return false;
+    return !localStorage.getItem('sheet_sent_'+dk+'_'+s.name.replace(/[^a-zA-Z0-9]/g,'_'));
+  }).map(s=>s.name);
+  return [...new Set(names)];
 }
+function llkNamaRingkas(names){ return names.slice(0,2).join(', ')+(names.length>2?' +'+(names.length-2)+' lagi':''); }
 // Tampilan notifikasi push (dipakai worker → OneSignal): ikon LLK, ikon kecil
 // bilah status, gambar banner, tombol aksi & tautan langsung ke halaman terkait.
 function llkPushDesign(kind){
@@ -2963,7 +2955,7 @@ function reconcileMarkedReminders(){
     const dk=pushKey.slice(0,i), attKey=pushKey.slice(i+1);
     if(dk<today){ popPushId(pushKey); return; } // reminder hari lalu, sudah lewat
     if(attKey.indexOf('__')===0){
-      const done=attKey==='__progres'?(!llkRemOn('progres')||llkProgresDone(dk))
+      const done=attKey==='__progres'?(!llkRemOn('progres')||!llkBelumKirimProgres(dk).length)
         :attKey==='__laporan'?(!llkRemOn('laporan')||!llkAdaHadir(dk)||!!localStorage.getItem('kirim_copied_'+dk))
         :attKey==='__pr'?(!llkRemOn('pr')||!teacherTasks.some(t=>!t.done)):false;
       if(!done) return;
@@ -3184,12 +3176,11 @@ function llkDesiredReminders(now){
         title:'🎵 '+s.name+' · '+s.time,
         message:s.name+(s.instrument?' · '+s.instrument:'')+' · mulai '+fmtLeadLabel(lead)+' lagi (jam '+s.time+'). Siapkan materinya ya, semangat mengajar! ✨'});
     });
-    const lessons=list.filter(s=>s.time);
-    const withContact=lessons.filter(llkHasContact);
-    if(llkRemOn('progres') && withContact.length && !llkProgresDone(dk)){
+    const belumKirim=llkBelumKirimProgres(dk);
+    if(llkRemOn('progres') && belumKirim.length){
       const when=at(dk,llkRemTime('progres'));
       if(when.getTime()>=minAt){
-        const names=withContact.slice(0,2).map(s=>s.name).join(', ')+(withContact.length>2?' +'+(withContact.length-2)+' lagi':'');
+        const names=llkNamaRingkas(belumKirim);
         out.push({key:dk+'|__progres', at:when, kind:'progres', name:'Kirim progres', daily:true,
           title:'📝 '+names+' · kirim progres', message:'Progres les '+names+' belum terkirim. Ketuk untuk kirim lewat WA — cuma sebentar kok 😊'});
       }
